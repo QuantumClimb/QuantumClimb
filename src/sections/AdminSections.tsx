@@ -214,6 +214,30 @@ function PreviewCard({ form }: Readonly<{ form: EditablePortfolioItem }>) {
   );
 }
 
+const SHOWCASE_SECTIONS = {
+  "dubbing-showcase": {
+    section: "media_player",
+    label: "AI Dubbing Showcase",
+    page: "AI Dubbing page",
+    blurb: "Dubbing demo videos shown on the AI Dubbing page.",
+  },
+  "film-showcase": {
+    section: "ai_video",
+    label: "AI Film Showcase",
+    page: "AI Video page",
+    blurb: "AI film-making videos shown on the AI Video page.",
+  },
+} as const;
+
+const emptySiteVideo: EditableSiteVideo = {
+  section: "media_player",
+  video_url: "",
+  thumbnail_url: "",
+  title: "",
+  description: "",
+  sort_order: 0,
+};
+
 export function AdminDashboardSection({
   isConfigured,
   isLoading,
@@ -237,15 +261,8 @@ export function AdminDashboardSection({
   const [status, setStatus] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState<EditablePortfolioItem>(emptyForm);
-  const [siteVideoForm, setSiteVideoForm] = useState<EditableSiteVideo>({ 
-    section: "media_player", 
-    video_url: "", 
-    thumbnail_url: "", 
-    title: "", 
-    description: "",
-    sort_order: 0
-  });
-  const [activeTab, setActiveTab] = useState<"site-videos" | "dubbing-media" | "websites">("dubbing-media");
+  const [siteVideoForm, setSiteVideoForm] = useState<EditableSiteVideo>(emptySiteVideo);
+  const [activeTab, setActiveTab] = useState<"dubbing-showcase" | "film-showcase" | "dubbing-media" | "websites">("dubbing-media");
   const [dragTarget, setDragTarget] = useState<DropVariant | null>(null);
   const [uploadState, setUploadState] = useState<UploadState | null>(null);
   const mediaInputRef = useRef<HTMLInputElement | null>(null);
@@ -277,6 +294,13 @@ export function AdminDashboardSection({
         }
         return current;
       });
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab === "dubbing-showcase" || activeTab === "film-showcase") {
+      const section = SHOWCASE_SECTIONS[activeTab].section;
+      setSiteVideoForm((current) => (current.section === section ? current : { ...emptySiteVideo, section }));
     }
   }, [activeTab]);
 
@@ -314,7 +338,7 @@ export function AdminDashboardSection({
       sort_order: video.sort_order,
     });
     setStatus(`Editing site video: ${video.title || "Untitled"}`);
-    setActiveTab("site-videos");
+    setActiveTab(video.section === "ai_video" ? "film-showcase" : "dubbing-showcase");
     globalThis.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -411,6 +435,27 @@ export function AdminDashboardSection({
       sort_order: video.sort_order,
       ...patch,
     });
+  };
+
+  // Swap a video with its neighbour inside its own section, renumbering the whole
+  // section 10, 20, 30... so ordering works even when every row started at 0.
+  const moveSiteVideo = async (video: SiteVideo, direction: -1 | 1) => {
+    const group = siteVideos
+      .filter((v) => v.section === video.section)
+      .sort((a, b) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at));
+    const index = group.findIndex((v) => v.id === video.id);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= group.length) {
+      return "Already at the edge of this list.";
+    }
+    [group[index], group[target]] = [group[target], group[index]];
+    for (const [position, item] of group.entries()) {
+      const nextOrder = (position + 1) * 10;
+      if (item.sort_order !== nextOrder) {
+        await quickUpdateSiteVideo(item, { sort_order: nextOrder });
+      }
+    }
+    return "Order updated.";
   };
 
   const fetchMetadata = async () => {
@@ -657,7 +702,7 @@ export function AdminDashboardSection({
                     : "border-transparent text-zinc-400 hover:text-white"
                 }`}
               >
-                Dubbing & Media Portfolio
+                Portfolio Items (Media)
               </button>
               <button
                 onClick={() => setActiveTab("websites")}
@@ -670,14 +715,24 @@ export function AdminDashboardSection({
                 Website Portfolio
               </button>
               <button
-                onClick={() => setActiveTab("site-videos")}
+                onClick={() => setActiveTab("dubbing-showcase")}
                 className={`px-6 py-3 text-sm font-semibold tracking-wider uppercase border-b-2 transition-colors whitespace-nowrap ${
-                  activeTab === "site-videos"
+                  activeTab === "dubbing-showcase"
                     ? "border-purple-500 text-white font-bold bg-white/5"
                     : "border-transparent text-zinc-400 hover:text-white"
                 }`}
               >
-                Showcase Videos (Media Player)
+                AI Dubbing Showcase
+              </button>
+              <button
+                onClick={() => setActiveTab("film-showcase")}
+                className={`px-6 py-3 text-sm font-semibold tracking-wider uppercase border-b-2 transition-colors whitespace-nowrap ${
+                  activeTab === "film-showcase"
+                    ? "border-purple-500 text-white font-bold bg-white/5"
+                    : "border-transparent text-zinc-400 hover:text-white"
+                }`}
+              >
+                AI Film Showcase
               </button>
             </div>
 
@@ -1008,108 +1063,98 @@ export function AdminDashboardSection({
               </>
             )}
 
-            {/* Tab 3: Showcase Videos (Media Player) */}
-            {activeTab === "site-videos" && (
-              <div className="border border-white/10 bg-zinc-950/50 p-6">
-                <div className="mb-4 flex items-center justify-between gap-3">
-                  <h2 className="text-xl font-semibold text-white">Media Player Showcase Videos</h2>
-                  <p className="text-xs text-zinc-500">Manage proof of concept showcase videos</p>
-                </div>
+            {/* Tabs 3 & 4: Showcase videos, one tab per public page */}
+            {(activeTab === "dubbing-showcase" || activeTab === "film-showcase") && (() => {
+              const config = SHOWCASE_SECTIONS[activeTab];
+              const sectionVideos = siteVideos
+                .filter((video) => video.section === config.section)
+                .sort((a, b) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at));
+              return (
+                <div className="border border-white/10 bg-zinc-950/50 p-6">
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <h2 className="text-xl font-semibold text-white">{config.label}</h2>
+                    <p className="text-xs text-zinc-500">{config.blurb}</p>
+                  </div>
 
-                <div className="grid gap-3">
-                  <input value={siteVideoForm.title} onChange={(event) => setSiteVideoForm((current) => ({ ...current, title: event.target.value }))} placeholder="Video Title" className="border border-white/10 bg-black px-4 py-3 text-white font-medium" />
-                  <textarea value={siteVideoForm.description} onChange={(event) => setSiteVideoForm((current) => ({ ...current, description: event.target.value }))} placeholder="Description (optional)" rows={2} className="border border-white/10 bg-black px-4 py-3 text-white" />
+                  <div className="grid gap-3">
+                    <input value={siteVideoForm.title} onChange={(event) => setSiteVideoForm((current) => ({ ...current, title: event.target.value }))} placeholder="Video Title" className="border border-white/10 bg-black px-4 py-3 text-white font-medium" />
+                    <textarea value={siteVideoForm.description} onChange={(event) => setSiteVideoForm((current) => ({ ...current, description: event.target.value }))} placeholder="Description (optional)" rows={2} className="border border-white/10 bg-black px-4 py-3 text-white" />
 
-                  <div className="grid gap-3 md:grid-cols-2">
                     <div className="border border-white/10 bg-zinc-950/40 p-4">
                       <label className="block text-sm font-medium text-white mb-2">YouTube URL</label>
-                      <input 
-                        value={siteVideoForm.video_url} 
-                        onChange={(event) => setSiteVideoForm((current) => ({ ...current, video_url: event.target.value }))} 
-                        placeholder="https://youtu.be/E8hBNvyR8p0" 
+                      <input
+                        value={siteVideoForm.video_url}
+                        onChange={(event) => setSiteVideoForm((current) => ({ ...current, video_url: event.target.value }))}
+                        placeholder="https://youtu.be/E8hBNvyR8p0"
                         className="w-full border border-white/10 bg-black px-4 py-3 text-white text-sm"
                       />
-                      <p className="mt-2 text-xs text-zinc-400">Paste any YouTube link (youtu.be or youtube.com)</p>
+                      <p className="mt-2 text-xs text-zinc-400">
+                        Paste any YouTube link. This video will appear on the {config.page} only.
+                      </p>
                     </div>
 
-                    <div className="border border-white/10 bg-zinc-950/40 p-4">
-                      <label className="block text-sm font-medium text-white mb-2">Showcase Section Page</label>
-                      <select
-                        value={siteVideoForm.section}
-                        onChange={(event) => setSiteVideoForm((current) => ({ ...current, section: event.target.value }))}
-                        className="w-full border border-white/10 bg-black px-4 py-3 text-white text-sm"
+                    <div className="flex flex-wrap gap-3">
+                      <button
+                        onClick={() => handleAction(async () => {
+                          const message = await onSaveSiteVideo({ ...siteVideoForm, section: config.section });
+                          setSiteVideoForm({ ...emptySiteVideo, section: config.section });
+                          return message;
+                        })}
+                        disabled={isSubmitting || !siteVideoForm.video_url}
+                        className="inline-flex items-center justify-center gap-2 bg-white px-5 py-3 text-sm font-semibold text-black disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-300"
                       >
-                        <option value="media_player">AI Dubbing Page (media_player)</option>
-                        <option value="ai_video">AI Video Page (ai_video)</option>
-                      </select>
-                      <p className="mt-2 text-xs text-zinc-400">Select which page this showcase video should be displayed on.</p>
+                        <Plus className="h-4 w-4" />
+                        {siteVideoForm.id ? "Update Video" : "Add Video"}
+                      </button>
+                      {siteVideoForm.id ? (
+                        <button
+                          onClick={() => setSiteVideoForm({ ...emptySiteVideo, section: config.section })}
+                          className="border border-white/10 px-5 py-3 text-sm text-zinc-300 hover:text-white"
+                        >
+                          Cancel edit
+                        </button>
+                      ) : null}
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => handleAction(async () => {
-                      const message = await onSaveSiteVideo(siteVideoForm);
-                      setSiteVideoForm({ 
-                        section: "media_player", 
-                        video_url: "", 
-                        thumbnail_url: "", 
-                        title: "", 
-                        description: "",
-                        sort_order: 0
-                      });
-                      return message;
-                    })}
-                    disabled={isSubmitting || !siteVideoForm.video_url}
-                    className="inline-flex items-center justify-center gap-2 bg-white px-5 py-3 text-sm font-semibold text-black disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-300"
-                  >
-                    <Plus className="h-4 w-4" />
-                    {siteVideoForm.id ? "Update Video" : "Add Video"}
-                  </button>
-                </div>
-
-                <div className="mt-6 space-y-3">
-                  {siteVideos.length === 0 ? (
-                    <div className="border border-dashed border-white/10 p-5 text-sm text-zinc-500">No site videos added yet.</div>
-                  ) : (
-                    siteVideos.map((video) => (
-                      <article key={video.id} className="border border-white/10 bg-black/30 p-4">
-                        <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="mt-6 space-y-3">
+                    <p className="text-xs uppercase tracking-[0.2em] text-zinc-500">{sectionVideos.length} on the {config.page}</p>
+                    {sectionVideos.length === 0 ? (
+                      <div className="border border-dashed border-white/10 p-5 text-sm text-zinc-500">No videos in this section yet.</div>
+                    ) : (
+                      sectionVideos.map((video, index) => (
+                        <article key={video.id} className="border border-white/10 bg-black/30 p-4">
                           <div>
-                            <div className="flex flex-wrap items-center gap-2 mb-2">
-                              <span className="bg-purple-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-purple-300">
-                                {video.section === "ai_video" ? "AI Video Showcase" : "AI Dubbing Showcase"}
-                              </span>
-                              <span className="text-xs text-zinc-500">Order {video.sort_order}</span>
-                            </div>
+                            <span className="text-xs text-zinc-500">#{index + 1}</span>
                             <h3 className="text-lg font-semibold text-white">{video.title || "Untitled"}</h3>
-                            <p className="mt-2 text-sm text-zinc-400">{video.description}</p>
+                            {video.description ? <p className="mt-2 text-sm text-zinc-400">{video.description}</p> : null}
                             <p className="mt-2 text-xs text-zinc-500 truncate">{video.video_url}</p>
                           </div>
-                        </div>
-                        <div className="mt-4 flex flex-wrap gap-2">
-                          <button onClick={() => startEditingSiteVideo(video)} className="inline-flex items-center gap-2 border border-white/10 px-3 py-2 text-sm text-white">
-                            <Pencil className="h-4 w-4" />
-                            Edit
-                          </button>
-                          <button onClick={() => handleAction(() => quickUpdateSiteVideo(video, { sort_order: Math.max(0, video.sort_order - 1) }))} className="inline-flex items-center gap-2 border border-white/10 px-3 py-2 text-sm text-white">
-                            <ArrowUp className="h-4 w-4" />
-                            Up
-                          </button>
-                          <button onClick={() => handleAction(() => quickUpdateSiteVideo(video, { sort_order: video.sort_order + 1 }))} className="inline-flex items-center gap-2 border border-white/10 px-3 py-2 text-sm text-white">
-                            <ArrowDown className="h-4 w-4" />
-                            Down
-                          </button>
-                          <button onClick={() => handleAction(() => onDeleteSiteVideo(video.id))} className="inline-flex items-center gap-2 border border-rose-500/30 px-3 py-2 text-sm text-rose-300">
-                            <Trash2 className="h-4 w-4" />
-                            Delete
-                          </button>
-                        </div>
-                      </article>
-                    ))
-                  )}
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            <button onClick={() => startEditingSiteVideo(video)} className="inline-flex items-center gap-2 border border-white/10 px-3 py-2 text-sm text-white">
+                              <Pencil className="h-4 w-4" />
+                              Edit
+                            </button>
+                            <button disabled={index === 0 || isSubmitting} onClick={() => handleAction(() => moveSiteVideo(video, -1))} className="inline-flex items-center gap-2 border border-white/10 px-3 py-2 text-sm text-white disabled:opacity-40">
+                              <ArrowUp className="h-4 w-4" />
+                              Up
+                            </button>
+                            <button disabled={index === sectionVideos.length - 1 || isSubmitting} onClick={() => handleAction(() => moveSiteVideo(video, 1))} className="inline-flex items-center gap-2 border border-white/10 px-3 py-2 text-sm text-white disabled:opacity-40">
+                              <ArrowDown className="h-4 w-4" />
+                              Down
+                            </button>
+                            <button onClick={() => handleAction(() => onDeleteSiteVideo(video.id))} className="inline-flex items-center gap-2 border border-rose-500/30 px-3 py-2 text-sm text-rose-300">
+                              <Trash2 className="h-4 w-4" />
+                              Delete
+                            </button>
+                          </div>
+                        </article>
+                      ))
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
         </div>
 
