@@ -1,14 +1,39 @@
-# Quantum Climb - Project Analysis
+# Quantum Climb - Project Analysis & Status
 
-This document provides a detailed technical analysis of the **Quantum Climb - Enterprise AI Dubbing** web platform.
+Technical analysis and current status of the **Quantum Climb** website (quantum-climb.com). Last updated: 2026-11-30.
+
+---
+
+## Status Report (2026-11-30)
+
+### Done
+- **Home page hero is now a featured carousel** (Netflix-style). Each slide has a badge, project name, short writeup and a VIEW NOW button. Slides are managed in the admin (**Featured (Home)** tab) and can use a YouTube thumbnail or a custom image. Built-in defaults show until the migration is applied. Seed slides: MAHARAJA CITY (AI Video), Avengers EN to HI (AI Dubbing), Alpha Executive Business Center (Latest Web Project).
+- **Admin housekeeping:** showcase videos were split into separate **AI Dubbing Showcase** (`media_player`) and **AI Film Showcase** (`ai_video`) tabs, each with its own list, add form and per-section ordering. "Dubbing & Media Portfolio" was renamed **Portfolio Items (Media)**.
+- **Admin login** verified working (the earlier failure was an invalid password in Supabase Auth, not a code issue).
+- **Site expansion pulled in:** Services, Products, Contact, Q F&B (+ demo funnel), Q Transition, Audio Plugins/Software, Healthcare and Social Media pages, light/dark theme, WhatsApp widget.
+- Local `node_modules` was corrupted and rebuilt with a clean `npm ci`. `tsc` and `vite build` pass.
+
+### Open items / needs action
+1. **Apply the migration** `20261130120000_featured_items.sql` in Supabase (SQL editor). Until then the Featured admin tab cannot save and the home page uses built-in defaults.
+2. **Prepare thumbnails** (16:9, about 1920x1080, subject on the right; the left side is darkened for text) and **decide the featured slides** (recommend 4 to 6). Upload via Featured (Home) > custom image.
+3. **MAHARAJA CITY description is a placeholder**; replace it with the real writeup.
+4. **Add Maharaja City to the AI Film Showcase** tab so the video exists on the AI Video page its slide links to.
+5. **Decide link destinations.** Currently every slide goes to a site page. Recommended: video slides open the page with that exact video selected (needs a small build), and the web-project slide opens the live site or case-study popup.
+6. Three deleted files remain uncommitted in the working tree: `public/Content Creators.png`, `public/Marketing Agencies.png`, `public/Media & Entertainment.png`. Commit the deletion or restore them.
+
+### Known issues / tech debt
+- The dubbing showcase section is stored as `media_player` (legacy name); renaming to `ai_dubbing` needs a SQL update plus two small code edits.
+- `quantum_shift` and `interactive_demo` video sections are referenced in code (`CapabilitySections.tsx`) but have no data and are not rendered on any page; `HeroSections.tsx`/`MediaPlayer.tsx` are currently unused.
+- **Security:** the local `.env` holds the database password, JWT secret and service keys. Some were echoed into a Claude Code session transcript on 2026-11-30; rotate them in Supabase if that transcript is stored or shared. `.env` is gitignored.
 
 ---
 
 ## 1. Overview & Business Domain
-**Quantum Climb** is a premium, enterprise-grade AI dubbing and voice cloning platform designed for global film distribution. The platform boasts:
-*   **High-fidelity voice cloning**: Recreating actors' voices across languages.
-*   **Fast feedback loops**: 48-hour turnarounds on dubs.
-*   **Global reach**: Dynamic media workflows, interactive neural avatars, and low-latency audio/video output.
+**Quantum Climb** is an AI studio and lab building AI-powered digital products, media, experiences and marketing. Offerings:
+*   **AI Dubbing & voice cloning**: lip-synced multilingual dubbing for global media.
+*   **AI Video**: cinematic films, trailers and commercials.
+*   **Web development** and **Social & Digital Marketing / Healthcare Digital Growth** services.
+*   **Products**: Q F&B (restaurant platform, private demo funnel), Q Transition and the Q HUMAN audio plugins.
 
 ---
 
@@ -30,36 +55,28 @@ The application is built using a modern, performant web stack:
 The frontend architecture follows a component-based layout driven by state-based routing.
 
 ```
-d:/QUANTUM CLIMB - PROJECTS/QC WEBSITE/
-├── public/                 # Static assets
+Qlimb/
+├── public/                 # Static assets (images/, docs/ PDF catalogues)
 ├── supabase/
-│   └── migrations/         # SQL migration scripts for schema & RLS rules
+│   └── migrations/         # SQL for schema & RLS (portfolio, site_videos, project_inquiries, featured_items)
 ├── src/
-│   ├── main.tsx            # Main application entry point
-│   ├── App.tsx             # Root component containing state, business logic & handlers
-│   ├── index.css           # Global CSS & Tailwind configuration
+│   ├── main.tsx            # Entry point (ThemeProvider + App)
+│   ├── App.tsx             # Root: routing, auth, Supabase data + handlers
+│   ├── index.css, theme.css
 │   ├── lib/
-│   │   └── supabase.ts     # Supabase client setup and media helpers
-│   ├── components/         # Reusable layouts and visual components
-│   │   ├── AppShell.tsx    # Header, footer, layout wrapper, and route switcher
-│   │   ├── MediaPlayer.tsx # Custom video, audio, and YouTube player
-│   │   ├── ContactModal.tsx# Inquiry contact modal
-│   │   ├── Reveal.tsx      # Entry animation wrappers
-│   │   └── SectionHeader.tsx
-│   └── sections/           # Large landing-page segments
-│       ├── HeroSections.tsx
-│       ├── PlatformSections.tsx
-│       ├── MarketingSections.tsx
-│       ├── PortfolioSections.tsx  # Video, image, music, and site link galleries
-│       ├── AdminSections.tsx      # Admin panel for item creation and file uploads
-│       ├── ClosureSections.tsx
-│       └── LegalSections.tsx
+│   │   ├── supabase.ts     # Client, types (PortfolioItem, SiteVideo, FeaturedItem), media helpers
+│   │   ├── featured.ts     # Featured defaults, link keys, thumbnail resolution
+│   │   └── theme.tsx       # Light/dark theme
+│   ├── components/         # AppShell (nav/layout/route switch), FeaturedCarousel, MediaPlayer, ContactModal, WhatsAppWidget, ...
+│   ├── pages/              # Home, Services, AIDubbing, AIVideo, WebDev, Products, QFnB(+Demo), QTransition, Audio*, Healthcare, SocialMedia, Contact
+│   └── sections/           # AdminSections (admin dashboard), Portfolio, Closure, Legal, healthcare/, social-media/, ...
 ```
+
 
 ---
 
 ## 4. Database Schema & Policies
-The Supabase database schema consists of three primary tables:
+The Supabase database schema consists of these primary tables (plus `project_inquiries` for contact submissions):
 
 ```mermaid
 erDiagram
@@ -98,13 +115,28 @@ erDiagram
         timestamptz updated_at
     }
 
+    featured_items {
+        uuid id PK
+        text eyebrow "badge"
+        text title "project name"
+        text description
+        text image_url "custom image"
+        text video_url "YouTube link for thumbnail"
+        text cta_label
+        text link_target "page key or URL"
+        integer sort_order
+        boolean is_published
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
     auth_users ||--o| admin_users : "references auth.users"
     auth_users ||--o| portfolio_items : "created_by references auth.users"
 ```
 
 ### Security & Row-Level Security (RLS)
 The database enforces strict RLS policies to safeguard uploads and portfolio management:
-*   **Anonymous Reads**: Unauthenticated users can view published portfolio items (`is_published = true`) and site videos.
+*   **Anonymous Reads**: Unauthenticated users can view published portfolio items, published featured items (`is_published = true`) and site videos.
 *   **Admin Access**: Writing, editing, or deleting items and videos requires the user's UUID to exist in the `admin_users` table.
 *   **Bootstrap Mode**: If no admin users exist yet, the first user to sign in can claim admin access (`private.bootstrap_open()`).
 
@@ -117,7 +149,7 @@ The app contains an advanced media pipeline that handles direct-to-cloud uploads
 3.  `portfolio-videos` (max 500 MB)
 
 ### Resumable Upload Gateway
-In [App.tsx](file:///d:/QUANTUM%20CLIMB%20-%20PROJECTS/QC%20WEBSITE/src/App.tsx), uploads are split by size:
+In [App.tsx](src/App.tsx), uploads are split by size:
 *   **Small Files (≤ 6 MB)**: Uploaded using standard multipart `XMLHttpRequest` or Supabase SDK `upload()`.
 *   **Large Files (> 6 MB)**: Processed via the **TUS Resumable Protocol** using `tus-js-client`. This ensures chunked uploads that can recover gracefully from network interruptions, which is essential for high-definition video files up to 500MB.
 
@@ -127,4 +159,4 @@ In [App.tsx](file:///d:/QUANTUM%20CLIMB%20-%20PROJECTS/QC%20WEBSITE/src/App.tsx)
 The workspace includes:
 *   `npm run dev`: Starts the Vite development server (port 3000, host 0.0.0.0).
 *   `npm run build`: Bundles the React application for production.
-*   `npm run lint`: Typescript verification via `tsc --noEmit`.
+*   `npm run lint`: TypeScript verification via `tsc --noEmit`.
