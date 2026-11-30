@@ -7,10 +7,11 @@ import {
   hasSupabaseEnv,
   sanitizeFileName,
   supabase,
+  type FeaturedItem,
   type PortfolioItem,
   type SiteVideo,
 } from "./lib/supabase";
-import type { EditablePortfolioItem, EditableSiteVideo } from "./sections/AdminSections";
+import type { EditableFeaturedItem, EditablePortfolioItem, EditableSiteVideo } from "./sections/AdminSections";
 import type { InquirySubmissionData } from "./pages/ContactPage";
 import type { QFnBDemoSubmissionData } from "./pages/QFnBDemoPage";
 
@@ -113,6 +114,7 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
   const [siteVideos, setSiteVideos] = useState<SiteVideo[]>([]);
+  const [featuredItems, setFeaturedItems] = useState<FeaturedItem[]>([]);
   const [isPortfolioLoading, setIsPortfolioLoading] = useState(false);
 
   useEffect(() => {
@@ -222,6 +224,30 @@ export default function App() {
     }
   };
 
+  const refreshFeaturedItems = async () => {
+    if (!supabase) {
+      setFeaturedItems([]);
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from("featured_items")
+        .select("*")
+        .order("sort_order", { ascending: true });
+
+      if (error) {
+        throw error;
+      }
+
+      setFeaturedItems((data ?? []) as FeaturedItem[]);
+    } catch (error) {
+      // Table may not exist yet; the home page falls back to built-in defaults.
+      console.error("Unable to load featured items", error);
+      setFeaturedItems([]);
+    }
+  };
+
   const refreshSiteVideos = async () => {
     if (!supabase) {
       setSiteVideos([]);
@@ -255,6 +281,7 @@ export default function App() {
       setSession(data.session);
       void refreshPortfolioItems(data.session);
       void refreshSiteVideos();
+      void refreshFeaturedItems();
     });
 
     const {
@@ -263,6 +290,7 @@ export default function App() {
       setSession(nextSession);
       void refreshPortfolioItems(nextSession);
       void refreshSiteVideos();
+      void refreshFeaturedItems();
     });
 
     return () => subscription.unsubscribe();
@@ -640,6 +668,53 @@ export default function App() {
     return video.id ? "Site video updated." : "Site video saved.";
   };
 
+  const saveFeaturedItem = async (item: EditableFeaturedItem) => {
+    if (!supabase || !session?.user) {
+      throw new Error("Admin access is required.");
+    }
+
+    const payload = {
+      eyebrow: item.eyebrow || null,
+      title: item.title.trim(),
+      description: item.description || null,
+      image_url: item.image_url || null,
+      video_url: item.video_url || null,
+      cta_label: item.cta_label.trim() || "VIEW NOW",
+      link_target: item.link_target.trim() || "home",
+      sort_order: item.sort_order ?? 0,
+      is_published: item.is_published,
+      updated_at: new Date().toISOString(),
+    };
+
+    if (!payload.title) {
+      throw new Error("A title is required.");
+    }
+
+    const response = item.id
+      ? await supabase.from("featured_items").update(payload).eq("id", item.id)
+      : await supabase.from("featured_items").insert(payload);
+    if (response.error) {
+      throw new Error(response.error.message);
+    }
+
+    await refreshFeaturedItems();
+    return item.id ? "Featured item updated." : "Featured item added.";
+  };
+
+  const deleteFeaturedItem = async (id: string) => {
+    if (!supabase) {
+      throw new Error("Supabase is not configured yet.");
+    }
+
+    const { error } = await supabase.from("featured_items").delete().eq("id", id);
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    await refreshFeaturedItems();
+    return "Featured item deleted.";
+  };
+
   const deleteSiteVideo = async (id: string) => {
     if (!supabase) {
       throw new Error("Supabase is not configured yet.");
@@ -806,6 +881,7 @@ Operation Details: ${data.message || "None provided"}`,
     isPortfolioLoading,
     portfolioItems,
     siteVideos,
+    featuredItems,
     userEmail: session?.user.email,
     onOpenContactModal: openContactModal,
     onCloseContactModal: closeContactModal,
@@ -824,6 +900,7 @@ Operation Details: ${data.message || "None provided"}`,
     onNavigateQTransition: () => navigateToPage("q-transition"),
     onNavigatePortfolio: () => navigateToPage("portfolio"),
     onNavigateAdmin: () => navigateToPage("admin"),
+    onNavigatePage: (page: string) => navigateToPage(page as PageView),
     onNavigatePrivacy: () => navigateToPage("privacy"),
     onNavigateTerms: () => navigateToPage("terms"),
     onNavigateCookies: () => navigateToPage("cookies"),
@@ -842,6 +919,8 @@ Operation Details: ${data.message || "None provided"}`,
     onUploadFile: uploadPortfolioFile,
     onSaveSiteVideo: saveSiteVideo,
     onDeleteSiteVideo: deleteSiteVideo,
+    onSaveFeaturedItem: saveFeaturedItem,
+    onDeleteFeaturedItem: deleteFeaturedItem,
     onUploadSiteVideo: uploadSiteVideo,
     onSubmitInquiry: submitProjectInquiry,
     onSubmitQFnBDemoRequest: submitQFnBDemoRequest,

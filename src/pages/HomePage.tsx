@@ -1,5 +1,7 @@
 import { Reveal } from "../components/Reveal";
-import { TechCanvas } from "../components/TechCanvas";
+import { FeaturedCarousel } from "../components/FeaturedCarousel";
+import { DEFAULT_FEATURED_ITEMS, isInternalPageKey } from "../lib/featured";
+import type { FeaturedItem } from "../lib/supabase";
 import { 
   ArrowRight, 
   Cpu, 
@@ -25,6 +27,8 @@ type HomePageProps = Readonly<{
   onNavigateWebDev: () => void;
   onNavigateSocialMedia: () => void;
   onNavigateHealthcare: () => void;
+  featuredItems?: FeaturedItem[];
+  onNavigatePage?: (page: string) => void;
 }>;
 
 export function HomePage({
@@ -34,8 +38,33 @@ export function HomePage({
   onNavigateWebDev,
   onNavigateSocialMedia,
   onNavigateHealthcare,
+  featuredItems = [],
+  onNavigatePage,
 }: HomePageProps) {
-  
+  // Published featured items from the admin; fall back to defaults so the hero is never empty.
+  const published = featuredItems
+    .filter((item) => item.is_published)
+    .sort((a, b) => a.sort_order - b.sort_order);
+  const slides = published.length > 0 ? published : DEFAULT_FEATURED_ITEMS;
+
+  const openFeatured = (item: FeaturedItem) => {
+    const target = item.link_target?.trim();
+    if (!target) {
+      return;
+    }
+    if (isInternalPageKey(target) && onNavigatePage) {
+      onNavigatePage(target);
+      return;
+    }
+    if (/^https?:\/\//i.test(target)) {
+      globalThis.open(target, "_blank", "noopener,noreferrer");
+      return;
+    }
+    if (target.startsWith("/")) {
+      globalThis.location.assign(target);
+    }
+  };
+
   // What Can We Build projects
   const projects = [
     {
@@ -129,73 +158,10 @@ export function HomePage({
     }
   ];
 
-  const scrollToSection = (id: string) => {
-    const el = globalThis.document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
   return (
     <div className="relative overflow-x-hidden">
-      {/* 1. HERO SECTION */}
-      <section data-theme="dark" className="relative min-h-[85vh] flex items-center justify-center overflow-hidden border-b border-white/5 bg-black">
-        {/* Full-width Background Image */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/20 to-black z-10"></div>
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black z-10"></div>
-          <img 
-            src="/images/Quantum%20Climb%20%20-Hero%20Visual.png" 
-            alt="Quantum Climb Hero Visual Background" 
-            className="w-full h-full object-cover opacity-35 brightness-125 animate-ken-burns"
-            referrerPolicy="no-referrer"
-          />
-          {/* Subtle technical background grid */}
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:40px_40px] z-10 opacity-40"></div>
-          <TechCanvas />
-        </div>
-
-        <div className="container mx-auto px-6 relative z-20 text-center">
-          <div className="max-w-5xl mx-auto">
-            <Reveal type="mask" className="mb-6">
-              <span className="inline-block px-3 py-1 bg-purple-600/10 border border-purple-600/20 text-purple-400 text-[10px] font-mono uppercase tracking-[0.3em] font-bold">
-                AI Studio & Lab
-              </span>
-            </Reveal>
-
-            <Reveal type="fade-up" className="mb-2 flex justify-center">
-              <img 
-                src="/images/qclogo.png" 
-                alt="Quantum Climb Logo" 
-                className="max-w-[260px] md:max-w-[360px] w-full h-auto object-contain mx-auto"
-                referrerPolicy="no-referrer"
-              />
-            </Reveal>
-
-            <Reveal type="fade-up" delay={0.2} className="mb-12">
-              <p className="text-xl text-zinc-400 max-w-3xl mx-auto leading-relaxed font-light">
-                We build AI-powered digital products, media, experiences and marketing that help brands grow. Evolving workflows, synthesizing voices, and programming systems for global leaders.
-              </p>
-            </Reveal>
-            
-            <Reveal type="fade-up" delay={0.3} className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <button
-                onClick={onOpenContactModal}
-                className="w-full sm:w-auto px-10 py-5 bg-white text-black font-semibold tracking-tight hover:bg-purple-600 hover:text-white transition-all duration-300 uppercase text-xs flex items-center justify-center gap-2 border border-white cursor-pointer"
-              >
-                BUILD SOMETHING WITH US <ArrowRight className="w-4 h-4" />
-              </button>
-              
-              <button
-                onClick={() => scrollToSection("what-can-we-build")}
-                className="w-full sm:w-auto px-10 py-5 bg-transparent border border-white/20 text-white font-semibold tracking-tight hover:border-white transition-all duration-300 uppercase text-xs flex items-center justify-center gap-2 cursor-pointer"
-              >
-                EXPLORE WHAT WE BUILD ↓
-              </button>
-            </Reveal>
-          </div>
-        </div>
-      </section>
+      {/* 1. FEATURED HERO CAROUSEL */}
+      <FeaturedCarousel items={slides} onSelect={openFeatured} />
 
       {/* 2. WHAT CAN WE BUILD SECTION */}
       <section id="what-can-we-build" className="py-16 md:py-32 bg-zinc-950 border-b border-white/5 relative">

@@ -33,6 +33,21 @@ export type SiteVideo = {
   updated_at: string;
 };
 
+export type FeaturedItem = {
+  id: string;
+  eyebrow: string | null;
+  title: string;
+  description: string | null;
+  image_url: string | null;
+  video_url: string | null;
+  cta_label: string;
+  link_target: string;
+  sort_order: number;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 

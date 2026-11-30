@@ -33,10 +33,11 @@ import {
 } from "../sections/PortfolioSections";
 import {
   AdminDashboardSection,
+  type EditableFeaturedItem,
   type EditablePortfolioItem,
   type EditableSiteVideo,
 } from "../sections/AdminSections";
-import type { PortfolioItem, SiteVideo } from "../lib/supabase";
+import type { FeaturedItem, PortfolioItem, SiteVideo } from "../lib/supabase";
 
 type AppShellProps = Readonly<{
   currentPage: "home" | "services" | "ai-dubbing" | "ai-video" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
@@ -47,6 +48,7 @@ type AppShellProps = Readonly<{
   isPortfolioLoading: boolean;
   portfolioItems: PortfolioItem[];
   siteVideos: SiteVideo[];
+  featuredItems: FeaturedItem[];
   userEmail?: string;
   onOpenContactModal: () => void;
   onCloseContactModal: () => void;
@@ -65,6 +67,7 @@ type AppShellProps = Readonly<{
   onNavigateQTransition?: () => void;
   onNavigatePortfolio: () => void;
   onNavigateAdmin: () => void;
+  onNavigatePage?: (page: string) => void;
   onNavigatePrivacy: () => void;
   onNavigateTerms: () => void;
   onNavigateCookies: () => void;
@@ -85,6 +88,8 @@ type AppShellProps = Readonly<{
   ) => Promise<string>;
   onSaveSiteVideo: (video: EditableSiteVideo) => Promise<string>;
   onDeleteSiteVideo: (id: string) => Promise<string>;
+  onSaveFeaturedItem: (item: EditableFeaturedItem) => Promise<string>;
+  onDeleteFeaturedItem: (id: string) => Promise<string>;
   onUploadSiteVideo: (
     file: File,
     section: string,
@@ -104,6 +109,7 @@ export function AppShell({
   isPortfolioLoading,
   portfolioItems,
   siteVideos,
+  featuredItems,
   userEmail,
   onOpenContactModal,
   onCloseContactModal,
@@ -122,6 +128,7 @@ export function AppShell({
   onNavigateQTransition,
   onNavigatePortfolio,
   onNavigateAdmin,
+  onNavigatePage,
   onNavigatePrivacy,
   onNavigateTerms,
   onNavigateCookies,
@@ -137,6 +144,8 @@ export function AppShell({
   onUploadFile,
   onSaveSiteVideo,
   onDeleteSiteVideo,
+  onSaveFeaturedItem,
+  onDeleteFeaturedItem,
   onUploadSiteVideo,
   onSubmitInquiry,
   onSubmitQFnBDemoRequest,
@@ -353,6 +362,9 @@ export function AppShell({
             userEmail={userEmail}
             items={portfolioItems}
             siteVideos={siteVideos}
+            featuredItems={featuredItems}
+            onSaveFeaturedItem={onSaveFeaturedItem}
+            onDeleteFeaturedItem={onDeleteFeaturedItem}
             onSignIn={onSignIn}
             onSignOut={onSignOut}
             onClaimAdmin={onClaimAdmin}
@@ -456,6 +468,8 @@ export function AppShell({
             onNavigateWebDev={onNavigateWebDev}
             onNavigateSocialMedia={onNavigateSocialMedia}
             onNavigateHealthcare={onNavigateHealthcare}
+            featuredItems={featuredItems}
+            onNavigatePage={onNavigatePage}
           />
         )}
       </main>
