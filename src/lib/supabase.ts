@@ -79,15 +79,21 @@ export function sanitizeFileName(name: string) {
   return name.toLowerCase().replaceAll(/[^a-z0-9.\-_]+/g, "-").replaceAll(/-+/g, "-");
 }
 
-export function extractYouTubeVideoId(url: string): string | null {
+export function extractYouTubeVideoId(rawUrl: string): string | null {
+  // Pasted links often carry stray whitespace; that must not break the ID match.
+  const url = rawUrl?.trim();
   if (!url) return null;
+
+  // Match youtube.com/shorts/ID and youtube.com/live/ID
+  const pathMatch = url.match(/youtube\.com\/(?:shorts|live)\/([a-zA-Z0-9_-]{11})/);
+  if (pathMatch) return pathMatch[1];
   
   // Match youtu.be short URL: https://youtu.be/E8hBNvyR8p0
   const shortMatch = url.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
   if (shortMatch) return shortMatch[1];
   
   // Match youtube.com watch URL: https://www.youtube.com/watch?v=E8hBNvyR8p0
-  const watchMatch = url.match(/youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/);
+  const watchMatch = url.match(/youtube\.com\/watch\?(?:.*&)?v=([a-zA-Z0-9_-]{11})/);
   if (watchMatch) return watchMatch[1];
   
   // Match youtube.com embed URL: https://www.youtube.com/embed/E8hBNvyR8p0

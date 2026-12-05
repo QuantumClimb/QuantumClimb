@@ -655,8 +655,8 @@ export default function App() {
 
     const payload = {
       section: video.section,
-      video_url: video.video_url || null,
-      thumbnail_url: video.thumbnail_url || null,
+      video_url: video.video_url.trim() || null,
+      thumbnail_url: video.thumbnail_url.trim() || null,
       title: video.title || null,
       description: video.description || null,
       sort_order: video.sort_order ?? 0,

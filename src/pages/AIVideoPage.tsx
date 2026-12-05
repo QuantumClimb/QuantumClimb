@@ -12,7 +12,7 @@ import {
   Play,
   X
 } from "lucide-react";
-import type { SiteVideo } from "../lib/supabase";
+import { extractYouTubeVideoId, type SiteVideo } from "../lib/supabase";
 import { useSelectedVideo } from "../lib/useSelectedVideo";
 
 const FALLBACK_AI_VIDEOS: SiteVideo[] = [
@@ -155,29 +155,13 @@ export function AIVideoPage({ onOpenContactModal, siteVideos }: AIVideoPageProps
   const { active: featuredVideo, autoplay, select: selectVideo } = useSelectedVideo(displayVideos, "featured-video");
 
   const getEmbedUrl = (url: string, play = false) => {
-    try {
-      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-      const match = url.match(regExp);
-      if (match && match[2].length === 11) {
-        return `https://www.youtube.com/embed/${match[2]}?autoplay=${play ? 1 : 0}&rel=0&modestbranding=1`;
-      }
-      return url;
-    } catch {
-      return url;
-    }
+    const id = extractYouTubeVideoId(url);
+    return id ? `https://www.youtube.com/embed/${id}?autoplay=${play ? 1 : 0}&rel=0&modestbranding=1` : url.trim();
   };
 
   const getYoutubeThumbnail = (url: string) => {
-    try {
-      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-      const match = url.match(regExp);
-      if (match && match[2].length === 11) {
-        return `https://img.youtube.com/vi/${match[2]}/hqdefault.jpg`;
-      }
-      return "";
-    } catch {
-      return "";
-    }
+    const id = extractYouTubeVideoId(url);
+    return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : "";
   };
 
   const getVideoCategory = (video: SiteVideo) => {
