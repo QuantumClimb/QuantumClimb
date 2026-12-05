@@ -280,12 +280,16 @@ export function AIVideoPage({ onOpenContactModal, siteVideos }: AIVideoPageProps
                   </div>
                 </div>
 
-                <button
-                  onClick={() => scrollToSection("featured-video")}
-                  className="w-full py-4 border border-white/25 text-white font-semibold text-xs tracking-wider uppercase hover:border-white transition-all cursor-pointer text-center bg-transparent mt-4"
-                >
-                  WATCH FILM →
-                </button>
+                {extractYouTubeVideoId(featuredVideo.video_url) ? (
+                  <a
+                    href={`https://www.youtube.com/watch?v=${extractYouTubeVideoId(featuredVideo.video_url)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block w-full py-4 border border-white/25 text-white font-semibold text-xs tracking-wider uppercase hover:border-white transition-all cursor-pointer text-center bg-transparent mt-4"
+                  >
+                    WATCH ON YOUTUBE ↗
+                  </a>
+                ) : null}
               </div>
 
             </div>
