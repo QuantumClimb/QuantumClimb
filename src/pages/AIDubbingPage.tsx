@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { TechCanvas } from "../components/TechCanvas";
 import { Reveal } from "../components/Reveal";
 import { 
@@ -18,6 +17,7 @@ import {
   Play
 } from "lucide-react";
 import type { SiteVideo } from "../lib/supabase";
+import { useSelectedVideo } from "../lib/useSelectedVideo";
 
 const FALLBACK_DUBBING_VIDEOS: SiteVideo[] = [
   {
@@ -165,14 +165,14 @@ export function AIDubbingPage({ onOpenContactModal, onNavigatePortfolio, siteVid
   const displayVideos = dubbingVideos.length > 0 ? dubbingVideos : FALLBACK_DUBBING_VIDEOS;
   
   // Track active featured POC video
-  const [activeVideo, setActiveVideo] = useState<SiteVideo>(displayVideos[0]);
+  const { active: activeVideo, autoplay, select: selectVideo } = useSelectedVideo(displayVideos, "featured-poc");
 
-  const getEmbedUrl = (url: string) => {
+  const getEmbedUrl = (url: string, play = false) => {
     try {
       const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
       const match = url.match(regExp);
       if (match && match[2].length === 11) {
-        return `https://www.youtube.com/embed/${match[2]}?autoplay=0&rel=0&modestbranding=1`;
+        return `https://www.youtube.com/embed/${match[2]}?autoplay=${play ? 1 : 0}&rel=0&modestbranding=1`;
       }
       return url;
     } catch {
@@ -282,7 +282,7 @@ export function AIDubbingPage({ onOpenContactModal, onNavigatePortfolio, siteVid
               {/* Left Column: Media Player */}
               <div className="relative border border-white/10 bg-black aspect-[16/9] overflow-hidden">
                 <iframe
-                  src={getEmbedUrl(activeVideo.video_url)}
+                  src={getEmbedUrl(activeVideo.video_url, autoplay)}
                   title={activeVideo.title}
                   className="w-full h-full border-none"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -348,7 +348,7 @@ export function AIDubbingPage({ onOpenContactModal, onNavigatePortfolio, siteVid
                   <button
                     key={video.id}
                     onClick={() => {
-                      setActiveVideo(video);
+                      selectVideo(video);
                       scrollToSection("featured-poc");
                     }}
                     className={`text-left border transition-all duration-300 group cursor-pointer relative flex flex-col justify-between ${
@@ -361,7 +361,7 @@ export function AIDubbingPage({ onOpenContactModal, onNavigatePortfolio, siteVid
                       {/* Thumbnail Container */}
                       <div className="aspect-[16/9] w-full bg-zinc-900 overflow-hidden relative border-b border-white/5">
                         <img 
-                          src={getYoutubeThumbnail(video.video_url)} 
+                          src={video.thumbnail_url || getYoutubeThumbnail(video.video_url)} 
                           alt={video.title} 
                           className="w-full h-full object-cover group-hover:scale-105 transition duration-700 brightness-125 group-hover:brightness-150"
                         />

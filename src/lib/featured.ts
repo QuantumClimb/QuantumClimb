@@ -1,82 +1,146 @@
-import { extractYouTubeVideoId, type FeaturedItem } from "./supabase";
+import { extractYouTubeVideoId, PRODUCT_CONTENT_TYPES, type FeaturedItem, type PortfolioItem, type SiteVideo } from "./supabase";
 
-// Shown until the featured_items table exists / has published rows, so the home
-// page never renders an empty hero. Mirrors the seed in the featured_items migration.
-export const DEFAULT_FEATURED_ITEMS: FeaturedItem[] = [
-  {
-    id: "default-ai-video",
-    eyebrow: "AI VIDEO",
-    title: "MAHARAJA CITY",
-    description: "An AI-made film from the Quantum Climb showcase. Watch it, then see what we can create for your brand.",
-    image_url: null,
-    video_url: "https://youtu.be/AMp2RwZVqPg",
-    cta_label: "VIEW NOW",
-    link_target: "ai-video",
-    sort_order: 10,
-    is_published: true,
-    created_at: "",
-    updated_at: "",
-  },
-  {
-    id: "default-ai-dubbing",
-    eyebrow: "AI DUBBING",
-    title: "Avengers (English to Hindi)",
-    description: "Earth\u2019s mightiest heroes, now speaking Hindi. Natural lip sync that keeps tone, timing and character. Let yourself be seen and heard globally.",
-    image_url: null,
-    video_url: "https://youtu.be/tzcutphf9gM",
-    cta_label: "VIEW NOW",
-    link_target: "ai-dubbing",
-    sort_order: 20,
-    is_published: true,
-    created_at: "",
-    updated_at: "",
-  },
-  {
-    id: "default-web",
-    eyebrow: "LATEST WEB PROJECT",
-    title: "Alpha Executive Business Center",
-    description: "Professionally managed workspace, presented with a fast, modern website built for enquiries and bookings.",
-    image_url: "https://hsvizmguwuljmpgqszck.supabase.co/storage/v1/object/public/portfolio-images/b177327b-ad5e-47c1-8ec7-a5b96a04168a/1787219084388-alphaexecutive-cover.png",
-    video_url: null,
-    cta_label: "VIEW NOW",
-    link_target: "web-dev",
-    sort_order: 30,
-    is_published: true,
-    created_at: "",
-    updated_at: "",
-  },
-];
+/** A resolved home-page slide: a featured pointer joined with the content it points to. */
+export type FeaturedSlide = {
+  key: string;
+  badge: string;
+  title: string;
+  blurb: string;
+  /** Image candidates, best first (custom slide image, item thumbnail, YouTube thumbnails). */
+  images: string[];
+  ctaLabel: string;
+  /** Page to open, plus query params that select the exact item there. */
+  page: string;
+  params?: Record<string, string>;
+};
 
-/**
- * Image candidates for a slide, best first: an explicit image, else the YouTube
- * thumbnail (max-res, then the always-available high-quality one).
- */
-export function getFeaturedImageCandidates(item: Pick<FeaturedItem, "image_url" | "video_url">): string[] {
-  if (item.image_url) {
-    return [item.image_url];
-  }
-  const id = item.video_url ? extractYouTubeVideoId(item.video_url) : null;
+export type FeaturedSource =
+  | { kind: "site_video"; video: SiteVideo }
+  | { kind: "portfolio_item"; item: PortfolioItem };
+
+export function youTubeThumbnails(url: string | null | undefined): string[] {
+  const id = url ? extractYouTubeVideoId(url) : null;
   return id
     ? [`https://img.youtube.com/vi/${id}/maxresdefault.jpg`, `https://img.youtube.com/vi/${id}/hqdefault.jpg`]
     : [];
 }
 
-// Internal page keys a featured item may link to (anything else is treated as a URL).
-export const FEATURED_PAGE_KEYS = [
-  "services",
-  "ai-video",
-  "ai-dubbing",
-  "web-dev",
-  "healthcare",
-  "social-media",
-  "products",
-  "q-fnb",
-  "q-transition",
-  "audio-software",
-  "portfolio",
-  "contact",
-] as const;
+export function findFeaturedSource(
+  featured: Pick<FeaturedItem, "item_type" | "item_id">,
+  siteVideos: SiteVideo[],
+  portfolioItems: PortfolioItem[],
+): FeaturedSource | null {
+  if (featured.item_type === "site_video") {
+    const video = siteVideos.find((entry) => entry.id === featured.item_id);
+    return video ? { kind: "site_video", video } : null;
+  }
+  const item = portfolioItems.find((entry) => entry.id === featured.item_id);
+  return item ? { kind: "portfolio_item", item } : null;
+}
 
-export function isInternalPageKey(target: string): boolean {
-  return (FEATURED_PAGE_KEYS as readonly string[]).includes(target);
+export function getSourceBadge(source: FeaturedSource): string {
+  if (source.kind === "site_video") {
+    return source.video.section === "ai_video" ? "AI VIDEO" : source.video.section === "media_player" ? "AI DUBBING" : "VIDEO";
+  }
+  const type = source.item.content_type;
+  if (type === "website") return "WEB PROJECT";
+  if (type === "game") return "GAME";
+  if (type === "plugin") return "PLUGIN";
+  if (type === "app") return "APP";
+  return "PORTFOLIO";
+}
+
+export function getSourceTitle(source: FeaturedSource): string {
+  return (source.kind === "site_video" ? source.video.title : source.item.title) || "Untitled";
+}
+
+export function getSourceImages(source: FeaturedSource): string[] {
+  if (source.kind === "site_video") {
+    return [
+      ...(source.video.thumbnail_url ? [source.video.thumbnail_url] : []),
+      ...youTubeThumbnails(source.video.video_url),
+    ];
+  }
+  return source.item.thumbnail_url ? [source.item.thumbnail_url] : [];
+}
+
+function getSourceTarget(source: FeaturedSource): Pick<FeaturedSlide, "page" | "params"> {
+  if (source.kind === "site_video") {
+    const page = source.video.section === "media_player" ? "ai-dubbing" : "ai-video";
+    return { page, params: { video: source.video.id } };
+  }
+  if (source.item.content_type === "website") {
+    return { page: "web-dev", params: { project: source.item.id } };
+  }
+  if (PRODUCT_CONTENT_TYPES.includes(source.item.content_type)) {
+    return { page: "products" };
+  }
+  return { page: "portfolio" };
+}
+
+/** Joins published featured pointers with their content, in home-page order. Orphans are skipped. */
+export function resolveFeaturedSlides(
+  featured: FeaturedItem[],
+  siteVideos: SiteVideo[],
+  portfolioItems: PortfolioItem[],
+): FeaturedSlide[] {
+  return featured
+    .filter((entry) => entry.is_published)
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .flatMap((entry) => {
+      const source = findFeaturedSource(entry, siteVideos, portfolioItems);
+      if (!source || (source.kind === "portfolio_item" && !source.item.is_published)) {
+        return [];
+      }
+      return [{
+        key: entry.id,
+        badge: getSourceBadge(source),
+        title: getSourceTitle(source),
+        blurb: entry.blurb ?? "",
+        images: [...(entry.image_url ? [entry.image_url] : []), ...getSourceImages(source)],
+        ctaLabel: entry.cta_label || "VIEW NOW",
+        ...getSourceTarget(source),
+      }];
+    });
+}
+
+// Shown when nothing is featured yet (or the data has not loaded), so the hero is never empty.
+export const DEFAULT_FEATURED_SLIDES: FeaturedSlide[] = [
+  {
+    key: "default-ai-video",
+    badge: "AI VIDEO",
+    title: "MAHARAJA CITY",
+    blurb: "An AI-made film from the Quantum Climb showcase.",
+    images: youTubeThumbnails("https://youtu.be/SsriMnaU4nE"),
+    ctaLabel: "VIEW NOW",
+    page: "ai-video",
+  },
+  {
+    key: "default-ai-dubbing",
+    badge: "AI DUBBING",
+    title: "Avengers (English to Hindi)",
+    blurb: "Earth’s mightiest heroes, now speaking Hindi. Let yourself be seen and heard globally.",
+    images: youTubeThumbnails("https://youtu.be/tzcutphf9gM"),
+    ctaLabel: "VIEW NOW",
+    page: "ai-dubbing",
+  },
+  {
+    key: "default-web",
+    badge: "WEB PROJECT",
+    title: "Alpha Executive Business Center",
+    blurb: "A fast, modern website for a professionally managed workspace.",
+    images: [
+      "https://hsvizmguwuljmpgqszck.supabase.co/storage/v1/object/public/portfolio-images/b177327b-ad5e-47c1-8ec7-a5b96a04168a/1787219084388-alphaexecutive-cover.png",
+    ],
+    ctaLabel: "VIEW NOW",
+    page: "web-dev",
+  },
+];
+
+/** Reads a query param once (used by pages that open a specific item from a deep link). */
+export function readQueryParam(name: string): string | null {
+  if (globalThis.window === undefined) {
+    return null;
+  }
+  return new URLSearchParams(globalThis.location.search).get(name);
 }

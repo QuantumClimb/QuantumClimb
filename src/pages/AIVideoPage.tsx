@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { TechCanvas } from "../components/TechCanvas";
 import { Reveal } from "../components/Reveal";
 import { 
@@ -14,6 +13,7 @@ import {
   X
 } from "lucide-react";
 import type { SiteVideo } from "../lib/supabase";
+import { useSelectedVideo } from "../lib/useSelectedVideo";
 
 const FALLBACK_AI_VIDEOS: SiteVideo[] = [
   {
@@ -152,14 +152,14 @@ export function AIVideoPage({ onOpenContactModal, siteVideos }: AIVideoPageProps
   const displayVideos = aiVideos.length > 0 ? aiVideos : FALLBACK_AI_VIDEOS;
   
   // Track active featured video (Default: first video)
-  const [featuredVideo, setFeaturedVideo] = useState<SiteVideo>(displayVideos[0]);
+  const { active: featuredVideo, autoplay, select: selectVideo } = useSelectedVideo(displayVideos, "featured-video");
 
-  const getEmbedUrl = (url: string) => {
+  const getEmbedUrl = (url: string, play = false) => {
     try {
       const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
       const match = url.match(regExp);
       if (match && match[2].length === 11) {
-        return `https://www.youtube.com/embed/${match[2]}?autoplay=0&rel=0&modestbranding=1`;
+        return `https://www.youtube.com/embed/${match[2]}?autoplay=${play ? 1 : 0}&rel=0&modestbranding=1`;
       }
       return url;
     } catch {
@@ -269,7 +269,7 @@ export function AIVideoPage({ onOpenContactModal, siteVideos }: AIVideoPageProps
               {/* Left Column: Video Player */}
               <div className="relative border border-white/10 bg-black aspect-[16/9] overflow-hidden w-full">
                 <iframe
-                  src={getEmbedUrl(featuredVideo.video_url)}
+                  src={getEmbedUrl(featuredVideo.video_url, autoplay)}
                   title={featuredVideo.title}
                   className="w-full h-full border-none"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -329,7 +329,7 @@ export function AIVideoPage({ onOpenContactModal, siteVideos }: AIVideoPageProps
                   <button
                     key={video.id}
                     onClick={() => {
-                      setFeaturedVideo(video);
+                      selectVideo(video);
                       scrollToSection("featured-video");
                     }}
                     className="text-left border border-white/5 bg-zinc-950/40 hover:border-white/20 transition-all duration-300 group cursor-pointer relative flex flex-col justify-between"
@@ -338,7 +338,7 @@ export function AIVideoPage({ onOpenContactModal, siteVideos }: AIVideoPageProps
                       {/* Image Thumbnail Container */}
                       <div className="aspect-[16/9] w-full bg-zinc-900 overflow-hidden relative border-b border-white/5">
                         <img 
-                          src={getYoutubeThumbnail(video.video_url)} 
+                          src={video.thumbnail_url || getYoutubeThumbnail(video.video_url)} 
                           alt={video.title} 
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                         />

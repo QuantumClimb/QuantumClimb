@@ -67,7 +67,7 @@ type AppShellProps = Readonly<{
   onNavigateQTransition?: () => void;
   onNavigatePortfolio: () => void;
   onNavigateAdmin: () => void;
-  onNavigatePage?: (page: string) => void;
+  onNavigatePage?: (page: string, params?: Record<string, string>) => void;
   onNavigatePrivacy: () => void;
   onNavigateTerms: () => void;
   onNavigateCookies: () => void;
@@ -89,6 +89,7 @@ type AppShellProps = Readonly<{
   onSaveSiteVideo: (video: EditableSiteVideo) => Promise<string>;
   onDeleteSiteVideo: (id: string) => Promise<string>;
   onSaveFeaturedItem: (item: EditableFeaturedItem) => Promise<string>;
+  onAddFeaturedItem: (itemType: FeaturedItem["item_type"], itemId: string) => Promise<string>;
   onDeleteFeaturedItem: (id: string) => Promise<string>;
   onUploadSiteVideo: (
     file: File,
@@ -145,6 +146,7 @@ export function AppShell({
   onSaveSiteVideo,
   onDeleteSiteVideo,
   onSaveFeaturedItem,
+  onAddFeaturedItem,
   onDeleteFeaturedItem,
   onUploadSiteVideo,
   onSubmitInquiry,
@@ -364,6 +366,7 @@ export function AppShell({
             siteVideos={siteVideos}
             featuredItems={featuredItems}
             onSaveFeaturedItem={onSaveFeaturedItem}
+            onAddFeaturedItem={onAddFeaturedItem}
             onDeleteFeaturedItem={onDeleteFeaturedItem}
             onSignIn={onSignIn}
             onSignOut={onSignOut}
@@ -469,6 +472,8 @@ export function AppShell({
             onNavigateSocialMedia={onNavigateSocialMedia}
             onNavigateHealthcare={onNavigateHealthcare}
             featuredItems={featuredItems}
+            siteVideos={siteVideos}
+            portfolioItems={portfolioItems}
             onNavigatePage={onNavigatePage}
           />
         )}

@@ -1,4 +1,5 @@
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
+import { readQueryParam } from "../lib/featured";
 import { TechCanvas } from "../components/TechCanvas";
 import { ArrowRight, ArrowDown, Check, Globe, X, ExternalLink } from "lucide-react";
 import { Reveal } from "../components/Reveal";
@@ -201,6 +202,19 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false }
   const [activeCategory, setActiveCategory] = useState<string>("ALL");
   // Track active selected project detail
   const [selectedProject, setSelectedProject] = useState<PortfolioItem | null>(null);
+
+  // ?project=<id> (from the home page featured carousel) opens that project's case study.
+  const pendingProjectId = useRef(readQueryParam("project"));
+  useEffect(() => {
+    if (!pendingProjectId.current) {
+      return;
+    }
+    const project = displayWebsites.find((entry) => entry.id === pendingProjectId.current);
+    if (project) {
+      pendingProjectId.current = null;
+      setSelectedProject(project);
+    }
+  }, [displayWebsites]);
 
   useEffect(() => {
     if (selectedProject) {

@@ -1,7 +1,7 @@
 import { Reveal } from "../components/Reveal";
 import { FeaturedCarousel } from "../components/FeaturedCarousel";
-import { DEFAULT_FEATURED_ITEMS, isInternalPageKey } from "../lib/featured";
-import type { FeaturedItem } from "../lib/supabase";
+import { DEFAULT_FEATURED_SLIDES, resolveFeaturedSlides, type FeaturedSlide } from "../lib/featured";
+import type { FeaturedItem, PortfolioItem, SiteVideo } from "../lib/supabase";
 import { 
   ArrowRight, 
   Cpu, 
@@ -28,7 +28,9 @@ type HomePageProps = Readonly<{
   onNavigateSocialMedia: () => void;
   onNavigateHealthcare: () => void;
   featuredItems?: FeaturedItem[];
-  onNavigatePage?: (page: string) => void;
+  siteVideos?: SiteVideo[];
+  portfolioItems?: PortfolioItem[];
+  onNavigatePage?: (page: string, params?: Record<string, string>) => void;
 }>;
 
 export function HomePage({
@@ -39,30 +41,16 @@ export function HomePage({
   onNavigateSocialMedia,
   onNavigateHealthcare,
   featuredItems = [],
+  siteVideos = [],
+  portfolioItems = [],
   onNavigatePage,
 }: HomePageProps) {
-  // Published featured items from the admin; fall back to defaults so the hero is never empty.
-  const published = featuredItems
-    .filter((item) => item.is_published)
-    .sort((a, b) => a.sort_order - b.sort_order);
-  const slides = published.length > 0 ? published : DEFAULT_FEATURED_ITEMS;
+  // Featured pointers joined with the real showcase videos / websites; defaults keep the hero filled.
+  const resolved = resolveFeaturedSlides(featuredItems, siteVideos, portfolioItems);
+  const slides = resolved.length > 0 ? resolved : DEFAULT_FEATURED_SLIDES;
 
-  const openFeatured = (item: FeaturedItem) => {
-    const target = item.link_target?.trim();
-    if (!target) {
-      return;
-    }
-    if (isInternalPageKey(target) && onNavigatePage) {
-      onNavigatePage(target);
-      return;
-    }
-    if (/^https?:\/\//i.test(target)) {
-      globalThis.open(target, "_blank", "noopener,noreferrer");
-      return;
-    }
-    if (target.startsWith("/")) {
-      globalThis.location.assign(target);
-    }
+  const openFeatured = (slide: FeaturedSlide) => {
+    onNavigatePage?.(slide.page, slide.params);
   };
 
   // What Can We Build projects

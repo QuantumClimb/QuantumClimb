@@ -1,6 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 
-export type PortfolioContentType = "video" | "image" | "music" | "website";
+export type PortfolioContentType = "video" | "image" | "music" | "website" | "game" | "plugin" | "app";
+
+/** Content types managed in the admin Products tab (shown on the Products page). */
+export const PRODUCT_CONTENT_TYPES: PortfolioContentType[] = ["game", "plugin", "app"];
 
 export type PortfolioItem = {
   id: string;
@@ -35,13 +38,11 @@ export type SiteVideo = {
 
 export type FeaturedItem = {
   id: string;
-  eyebrow: string | null;
-  title: string;
-  description: string | null;
+  item_type: "site_video" | "portfolio_item";
+  item_id: string;
+  blurb: string | null;
   image_url: string | null;
-  video_url: string | null;
   cta_label: string;
-  link_target: string;
   sort_order: number;
   is_published: boolean;
   created_at: string;

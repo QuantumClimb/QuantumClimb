@@ -299,9 +299,16 @@ export default function App() {
   const openContactModal = () => setIsContactModalOpen(true);
   const closeContactModal = () => setIsContactModalOpen(false);
 
-  const navigateToPage = (page: PageView) => {
+  const navigateToPage = (page: PageView, params?: Record<string, string>) => {
     setContactPresetServices([]);
     const url = new URL(globalThis.location.href);
+
+    // Item-selection params (?video=, ?project=) only apply to the page they were set for.
+    url.searchParams.delete("video");
+    url.searchParams.delete("project");
+    for (const [key, value] of Object.entries(params ?? {})) {
+      url.searchParams.set(key, value);
+    }
 
     // Pages in CLEAN_PATHS use their clean path; every other page keeps the
     // existing ?page= navigation. Reset a clean path when leaving it so a
@@ -433,7 +440,8 @@ export default function App() {
       throw new Error("Website items need an external URL before they can be saved.");
     }
 
-    if (item.content_type !== "website" && !mediaUrl && !externalUrl) {
+    const needsMedia = item.content_type === "video" || item.content_type === "image" || item.content_type === "music";
+    if (needsMedia && !mediaUrl && !externalUrl) {
       throw new Error("Upload the media file or paste an external media link before saving this item.");
     }
 
@@ -480,6 +488,8 @@ export default function App() {
     if (error) {
       throw new Error(error.message);
     }
+
+    await removeFeaturedFor(id);
 
     await refreshPortfolioItems(session);
     return "Portfolio item deleted.";
@@ -669,36 +679,53 @@ export default function App() {
   };
 
   const saveFeaturedItem = async (item: EditableFeaturedItem) => {
+    if (!supabase || !session?.user || !item.id) {
+      throw new Error("Admin access is required.");
+    }
+
+    const { error } = await supabase
+      .from("featured_items")
+      .update({
+        blurb: item.blurb.trim() || null,
+        image_url: item.image_url.trim() || null,
+        cta_label: item.cta_label.trim() || "VIEW NOW",
+        sort_order: item.sort_order ?? 0,
+        is_published: item.is_published,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", item.id);
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    await refreshFeaturedItems();
+    return "Featured item updated.";
+  };
+
+  const addFeaturedItem = async (itemType: FeaturedItem["item_type"], itemId: string) => {
     if (!supabase || !session?.user) {
       throw new Error("Admin access is required.");
     }
 
-    const payload = {
-      eyebrow: item.eyebrow || null,
-      title: item.title.trim(),
-      description: item.description || null,
-      image_url: item.image_url || null,
-      video_url: item.video_url || null,
-      cta_label: item.cta_label.trim() || "VIEW NOW",
-      link_target: item.link_target.trim() || "home",
-      sort_order: item.sort_order ?? 0,
-      is_published: item.is_published,
-      updated_at: new Date().toISOString(),
-    };
-
-    if (!payload.title) {
-      throw new Error("A title is required.");
-    }
-
-    const response = item.id
-      ? await supabase.from("featured_items").update(payload).eq("id", item.id)
-      : await supabase.from("featured_items").insert(payload);
-    if (response.error) {
-      throw new Error(response.error.message);
+    const nextOrder = featuredItems.reduce((max, entry) => Math.max(max, entry.sort_order), 0) + 10;
+    const { error } = await supabase
+      .from("featured_items")
+      .insert({ item_type: itemType, item_id: itemId, sort_order: nextOrder });
+    if (error) {
+      throw new Error(error.message);
     }
 
     await refreshFeaturedItems();
-    return item.id ? "Featured item updated." : "Featured item added.";
+    return "Added to the home page. Add a short logline in the Featured (Home) tab.";
+  };
+
+  // Keep the home carousel free of pointers to deleted content.
+  const removeFeaturedFor = async (itemId: string) => {
+    if (!supabase) {
+      return;
+    }
+    await supabase.from("featured_items").delete().eq("item_id", itemId);
+    await refreshFeaturedItems();
   };
 
   const deleteFeaturedItem = async (id: string) => {
@@ -724,6 +751,8 @@ export default function App() {
     if (error) {
       throw new Error(error.message);
     }
+
+    await removeFeaturedFor(id);
 
     await refreshSiteVideos();
     return "Site video deleted.";
@@ -900,7 +929,7 @@ Operation Details: ${data.message || "None provided"}`,
     onNavigateQTransition: () => navigateToPage("q-transition"),
     onNavigatePortfolio: () => navigateToPage("portfolio"),
     onNavigateAdmin: () => navigateToPage("admin"),
-    onNavigatePage: (page: string) => navigateToPage(page as PageView),
+    onNavigatePage: (page: string, params?: Record<string, string>) => navigateToPage(page as PageView, params),
     onNavigatePrivacy: () => navigateToPage("privacy"),
     onNavigateTerms: () => navigateToPage("terms"),
     onNavigateCookies: () => navigateToPage("cookies"),
@@ -920,6 +949,7 @@ Operation Details: ${data.message || "None provided"}`,
     onSaveSiteVideo: saveSiteVideo,
     onDeleteSiteVideo: deleteSiteVideo,
     onSaveFeaturedItem: saveFeaturedItem,
+    onAddFeaturedItem: addFeaturedItem,
     onDeleteFeaturedItem: deleteFeaturedItem,
     onUploadSiteVideo: uploadSiteVideo,
     onSubmitInquiry: submitProjectInquiry,

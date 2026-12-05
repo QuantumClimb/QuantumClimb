@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import type { FeaturedItem } from "../lib/supabase";
-import { getFeaturedImageCandidates } from "../lib/featured";
+import type { FeaturedSlide } from "../lib/featured";
 
 const ROTATE_MS = 7000;
 
 type FeaturedCarouselProps = Readonly<{
-  items: FeaturedItem[];
-  onSelect: (item: FeaturedItem) => void;
+  items: FeaturedSlide[];
+  onSelect: (item: FeaturedSlide) => void;
 }>;
 
 // Tries each candidate in order (YouTube max-res can 404 for some videos).
-function SlideImage({ item, eager }: Readonly<{ item: FeaturedItem; eager: boolean }>) {
-  const candidates = getFeaturedImageCandidates(item);
+function SlideImage({ item, eager }: Readonly<{ item: FeaturedSlide; eager: boolean }>) {
+  const candidates = item.images;
   const [attempt, setAttempt] = useState(0);
   const src = candidates[attempt];
 
@@ -73,7 +72,7 @@ export function FeaturedCarousel({ items, onSelect }: FeaturedCarouselProps) {
       {/* Slide backgrounds (cross-fade) */}
       {items.map((item, i) => (
         <div
-          key={item.id}
+          key={item.key}
           aria-hidden={i !== current}
           className={`absolute inset-0 transition-opacity duration-1000 ${i === current ? "opacity-100" : "opacity-0"}`}
         >
@@ -89,7 +88,7 @@ export function FeaturedCarousel({ items, onSelect }: FeaturedCarouselProps) {
       <div className="relative z-10 mx-auto grid min-h-[85vh] max-w-7xl items-end px-6 pb-28 pt-40 md:items-center md:pb-24">
         {items.map((item, i) => (
           <div
-            key={item.id}
+            key={item.key}
             role="group"
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${count}`}
@@ -98,17 +97,17 @@ export function FeaturedCarousel({ items, onSelect }: FeaturedCarouselProps) {
               i === current ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
             }`}
           >
-            {item.eyebrow ? (
+            {item.badge ? (
               <span className="mb-5 inline-block border border-purple-600/30 bg-purple-600/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-purple-400">
-                {item.eyebrow}
+                {item.badge}
               </span>
             ) : null}
             <h1 className="text-4xl font-semibold leading-[1.05] tracking-tight text-white md:text-6xl">
               {item.title}
             </h1>
-            {item.description ? (
+            {item.blurb ? (
               <p className="mt-5 max-w-xl text-base font-light leading-relaxed text-zinc-300 md:text-lg">
-                {item.description}
+                {item.blurb}
               </p>
             ) : null}
             <button
@@ -117,7 +116,7 @@ export function FeaturedCarousel({ items, onSelect }: FeaturedCarouselProps) {
               onClick={() => onSelect(item)}
               className="mt-8 inline-flex cursor-pointer items-center gap-2 border border-white bg-white px-10 py-4 text-xs font-semibold uppercase tracking-tight text-black transition-all duration-300 hover:bg-purple-600 hover:text-white"
             >
-              {item.cta_label || "VIEW NOW"} <ArrowRight className="h-4 w-4" />
+              {item.ctaLabel || "VIEW NOW"} <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         ))}
@@ -130,7 +129,7 @@ export function FeaturedCarousel({ items, onSelect }: FeaturedCarouselProps) {
             <div className="flex items-center gap-2" role="tablist" aria-label="Choose featured slide">
               {items.map((item, i) => (
                 <button
-                  key={item.id}
+                  key={item.key}
                   type="button"
                   role="tab"
                   aria-selected={i === current}
