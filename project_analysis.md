@@ -18,10 +18,8 @@ Technical analysis and current status of the **Quantum Climb** website (quantum-
 3. **Bad Mary and Mr President:** need YouTube link, writeup, process steps, tools, facts, images. Add as new entries in `AI_PROJECTS`.
 4. **Not yet checked in a browser** (the Chrome extension was not connected). Check desktop and mobile at `/projects/maharaja-city`.
 5. **Link-preview tags:** WhatsApp and LinkedIn read the default share image, not the per-project one (SPA). Optional fix: a Vercel rewrite serving per-project Open Graph tags.
-6. **Planned next: admin CMS for project pages** (Supabase table plus an admin tab) so content can be edited without a redeploy. Content currently lives in `aiProjects.ts`.
+6. **Admin CMS for project pages is built** (admin > **Project Pages** tab): create, edit, enable/disable, delete, image upload, reorder steps and gallery. **Apply migration `20261213120000_ai_projects.sql` in Supabase** (SQL editor); it also seeds Maharaja City. Until it is applied the site uses the built-in copy in `aiProjects.ts` (`DEFAULT_AI_PROJECTS`) and the tab cannot save. Not yet tested against the live database.
 7. Optional: point the Maharaja City home carousel slide at its project page.
-8. Six deleted files remain uncommitted in the working tree (`public/Content Creators.png`, `E-Commerce.png`, `E-Learning.png`, `Enterprise.png`, `Marketing Agencies.png`, `Media & Entertainment.png`). Commit the deletion or restore them.
-
 ---
 
 ## Status Report (2026-11-30)

@@ -14,7 +14,16 @@ import {
 import type { EditableFeaturedItem, EditablePortfolioItem, EditableSiteVideo } from "./sections/AdminSections";
 import type { InquirySubmissionData } from "./pages/ContactPage";
 import type { QFnBDemoSubmissionData } from "./pages/QFnBDemoPage";
-import { aiProjectPath, getAIProject, getAIProjectSlugFromLocation } from "./lib/aiProjects";
+import {
+  aiProjectFromRow,
+  aiProjectPath,
+  aiProjectToRow,
+  DEFAULT_AI_PROJECTS,
+  getAIProject,
+  getAIProjectSlugFromLocation,
+  type AIProject,
+  type AIProjectRow,
+} from "./lib/aiProjects";
 
 type PageView = "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
 
@@ -34,8 +43,9 @@ function getCurrentPage(): PageView {
     return page as PageView;
   }
 
-  // Unlisted AI film project pages: /projects/<slug>. Unknown or disabled slugs fall through to home.
-  if (getAIProject(getAIProjectSlugFromLocation())) {
+  // Unlisted AI film project pages: /projects/<slug>. The page itself checks the slug against the
+  // loaded projects and falls back to the AI Video page when it is unknown or disabled.
+  if (getAIProjectSlugFromLocation()) {
     return "ai-project";
   }
 
@@ -121,6 +131,8 @@ export default function App() {
   const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>([]);
   const [siteVideos, setSiteVideos] = useState<SiteVideo[]>([]);
   const [featuredItems, setFeaturedItems] = useState<FeaturedItem[]>([]);
+  // null = still loading. Without Supabase the built-in defaults are used straight away.
+  const [aiProjects, setAIProjects] = useState<AIProject[] | null>(hasSupabaseEnv ? null : DEFAULT_AI_PROJECTS);
   const [isPortfolioLoading, setIsPortfolioLoading] = useState(false);
 
   useEffect(() => {
@@ -162,7 +174,7 @@ export default function App() {
     } else if (currentPage === "ai-video") {
       title = "AI Generated Video & Production | Quantum Climb";
     } else if (currentPage === "ai-project") {
-      const project = getAIProject(getAIProjectSlugFromLocation());
+      const project = getAIProject(getAIProjectSlugFromLocation(), aiProjects ?? []);
       if (project) {
         title = `${project.title} | AI Film by Quantum Climb`;
         description = project.seoDescription;
@@ -184,7 +196,7 @@ export default function App() {
     if (metaDesc) {
       metaDesc.setAttribute("content", description);
     }
-  }, [currentPage]);
+  }, [currentPage, aiProjects]);
 
   const refreshPortfolioItems = async (activeSession: Session | null = session) => {
     if (!supabase) {
@@ -260,6 +272,31 @@ export default function App() {
     }
   };
 
+  const refreshAIProjects = async () => {
+    if (!supabase) {
+      setAIProjects(DEFAULT_AI_PROJECTS);
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from("ai_projects")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true });
+
+      if (error) {
+        throw error;
+      }
+
+      setAIProjects(((data ?? []) as AIProjectRow[]).map(aiProjectFromRow));
+    } catch (error) {
+      // Table may not exist yet; fall back to the built-in copy so the pages keep working.
+      console.error("Unable to load AI projects", error);
+      setAIProjects(DEFAULT_AI_PROJECTS);
+    }
+  };
+
   const refreshSiteVideos = async () => {
     if (!supabase) {
       setSiteVideos([]);
@@ -294,6 +331,7 @@ export default function App() {
       void refreshPortfolioItems(data.session);
       void refreshSiteVideos();
       void refreshFeaturedItems();
+      void refreshAIProjects();
     });
 
     const {
@@ -303,6 +341,7 @@ export default function App() {
       void refreshPortfolioItems(nextSession);
       void refreshSiteVideos();
       void refreshFeaturedItems();
+      void refreshAIProjects();
     });
 
     return () => subscription.unsubscribe();
@@ -324,7 +363,7 @@ export default function App() {
     }
 
     // AI film project pages live at /projects/<slug>; the slug arrives as a param.
-    if (page === "ai-project" && params?.slug && getAIProject(params.slug)) {
+    if (page === "ai-project" && params?.slug && getAIProject(params.slug, aiProjects ?? [])) {
       url.pathname = aiProjectPath(params.slug);
       url.searchParams.delete("page");
       url.searchParams.delete("slug");
@@ -767,6 +806,45 @@ export default function App() {
     return "Featured item deleted.";
   };
 
+  const saveAIProject = async (project: AIProject) => {
+    if (!supabase || !session?.user) {
+      throw new Error("Admin access is required.");
+    }
+
+    if (!project.title.trim()) {
+      throw new Error("Title is required.");
+    }
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(project.slug)) {
+      throw new Error("The page address (slug) may only use lowercase letters, numbers and single hyphens.");
+    }
+
+    const row = aiProjectToRow(project);
+    const { error } = project.id
+      ? await supabase.from("ai_projects").update({ ...row, updated_at: new Date().toISOString() }).eq("id", project.id)
+      : await supabase.from("ai_projects").insert(row);
+
+    if (error) {
+      throw new Error(error.code === "23505" ? "Another project already uses that page address." : error.message);
+    }
+
+    await refreshAIProjects();
+    return project.id ? "Project page saved." : "Project page created.";
+  };
+
+  const deleteAIProject = async (id: string) => {
+    if (!supabase) {
+      throw new Error("Supabase is not configured yet.");
+    }
+
+    const { error } = await supabase.from("ai_projects").delete().eq("id", id);
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    await refreshAIProjects();
+    return "Project page deleted.";
+  };
+
   const deleteSiteVideo = async (id: string) => {
     if (!supabase) {
       throw new Error("Supabase is not configured yet.");
@@ -936,6 +1014,7 @@ Operation Details: ${data.message || "None provided"}`,
     portfolioItems,
     siteVideos,
     featuredItems,
+    aiProjects,
     userEmail: session?.user.email,
     onOpenContactModal: openContactModal,
     onCloseContactModal: closeContactModal,
@@ -973,6 +1052,8 @@ Operation Details: ${data.message || "None provided"}`,
     onUploadFile: uploadPortfolioFile,
     onSaveSiteVideo: saveSiteVideo,
     onDeleteSiteVideo: deleteSiteVideo,
+    onSaveAIProject: saveAIProject,
+    onDeleteAIProject: deleteAIProject,
     onSaveFeaturedItem: saveFeaturedItem,
     onAddFeaturedItem: addFeaturedItem,
     onDeleteFeaturedItem: deleteFeaturedItem,

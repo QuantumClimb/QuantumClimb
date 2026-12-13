@@ -122,7 +122,7 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
 
               <ol className="space-y-px bg-white/5 border border-white/10">
                 {project.process.map((step, i) => (
-                  <li key={step.title} className="bg-black grid md:grid-cols-[80px_1fr_1fr] gap-6 p-6 md:p-8 items-start">
+                  <li key={i} className="bg-black grid md:grid-cols-[80px_1fr_1fr] gap-6 p-6 md:p-8 items-start">
                     <span className="text-3xl font-mono text-purple-500/80">{String(i + 1).padStart(2, "0")}</span>
                     <div className="space-y-2">
                       <h3 className="text-sm font-semibold text-white uppercase tracking-wider">{step.title}</h3>
@@ -148,8 +148,8 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
                 <div className="space-y-6">
                   <Eyebrow>TOOLS & CRAFT</Eyebrow>
                   <div className="flex flex-wrap gap-3">
-                    {project.tools.map((tool) => (
-                      <span key={tool} className="border border-white/10 bg-zinc-950/40 px-3 py-2 text-[10px] font-mono tracking-wider text-zinc-300 uppercase">
+                    {project.tools.map((tool, i) => (
+                      <span key={i} className="border border-white/10 bg-zinc-950/40 px-3 py-2 text-[10px] font-mono tracking-wider text-zinc-300 uppercase">
                         {tool}
                       </span>
                     ))}
@@ -160,8 +160,8 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
                 <div className="space-y-6">
                   <Eyebrow>BY THE NUMBERS</Eyebrow>
                   <dl className="grid grid-cols-2 gap-6">
-                    {project.facts.map((fact) => (
-                      <div key={fact.label} className="border-t border-white/10 pt-3">
+                    {project.facts.map((fact, i) => (
+                      <div key={i} className="border-t border-white/10 pt-3">
                         <dt className="text-[9px] font-mono text-zinc-500 uppercase tracking-widest">{fact.label}</dt>
                         <dd className="text-xl text-white font-medium mt-1">{fact.value}</dd>
                       </div>
@@ -184,8 +184,8 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
                 <h2 className="text-3xl font-medium tracking-tight text-white uppercase">GALLERY.</h2>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {project.gallery.map((src) => (
-                  <img key={src} src={src} alt={`${project.title} still`} loading="lazy" className="w-full aspect-[16/9] object-cover border border-white/10" />
+                {project.gallery.map((src, i) => (
+                  <img key={i} src={src} alt={`${project.title} still`} loading="lazy" className="w-full aspect-[16/9] object-cover border border-white/10" />
                 ))}
               </div>
             </div>
@@ -200,8 +200,8 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
             <div className="max-w-6xl mx-auto space-y-8">
               <Eyebrow>CREDITS</Eyebrow>
               <dl className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-5">
-                {project.credits.map((credit) => (
-                  <div key={credit.role + credit.name}>
+                {project.credits.map((credit, i) => (
+                  <div key={i}>
                     <dt className="text-[9px] font-mono text-zinc-500 uppercase tracking-widest">{credit.role}</dt>
                     <dd className="text-sm text-white mt-1">{credit.name}</dd>
                   </div>

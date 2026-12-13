@@ -40,6 +40,7 @@ import {
   type EditableSiteVideo,
 } from "../sections/AdminSections";
 import type { FeaturedItem, PortfolioItem, SiteVideo } from "../lib/supabase";
+import type { AIProject } from "../lib/aiProjects";
 
 type AppShellProps = Readonly<{
   currentPage: "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
@@ -51,6 +52,8 @@ type AppShellProps = Readonly<{
   portfolioItems: PortfolioItem[];
   siteVideos: SiteVideo[];
   featuredItems: FeaturedItem[];
+  /** null while loading */
+  aiProjects: AIProject[] | null;
   userEmail?: string;
   onOpenContactModal: () => void;
   onCloseContactModal: () => void;
@@ -90,6 +93,8 @@ type AppShellProps = Readonly<{
   ) => Promise<string>;
   onSaveSiteVideo: (video: EditableSiteVideo) => Promise<string>;
   onDeleteSiteVideo: (id: string) => Promise<string>;
+  onSaveAIProject: (project: AIProject) => Promise<string>;
+  onDeleteAIProject: (id: string) => Promise<string>;
   onSaveFeaturedItem: (item: EditableFeaturedItem) => Promise<string>;
   onAddFeaturedItem: (itemType: FeaturedItem["item_type"], itemId: string) => Promise<string>;
   onDeleteFeaturedItem: (id: string) => Promise<string>;
@@ -113,6 +118,7 @@ export function AppShell({
   portfolioItems,
   siteVideos,
   featuredItems,
+  aiProjects,
   userEmail,
   onOpenContactModal,
   onCloseContactModal,
@@ -147,6 +153,8 @@ export function AppShell({
   onUploadFile,
   onSaveSiteVideo,
   onDeleteSiteVideo,
+  onSaveAIProject,
+  onDeleteAIProject,
   onSaveFeaturedItem,
   onAddFeaturedItem,
   onDeleteFeaturedItem,
@@ -174,7 +182,7 @@ export function AppShell({
   const isServicesPage = currentPage === "services";
   const isAudioSoftwarePage = currentPage === "audio-software";
   const isAIDubbingPage = currentPage === "ai-dubbing";
-  const aiProject = currentPage === "ai-project" ? getAIProject(getAIProjectSlugFromLocation()) : undefined;
+  const aiProject = currentPage === "ai-project" ? getAIProject(getAIProjectSlugFromLocation(), aiProjects ?? []) : undefined;
   const isAIProjectPage = Boolean(aiProject);
   const isAIVideoPage = currentPage === "ai-video";
   const isWebDevPage = currentPage === "web-dev";
@@ -381,6 +389,9 @@ export function AppShell({
             onUploadFile={onUploadFile}
             onSaveSiteVideo={onSaveSiteVideo}
             onDeleteSiteVideo={onDeleteSiteVideo}
+            aiProjects={aiProjects ?? []}
+            onSaveAIProject={onSaveAIProject}
+            onDeleteAIProject={onDeleteAIProject}
             onUploadSiteVideo={onUploadSiteVideo}
           />
         ) : isPortfolioPage ? (
@@ -461,8 +472,10 @@ export function AppShell({
           />
         ) : aiProject ? (
           <AIProjectPage project={aiProject} onOpenContactModal={onNavigateContact} onBackToAIVideo={onNavigateAIVideo} />
-        ) : isAIVideoPage ? (
-          <AIVideoPage onOpenContactModal={onNavigateContact} siteVideos={siteVideos} onNavigatePage={onNavigatePage} />
+        ) : currentPage === "ai-project" && aiProjects === null ? (
+          <div className="min-h-screen bg-black" aria-busy="true" />
+        ) : isAIVideoPage || currentPage === "ai-project" ? (
+          <AIVideoPage onOpenContactModal={onNavigateContact} siteVideos={siteVideos} aiProjects={aiProjects ?? []} onNavigatePage={onNavigatePage} />
         ) : isWebDevPage ? (
           <WebDevPage 
             onOpenContactModal={onNavigateContact} 

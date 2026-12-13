@@ -9,6 +9,9 @@ export type AIProjectStep = {
 };
 
 export type AIProject = {
+  /** Database id (absent for built-in defaults and unsaved projects). */
+  id?: string;
+  sortOrder?: number;
   /** URL slug: /projects/<slug> */
   slug: string;
   /**
@@ -42,7 +45,8 @@ export type AIProject = {
   seoDescription: string;
 };
 
-export const AI_PROJECTS: AIProject[] = [
+/** Built-in copy, used only when the database is not configured or cannot be read. */
+export const DEFAULT_AI_PROJECTS: AIProject[] = [
   {
     slug: "maharaja-city",
     enabled: true,
@@ -98,15 +102,15 @@ export const AI_PROJECTS: AIProject[] = [
   },
 ];
 
-export function getAIProject(slug: string | null | undefined): AIProject | undefined {
-  return AI_PROJECTS.find((project) => project.enabled && project.slug === slug);
+export function getAIProject(slug: string | null | undefined, projects: AIProject[]): AIProject | undefined {
+  return projects.find((project) => project.enabled && project.slug === slug);
 }
 
 /** The enabled project (if any) whose film matches this YouTube URL. */
-export function findAIProjectForVideo(videoUrl: string | null | undefined): AIProject | undefined {
+export function findAIProjectForVideo(videoUrl: string | null | undefined, projects: AIProject[]): AIProject | undefined {
   const id = videoUrl ? extractYouTubeVideoId(videoUrl) : null;
   if (!id) return undefined;
-  return AI_PROJECTS.find((project) => project.enabled && extractYouTubeVideoId(project.videoUrl) === id);
+  return projects.find((project) => project.enabled && extractYouTubeVideoId(project.videoUrl) === id);
 }
 
 export function aiProjectPath(slug: string): string {
@@ -123,3 +127,86 @@ export function getAIProjectSlugFromLocation(): string | null {
   const match = /^\/projects\/([^/]+)\/?$/i.exec(globalThis.location.pathname);
   return match ? match[1].toLowerCase() : null;
 }
+
+/** Row shape of public.ai_projects. */
+export type AIProjectRow = {
+  id: string;
+  slug: string;
+  enabled: boolean;
+  title: string;
+  tagline: string;
+  meta: string[];
+  video_url: string;
+  hero_image: string | null;
+  logline: string;
+  synopsis: string[];
+  process: AIProjectStep[];
+  tools: string[];
+  gallery: string[];
+  facts: { label: string; value: string }[];
+  credits: { role: string; name: string }[];
+  seo_description: string;
+  sort_order: number;
+};
+
+const asArray = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
+
+export function aiProjectFromRow(row: AIProjectRow): AIProject {
+  return {
+    id: row.id,
+    sortOrder: row.sort_order,
+    slug: row.slug,
+    enabled: row.enabled,
+    title: row.title,
+    tagline: row.tagline ?? "",
+    meta: asArray<string>(row.meta),
+    videoUrl: row.video_url ?? "",
+    heroImage: row.hero_image || undefined,
+    logline: row.logline ?? "",
+    synopsis: asArray<string>(row.synopsis),
+    process: asArray<AIProjectStep>(row.process),
+    tools: asArray<string>(row.tools),
+    gallery: asArray<string>(row.gallery),
+    facts: asArray<{ label: string; value: string }>(row.facts),
+    credits: asArray<{ role: string; name: string }>(row.credits),
+    seoDescription: row.seo_description ?? "",
+  };
+}
+
+export function aiProjectToRow(project: AIProject): Omit<AIProjectRow, "id"> {
+  return {
+    slug: project.slug,
+    enabled: project.enabled,
+    title: project.title.trim(),
+    tagline: project.tagline.trim(),
+    meta: project.meta,
+    video_url: project.videoUrl.trim(),
+    hero_image: project.heroImage?.trim() || null,
+    logline: project.logline.trim(),
+    synopsis: project.synopsis,
+    process: project.process,
+    tools: project.tools,
+    gallery: project.gallery,
+    facts: project.facts,
+    credits: project.credits,
+    seo_description: project.seoDescription.trim(),
+    sort_order: project.sortOrder ?? 0,
+  };
+}
+
+export const EMPTY_AI_PROJECT: AIProject = {
+  slug: "",
+  enabled: false,
+  title: "",
+  tagline: "",
+  meta: [],
+  videoUrl: "",
+  logline: "",
+  synopsis: [],
+  process: [],
+  tools: [],
+  gallery: [],
+  facts: [],
+  credits: [],
+  seoDescription: "",
+};

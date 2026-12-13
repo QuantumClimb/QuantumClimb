@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { extractYouTubeVideoId, type SiteVideo } from "../lib/supabase";
 import { useSelectedVideo } from "../lib/useSelectedVideo";
-import { aiProjectPath, findAIProjectForVideo } from "../lib/aiProjects";
+import { aiProjectPath, findAIProjectForVideo, type AIProject } from "../lib/aiProjects";
 
 const FALLBACK_AI_VIDEOS: SiteVideo[] = [
   {
@@ -146,10 +146,11 @@ const VIDEO_METADATA: Record<string, { category: string; description: string }> 
 type AIVideoPageProps = Readonly<{
   onOpenContactModal: () => void;
   siteVideos: SiteVideo[];
+  aiProjects: AIProject[];
   onNavigatePage?: (page: string, params?: Record<string, string>) => void;
 }>;
 
-export function AIVideoPage({ onOpenContactModal, siteVideos, onNavigatePage }: AIVideoPageProps) {
+export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavigatePage }: AIVideoPageProps) {
   const aiVideos = siteVideos.filter((v) => v.section === "ai_video");
   const displayVideos = aiVideos.length > 0 ? aiVideos : FALLBACK_AI_VIDEOS;
   
@@ -167,7 +168,7 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, onNavigatePage }: 
   };
 
   // A film gets a "Project details" button only when an enabled project page matches it.
-  const featuredProject = findAIProjectForVideo(featuredVideo.video_url);
+  const featuredProject = findAIProjectForVideo(featuredVideo.video_url, aiProjects);
 
   const getVideoCategory = (video: SiteVideo) => {
     return VIDEO_METADATA[video.id]?.category || "Generative Cinema";

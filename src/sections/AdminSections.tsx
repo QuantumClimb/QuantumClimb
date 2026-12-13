@@ -19,6 +19,8 @@ import {
   Video,
 } from "lucide-react";
 import { PRODUCT_CONTENT_TYPES, type FeaturedItem, type PortfolioContentType, type PortfolioItem, type SiteVideo } from "../lib/supabase";
+import { AIProjectsAdminTab } from "./AdminProjects";
+import type { AIProject } from "../lib/aiProjects";
 import { findFeaturedSource, getSourceBadge, getSourceImages, getSourceTitle } from "../lib/featured";
 
 type AdminDashboardProps = Readonly<{
@@ -29,6 +31,9 @@ type AdminDashboardProps = Readonly<{
   items: PortfolioItem[];
   siteVideos: SiteVideo[];
   featuredItems: FeaturedItem[];
+  aiProjects: AIProject[];
+  onSaveAIProject: (project: AIProject) => Promise<string>;
+  onDeleteAIProject: (id: string) => Promise<string>;
   onSaveFeaturedItem: (item: EditableFeaturedItem) => Promise<string>;
   onAddFeaturedItem: (itemType: FeaturedItem["item_type"], itemId: string) => Promise<string>;
   onDeleteFeaturedItem: (id: string) => Promise<string>;
@@ -270,6 +275,9 @@ export function AdminDashboardSection({
   items,
   siteVideos,
   featuredItems: featuredSlides,
+  aiProjects,
+  onSaveAIProject,
+  onDeleteAIProject,
   onSaveFeaturedItem,
   onAddFeaturedItem,
   onDeleteFeaturedItem,
@@ -290,7 +298,7 @@ export function AdminDashboardSection({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState<EditablePortfolioItem>(emptyForm);
   const [siteVideoForm, setSiteVideoForm] = useState<EditableSiteVideo>(emptySiteVideo);
-  const [activeTab, setActiveTab] = useState<"featured" | "film-showcase" | "dubbing-showcase" | "websites" | "products">("featured");
+  const [activeTab, setActiveTab] = useState<"featured" | "film-showcase" | "project-pages" | "dubbing-showcase" | "websites" | "products">("featured");
   // Unsaved logline / image edits in the Featured tab, keyed by featured item id.
   const [featuredDrafts, setFeaturedDrafts] = useState<Record<string, { blurb: string; image_url: string }>>({});
   const [featuredUploadTarget, setFeaturedUploadTarget] = useState<string | null>(null);
@@ -838,6 +846,16 @@ export function AdminDashboardSection({
                 AI Video
               </button>
               <button
+                onClick={() => setActiveTab("project-pages")}
+                className={`px-6 py-3 text-sm font-semibold tracking-wider uppercase border-b-2 transition-colors whitespace-nowrap ${
+                  activeTab === "project-pages"
+                    ? "border-purple-500 text-white font-bold bg-white/5"
+                    : "border-transparent text-zinc-400 hover:text-white"
+                }`}
+              >
+                Project Pages
+              </button>
+              <button
                 onClick={() => setActiveTab("dubbing-showcase")}
                 className={`px-6 py-3 text-sm font-semibold tracking-wider uppercase border-b-2 transition-colors whitespace-nowrap ${
                   activeTab === "dubbing-showcase"
@@ -1196,6 +1214,15 @@ export function AdminDashboardSection({
             )}
 
             {/* Featured items: home page hero carousel (arrange only) */}
+            {activeTab === "project-pages" && (
+              <AIProjectsAdminTab
+                projects={aiProjects}
+                onSave={onSaveAIProject}
+                onDelete={onDeleteAIProject}
+                onUploadImage={(file, onProgress) => onUploadFile(file, "image", "thumbnail", onProgress)}
+              />
+            )}
+
             {activeTab === "featured" && (
               <div className="border border-white/10 bg-zinc-950/50 p-6">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
