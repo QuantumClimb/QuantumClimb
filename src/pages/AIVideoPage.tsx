@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { extractYouTubeVideoId, type SiteVideo } from "../lib/supabase";
 import { useSelectedVideo } from "../lib/useSelectedVideo";
+import { aiProjectPath, findAIProjectForVideo } from "../lib/aiProjects";
 
 const FALLBACK_AI_VIDEOS: SiteVideo[] = [
   {
@@ -145,9 +146,10 @@ const VIDEO_METADATA: Record<string, { category: string; description: string }> 
 type AIVideoPageProps = Readonly<{
   onOpenContactModal: () => void;
   siteVideos: SiteVideo[];
+  onNavigatePage?: (page: string, params?: Record<string, string>) => void;
 }>;
 
-export function AIVideoPage({ onOpenContactModal, siteVideos }: AIVideoPageProps) {
+export function AIVideoPage({ onOpenContactModal, siteVideos, onNavigatePage }: AIVideoPageProps) {
   const aiVideos = siteVideos.filter((v) => v.section === "ai_video");
   const displayVideos = aiVideos.length > 0 ? aiVideos : FALLBACK_AI_VIDEOS;
   
@@ -163,6 +165,9 @@ export function AIVideoPage({ onOpenContactModal, siteVideos }: AIVideoPageProps
     const id = extractYouTubeVideoId(url);
     return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : "";
   };
+
+  // A film gets a "Project details" button only when an enabled project page matches it.
+  const featuredProject = findAIProjectForVideo(featuredVideo.video_url);
 
   const getVideoCategory = (video: SiteVideo) => {
     return VIDEO_METADATA[video.id]?.category || "Generative Cinema";
@@ -279,6 +284,21 @@ export function AIVideoPage({ onOpenContactModal, siteVideos }: AIVideoPageProps
                     <p className="text-xs text-zinc-400 leading-relaxed font-light">{featuredVideo.description}</p>
                   </div>
                 </div>
+
+                {featuredProject ? (
+                  <a
+                    href={aiProjectPath(featuredProject.slug)}
+                    onClick={(event) => {
+                      if (onNavigatePage) {
+                        event.preventDefault();
+                        onNavigatePage("ai-project", { slug: featuredProject.slug });
+                      }
+                    }}
+                    className="block w-full py-4 bg-white text-black font-semibold text-xs tracking-wider uppercase hover:bg-purple-600 hover:text-white transition-all cursor-pointer text-center mt-4"
+                  >
+                    PROJECT DETAILS →
+                  </a>
+                ) : null}
 
                 {extractYouTubeVideoId(featuredVideo.video_url) ? (
                   <a

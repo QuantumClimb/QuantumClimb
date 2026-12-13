@@ -1,6 +1,26 @@
 # Quantum Climb - Project Analysis & Status
 
-Technical analysis and current status of the **Quantum Climb** website (quantum-climb.com). Last updated: 2026-11-30.
+Technical analysis and current status of the **Quantum Climb** website (quantum-climb.com). Last updated: 2026-12-13.
+
+---
+
+## Status Report (2026-12-13)
+
+### Done
+- **AI film project pages (unlisted).** Prospective-client links at `/projects/<slug>`, built from one reusable template (`src/pages/AIProjectPage.tsx`) and a content file (`src/lib/aiProjects.ts`). Sections: hero, YouTube film, about, "How we made it" pipeline, tools, key facts, gallery, credits, CTA. Gallery, credits, tools and facts are hidden when empty.
+- **Toggle:** each project has `enabled`. When enabled and the featured film on the AI Video page matches its YouTube ID, a **PROJECT DETAILS** button appears there. Films without a project page show no button. Pages are not in the nav.
+- **Maharaja City** page filled with real content (writeup, process, tools, facts). Per-page browser title and meta description are set.
+- Routing: `ai-project` page key; `/projects/<slug>` resolved in `App.tsx`; unknown or disabled slugs fall back to home.
+
+### Open items / needs action
+1. **Add Maharaja City to the AI Film Showcase** admin tab (YouTube ID `SsriMnaU4nE`), otherwise the PROJECT DETAILS button will not show on the AI Video page.
+2. **Maharaja City still needs:** gallery images (character sheets, cityscapes, hover vehicles), credits, and a decision on whether to show the $6,000 budget. Confirm "Seedance" vs "Seedance 2.5" wording.
+3. **Bad Mary and Mr President:** need YouTube link, writeup, process steps, tools, facts, images. Add as new entries in `AI_PROJECTS`.
+4. **Not yet checked in a browser** (the Chrome extension was not connected). Check desktop and mobile at `/projects/maharaja-city`.
+5. **Link-preview tags:** WhatsApp and LinkedIn read the default share image, not the per-project one (SPA). Optional fix: a Vercel rewrite serving per-project Open Graph tags.
+6. **Planned next: admin CMS for project pages** (Supabase table plus an admin tab) so content can be edited without a redeploy. Content currently lives in `aiProjects.ts`.
+7. Optional: point the Maharaja City home carousel slide at its project page.
+8. Six deleted files remain uncommitted in the working tree (`public/Content Creators.png`, `E-Commerce.png`, `E-Learning.png`, `Enterprise.png`, `Marketing Agencies.png`, `Media & Entertainment.png`). Commit the deletion or restore them.
 
 ---
 

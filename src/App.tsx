@@ -14,8 +14,9 @@ import {
 import type { EditableFeaturedItem, EditablePortfolioItem, EditableSiteVideo } from "./sections/AdminSections";
 import type { InquirySubmissionData } from "./pages/ContactPage";
 import type { QFnBDemoSubmissionData } from "./pages/QFnBDemoPage";
+import { aiProjectPath, getAIProject, getAIProjectSlugFromLocation } from "./lib/aiProjects";
 
-type PageView = "home" | "services" | "ai-dubbing" | "ai-video" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
+type PageView = "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
 
 // Pages served on a clean public URL. Every other page keeps ?page= navigation.
 const CLEAN_PATHS: Partial<Record<PageView, string>> = {
@@ -31,6 +32,11 @@ function getCurrentPage(): PageView {
   const page = new URLSearchParams(globalThis.location.search).get("page");
   if (["services", "ai-dubbing", "ai-video", "web-dev", "audio-software", "audio-plugins", "healthcare", "social-media", "products", "q-fnb", "q-fnb-demo", "q-transition", "portfolio", "admin", "privacy", "terms", "cookies", "contact"].includes(page ?? "")) {
     return page as PageView;
+  }
+
+  // Unlisted AI film project pages: /projects/<slug>. Unknown or disabled slugs fall through to home.
+  if (getAIProject(getAIProjectSlugFromLocation())) {
+    return "ai-project";
   }
 
   const pathname = globalThis.location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
@@ -155,6 +161,12 @@ export default function App() {
       title = "AI Dubbing & Voice Synthesis | Quantum Climb";
     } else if (currentPage === "ai-video") {
       title = "AI Generated Video & Production | Quantum Climb";
+    } else if (currentPage === "ai-project") {
+      const project = getAIProject(getAIProjectSlugFromLocation());
+      if (project) {
+        title = `${project.title} | AI Film by Quantum Climb`;
+        description = project.seoDescription;
+      }
     } else if (currentPage === "web-dev") {
       title = "Web Development & Digital Architecture | Quantum Climb";
     } else if (currentPage === "audio-plugins") {
@@ -307,7 +319,20 @@ export default function App() {
     url.searchParams.delete("video");
     url.searchParams.delete("project");
     for (const [key, value] of Object.entries(params ?? {})) {
+      if (key === "slug") continue;
       url.searchParams.set(key, value);
+    }
+
+    // AI film project pages live at /projects/<slug>; the slug arrives as a param.
+    if (page === "ai-project" && params?.slug && getAIProject(params.slug)) {
+      url.pathname = aiProjectPath(params.slug);
+      url.searchParams.delete("page");
+      url.searchParams.delete("slug");
+      url.hash = "";
+      globalThis.history.pushState({}, "", url);
+      setCurrentPage(page);
+      globalThis.scrollTo({ top: 0, behavior: "smooth" });
+      return;
     }
 
     // Pages in CLEAN_PATHS use their clean path; every other page keeps the
@@ -324,7 +349,7 @@ export default function App() {
       return;
     }
 
-    if (Object.values(CLEAN_PATHS).includes(url.pathname.replace(/\/+$/, "").toLowerCase())) {
+    if (Object.values(CLEAN_PATHS).includes(url.pathname.replace(/\/+$/, "").toLowerCase()) || url.pathname.toLowerCase().startsWith("/projects/")) {
       url.pathname = "/";
     }
 

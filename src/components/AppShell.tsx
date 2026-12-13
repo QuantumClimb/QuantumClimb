@@ -10,6 +10,8 @@ import { ServicesPage } from "../pages/ServicesPage";
 import { AudioSoftwarePage } from "../pages/AudioSoftwarePage";
 import { AIDubbingPage } from "../pages/AIDubbingPage";
 import { AIVideoPage } from "../pages/AIVideoPage";
+import { AIProjectPage } from "../pages/AIProjectPage";
+import { getAIProject, getAIProjectSlugFromLocation } from "../lib/aiProjects";
 import { WebDevPage } from "../pages/WebDevPage";
 import { AudioPluginsPage } from "../pages/AudioPluginsPage";
 import { HealthcareDigitalGrowthPage } from "../pages/HealthcareDigitalGrowthPage";
@@ -40,7 +42,7 @@ import {
 import type { FeaturedItem, PortfolioItem, SiteVideo } from "../lib/supabase";
 
 type AppShellProps = Readonly<{
-  currentPage: "home" | "services" | "ai-dubbing" | "ai-video" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
+  currentPage: "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
   isScrolled: boolean;
   isContactModalOpen: boolean;
   isAdmin: boolean;
@@ -172,6 +174,8 @@ export function AppShell({
   const isServicesPage = currentPage === "services";
   const isAudioSoftwarePage = currentPage === "audio-software";
   const isAIDubbingPage = currentPage === "ai-dubbing";
+  const aiProject = currentPage === "ai-project" ? getAIProject(getAIProjectSlugFromLocation()) : undefined;
+  const isAIProjectPage = Boolean(aiProject);
   const isAIVideoPage = currentPage === "ai-video";
   const isWebDevPage = currentPage === "web-dev";
   const isAudioPluginsPage = currentPage === "audio-plugins";
@@ -183,7 +187,7 @@ export function AppShell({
   const isQTransitionPage = currentPage === "q-transition";
   const isContactPage = currentPage === "contact";
   const isLegalPage = ["privacy", "terms", "cookies"].includes(currentPage);
-  const isAnyServiceActive = isServicesPage || isAIDubbingPage || isAIVideoPage || isWebDevPage || isAudioSoftwarePage || isHealthcarePage || isSocialMediaPage;
+  const isAnyServiceActive = isServicesPage || isAIDubbingPage || isAIVideoPage || isAIProjectPage || isWebDevPage || isAudioSoftwarePage || isHealthcarePage || isSocialMediaPage;
 
   // Single source for the Services menu — rendered by both the desktop dropdown
   // and the mobile accordion so the two lists cannot drift apart.
@@ -455,8 +459,10 @@ export function AppShell({
             onNavigatePortfolio={onNavigatePortfolio} 
             siteVideos={siteVideos} 
           />
+        ) : aiProject ? (
+          <AIProjectPage project={aiProject} onOpenContactModal={onNavigateContact} onBackToAIVideo={onNavigateAIVideo} />
         ) : isAIVideoPage ? (
-          <AIVideoPage onOpenContactModal={onNavigateContact} siteVideos={siteVideos} />
+          <AIVideoPage onOpenContactModal={onNavigateContact} siteVideos={siteVideos} onNavigatePage={onNavigatePage} />
         ) : isWebDevPage ? (
           <WebDevPage 
             onOpenContactModal={onNavigateContact} 

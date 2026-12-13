@@ -1,0 +1,125 @@
+import { youTubeThumbnails } from "./featured";
+import { extractYouTubeVideoId } from "./supabase";
+
+export type AIProjectStep = {
+  title: string;
+  text: string;
+  /** Optional frame / still for this step (path under /public). */
+  image?: string;
+};
+
+export type AIProject = {
+  /** URL slug: /projects/<slug> */
+  slug: string;
+  /**
+   * The on/off toggle. Only enabled projects get a page, and only enabled projects
+   * show a "Project details" button on the AI Video page. Pages are never listed in
+   * the navigation: they are reached by the button or by a direct link.
+   */
+  enabled: boolean;
+  title: string;
+  tagline: string;
+  /** Short line under the title, e.g. "AI Short Film · 3:20 · 2026". */
+  meta: string[];
+  /** YouTube watch / youtu.be URL. Also used to match the video on the AI Video page. */
+  videoUrl: string;
+  /** Optional hero / poster image (path under /public). Falls back to the YouTube thumbnail. */
+  heroImage?: string;
+  logline: string;
+  /** Paragraphs. */
+  synopsis: string[];
+  /** "How we made it": rendered as a numbered pipeline. Empty = section hidden. */
+  process: AIProjectStep[];
+  /** Tools and craft chips. Empty = section hidden. */
+  tools: string[];
+  /** Stills / concept art / behind-the-scenes (paths under /public). Empty = section hidden. */
+  gallery: string[];
+  /** Key facts, e.g. runtime, shots, turnaround. Empty = section hidden. */
+  facts: { label: string; value: string }[];
+  /** Public credits. Empty = section hidden. */
+  credits: { role: string; name: string }[];
+  /** <meta description> for the page. */
+  seoDescription: string;
+};
+
+export const AI_PROJECTS: AIProject[] = [
+  {
+    slug: "maharaja-city",
+    enabled: true,
+    title: "Maharaja City",
+    tagline: "An original futuristic superhero series set in the city of 2047.",
+    meta: ["Animated Short", "Sci-Fi / Superhero", "6:57", "2026"],
+    videoUrl: "https://youtu.be/SsriMnaU4nE",
+    logline: "An original animated sci-fi superhero universe where the city itself is a central character.",
+    synopsis: [
+      "MAHARAJA CITY is an original futuristic animated science-fiction and superhero series set in a futuristic city in 2047. The project involved developing an original fictional universe, with the city itself serving as a central character. Development included concept creation, world-building, character design, environment design and a distinctive visual identity inspired by 1990s Cartoon Network animation.",
+      "Original characters, including Mahavir, King Peacock, Funkey Pandey and Kaala Jaadugar, were developed alongside futuristic cityscapes, hover vehicles, props and environments. Character reference sheets and visual guides ensured consistency throughout production.",
+      "MAHARAJA CITY demonstrates an end-to-end AI-assisted filmmaking pipeline, combining original human-led storytelling and creative direction with generative AI technologies and professional post-production to deliver an original animated property.",
+    ],
+    process: [
+      {
+        title: "Concept & world-building",
+        text: "An original fictional universe set in 2047, with the city as a central character and a visual identity inspired by 1990s Cartoon Network animation.",
+      },
+      {
+        title: "Characters & environments",
+        text: "Original characters (Mahavir, King Peacock, Funkey Pandey, Kaala Jaadugar), futuristic cityscapes, hover vehicles and props. Character reference sheets and visual guides kept everything consistent across shots.",
+      },
+      {
+        title: "Story & shot planning",
+        text: "Original storytelling, screenplay and dialogue, followed by storyboards and detailed cinematic shot breakdowns.",
+      },
+      {
+        title: "Generation",
+        text: "AI image-generation tools supported visual development. Minimax H3 and Seedance generated the animated sequences.",
+      },
+      {
+        title: "Dialogue",
+        text: "Minimax H3 supported dialogue generation, and ElevenLabs was used for the dialogue voices.",
+      },
+      {
+        title: "Post-production",
+        text: "Assembled and refined in Adobe Premiere Pro and After Effects. Human-led editing, compositing, transitions, sound design, synchronisation and final finishing.",
+      },
+    ],
+    tools: ["Minimax H3", "Seedance", "ElevenLabs", "AI image generation", "Adobe Premiere Pro", "Adobe After Effects"],
+    gallery: [],
+    facts: [
+      { label: "Runtime", value: "6 min 57 sec" },
+      { label: "Completed", value: "26 Nov 2026" },
+      { label: "Genre", value: "Action / Adventure, Superhero" },
+      { label: "Country", value: "India" },
+      { label: "Language", value: "English" },
+      { label: "Format", value: "16:9, Colour" },
+      { label: "Production", value: "Gen AI: Minimax H3 / Seedance 2.5" },
+    ],
+    credits: [],
+    seoDescription: "MAHARAJA CITY: an original animated sci-fi superhero short set in 2047, made with an end-to-end AI-assisted pipeline by Quantum Climb.",
+  },
+];
+
+export function getAIProject(slug: string | null | undefined): AIProject | undefined {
+  return AI_PROJECTS.find((project) => project.enabled && project.slug === slug);
+}
+
+/** The enabled project (if any) whose film matches this YouTube URL. */
+export function findAIProjectForVideo(videoUrl: string | null | undefined): AIProject | undefined {
+  const id = videoUrl ? extractYouTubeVideoId(videoUrl) : null;
+  if (!id) return undefined;
+  return AI_PROJECTS.find((project) => project.enabled && extractYouTubeVideoId(project.videoUrl) === id);
+}
+
+export function aiProjectPath(slug: string): string {
+  return `/projects/${slug}`;
+}
+
+export function aiProjectHeroImages(project: AIProject): string[] {
+  return [...(project.heroImage ? [project.heroImage] : []), ...youTubeThumbnails(project.videoUrl)];
+}
+
+/** Slug from the current /projects/<slug> URL, or null when not on a project path. */
+export function getAIProjectSlugFromLocation(): string | null {
+  if (globalThis.window === undefined) return null;
+  const match = /^\/projects\/([^/]+)\/?$/i.exec(globalThis.location.pathname);
+  return match ? match[1].toLowerCase() : null;
+}
