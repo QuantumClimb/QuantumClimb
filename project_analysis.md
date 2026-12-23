@@ -1,6 +1,36 @@
 # Quantum Climb - Project Analysis & Status
 
-Technical analysis and current status of the **Quantum Climb** website (quantum-climb.com). Last updated: 2026-12-13.
+Technical analysis and current status of the **Quantum Climb** website (quantum-climb.com). Last updated: 2026-12-23.
+
+---
+
+## Status Report (2026-12-23)
+
+Strategy: pivot the site from "we build websites, kiosks and apps" to **CMS, database and security**, add proof (case studies), and make the Products page backend-controlled with demo and PayPal links. Work follows a 4-step plan; steps 1-3 and the code part of step 4 are committed on `main` (not pushed). `npm run lint` and `npm run build` pass. **None of it has been checked in a browser** (Chrome extension not connected) and **neither new migration is applied to Supabase yet.**
+
+### Site inventory (live Supabase, 2026-12-23)
+- 16 published web projects (`portfolio_items`, type `website`), 13 AI Video films + 8 AI Dubbing clips (`site_videos`), 1 AI project page (Maharaja City, `ai_projects`), 6 featured home slides.
+- 3 products (Q F&B, Q Human, Q Transition) were hardcoded in `ProductsPage.tsx`; the old admin "Products" tab edited `portfolio_items` rows (game/plugin/app) that nothing read (0 rows). 0 case studies.
+
+### Done
+- **Step 1, Products backend** (`cce9972`). Table `products` (`supabase/migrations/20261223120000_products.sql`, seeds the 3 products when empty). `src/lib/products.ts` (types, row mapping, `DEFAULT_PRODUCTS` fallback, `isPayPalUrl`, `isSafeLink`), admin tab `src/sections/AdminProductCatalogue.tsx` (replaced the dead Products tab), data-driven `src/pages/ProductsPage.tsx`, standard page `src/pages/ProductPage.tsx` at `/products/<slug>`, buttons in `src/components/ProductActions.tsx`. Each product has: enabled, featured, status (available/beta/coming-soon), demo link + label, docs link, buy button = none / PayPal / contact, price label, and `detail_page` to keep the hand-built Q F&B / Q Human / Q Transition pages. PayPal = **payment link only** (https on paypal.com / paypal.me, enforced in the UI, `App.tsx` and a DB check); no JS SDK, no secrets. Demo/docs links must be https or a site path.
+- **Step 2, Case studies backend** (`f045233`). Table `case_studies` (`20261223130000_case_studies.sql`, **no seed**). `src/lib/caseStudies.ts`, admin tab `src/sections/AdminCaseStudies.tsx` ("Case Studies"), public page `src/pages/CaseStudyPage.tsx` at `/work/<slug>`. A web project whose `external_url` matches a case study's `live_url` gets a "Read the case study" button in the Web Dev overlay.
+- **Step 3, Messaging pivot** (`43cf006`). Web Dev page rewritten ("Your content. Your data. Secured."; CMS / databases & APIs / security & access / admin platforms / migration / managed). Renamed "CMS, Data & Security" in the Services menu, Services card, WhatsApp widget, Contact form (new options: New CMS / Admin Platform, Database Design, Security Review, Migration to a CMS), home tile and SEO title/description. URL `/services/web-dev` unchanged. Removed the 6 invented fallback projects.
+- **Step 4 (code part)** (`be26f89`). Project overlay no longer invents client/year/features/stack (hidden when absent); filter tabs are built from real project tags; Web Dev page shows a "How we solved it" case-study grid and a client-quote strip once case studies are enabled.
+- Routing: new page keys `product` (`/products/<slug>`) and `case-study` (`/work/<slug>`) in `App.tsx`; `navigateToPage(page, {slug})` handles both; `/products/q-fnb`, `/products/q-fnb/demo`, `/products/q-transition` keep their own routes and are matched first.
+
+### Open items / needs action
+1. **Apply migrations** `20261223120000_products.sql` and `20261223130000_case_studies.sql` (Supabase SQL editor or `supabase db push`). Until then: Products page uses `DEFAULT_PRODUCTS`, case studies are empty, and admin saves for both fail. `20261213120000_ai_projects.sql` is applied (Maharaja City row exists).
+2. **Browser check** of `/products`, `/products/<slug>`, `/work/<slug>`, the Web Dev page and the admin Products / Case Studies tabs (desktop + mobile). The Q F&B card now uses a screenshot instead of the old fake dashboard mock-up.
+3. **First case study needs real facts from the owner** (suggested subject: our own Supabase CMS/admin platform: what it does, stack, RLS/roles, any publishable numbers). Do not invent clients, results or quotes.
+4. **Products to fill in:** demo URLs, PayPal links and prices (Q Human and Q Transition have none yet; Q F&B uses the demo-request form `/products/q-fnb/demo` and a "contact" buy button).
+5. **Web Dev page imagery** is still the old artwork ("Build a Website CTA", "not just a website"); needs new/commissioned images.
+6. **Still to decide/do:** About/team page, client logos, testimonials (owner content); optional `/work` index page; hide or demote "Mobile App Development" on the Contact form (kept for now); the Services page and home page may still carry old wording in places not grepped (search "website", "app") ; Open Graph tags per product/case study (SPA, same limitation as project pages).
+7. Carried over from 2026-12-13: Maharaja City still needs gallery/credits and the budget decision; Bad Mary and Mr President need project pages; Maharaja City must exist in the AI Film Showcase tab for the PROJECT DETAILS button.
+
+### Tech debt noticed
+- `AdminSections.tsx` (~1,400 lines), `App.tsx` (~1,200 lines) and `ContactPage.tsx` (~1,750 lines) are large; the repeated pattern (state + refresh + save/delete in `App.tsx`, prop drilling through `AppShell`) now exists for `ai_projects`, `products` and `case_studies` and could be extracted into one generic hook.
+- Helpers `inputClass`, `PairList`, `slugify`, `moveItem` are exported from `AdminProjects.tsx` and reused by the other admin tabs; consider moving them to a shared file.
 
 ---
 
@@ -76,7 +106,7 @@ The frontend architecture follows a component-based layout driven by state-based
 Qlimb/
 ├── public/                 # Static assets (images/, docs/ PDF catalogues)
 ├── supabase/
-│   └── migrations/         # SQL for schema & RLS (portfolio, site_videos, project_inquiries, featured_items)
+│   └── migrations/         # SQL for schema & RLS (portfolio, site_videos, project_inquiries, featured_items, ai_projects, products, case_studies)
 ├── src/
 │   ├── main.tsx            # Entry point (ThemeProvider + App)
 │   ├── App.tsx             # Root: routing, auth, Supabase data + handlers
@@ -84,6 +114,9 @@ Qlimb/
 │   ├── lib/
 │   │   ├── supabase.ts     # Client, types (PortfolioItem, SiteVideo, FeaturedItem), media helpers
 │   │   ├── featured.ts     # Featured defaults, link keys, thumbnail resolution
+│   │   ├── aiProjects.ts   # AI film project pages (/projects/<slug>)
+│   │   ├── products.ts     # Product catalogue (/products/<slug>), PayPal/link validation
+│   │   ├── caseStudies.ts  # Case studies (/work/<slug>)
 │   │   └── theme.tsx       # Light/dark theme
 │   ├── components/         # AppShell (nav/layout/route switch), FeaturedCarousel, MediaPlayer, ContactModal, WhatsAppWidget, ...
 │   ├── pages/              # Home, Services, AIDubbing, AIVideo, WebDev, Products, QFnB(+Demo), QTransition, Audio*, Healthcare, SocialMedia, Contact
