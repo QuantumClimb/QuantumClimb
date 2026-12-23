@@ -16,7 +16,7 @@ const WhatsAppIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
 const SERVICES = [
   { id: "01", name: "AI Dubbing & Localization", icon: Languages },
   { id: "02", name: "AI Video Production", icon: Video },
-  { id: "03", name: "Web Development", icon: Code },
+  { id: "03", name: "CMS, Data & Security", icon: Code },
   { id: "04", name: "Mobile App Development", icon: Smartphone },
   { id: "05", name: "AI Automation & Agents", icon: Cpu },
   { id: "06", name: "Creative & Custom Projects", icon: Sparkles },

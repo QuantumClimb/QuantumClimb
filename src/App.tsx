@@ -190,7 +190,7 @@ export default function App() {
 
     if (currentPage === "services") {
       title = "Services | AI Dubbing, AI Video, Web & Audio Software | Quantum Climb";
-      description = "Explore specialized Quantum Climb services across AI dubbing & voice localization, AI video production, web development, audio software & plugin development, healthcare digital growth, and social media & digital marketing.";
+      description = "Explore specialized Quantum Climb services across AI dubbing & voice localization, AI video production, CMS, database & security platforms, audio software & plugin development, healthcare digital growth, and social media & digital marketing.";
     } else if (currentPage === "audio-software") {
       title = "Audio Software & Plugin Development | Quantum Climb";
       description = "We build intelligent audio tools: professional audio software, VST3 plugins, DSP systems, and standalone audio applications by Quantum Climb.";
@@ -226,7 +226,8 @@ export default function App() {
         description = project.seoDescription;
       }
     } else if (currentPage === "web-dev") {
-      title = "Web Development & Digital Architecture | Quantum Climb";
+      title = "CMS, Database & Security Platforms | Quantum Climb";
+      description = "Quantum Climb designs and builds content management systems, databases, admin dashboards and secure platforms, so your team controls its content and your data stays protected.";
     } else if (currentPage === "audio-plugins") {
       title = "Q HUMAN - Vocal Humanization VST3 | Quantum Climb";
     } else if (currentPage === "social-media") {

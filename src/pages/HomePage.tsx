@@ -58,8 +58,8 @@ export function HomePage({
     {
       id: "website",
       icon: <Globe className="w-5 h-5 text-purple-400" />,
-      title: "BUILD A WEBSITE",
-      desc: "Build a high-performance website, web app or digital experience.",
+      title: "TAKE CONTROL OF YOUR CONTENT",
+      desc: "A CMS, database and admin platform your team controls, built secure from the start.",
       image: "/images/Build%20a%20Website%20CTA..png",
       action: onNavigateWebDev,
     },

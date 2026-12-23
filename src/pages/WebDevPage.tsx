@@ -7,178 +7,6 @@ import type { PortfolioItem } from "../lib/supabase";
 import { findCaseStudyForUrl, type CaseStudy } from "../lib/caseStudies";
 import { createPortal } from "react-dom";
 
-// High-fidelity fallback websites matching editorial standards
-const FALLBACK_WEBSITES: PortfolioItem[] = [
-  {
-    id: "fallback-web-1",
-    content_type: "website",
-    is_published: true,
-    is_featured: true,
-    sort_order: 10,
-    title: "The Listening Room",
-    description: "An immersive digital experience built around music, discovery and visual storytelling.",
-    thumbnail_url: "/images/webdev/editorial%20image%20placement.png",
-    external_url: "https://www.quantum-climb.com",
-    tags: ["Digital Experiences"],
-    created_at: "2026-08-21T06:30:00Z",
-    updated_at: "2026-08-21T06:30:00Z",
-    slug: null,
-    media_url: null,
-    created_by: null,
-    metadata: {
-      client: "Aura Sound Labs",
-      year: "2026",
-      features: [
-        "Immersive Web Audio spatial positioning",
-        "Generative SVG physics-based visualizers",
-        "Curated interactive listener playlists"
-      ],
-      technology: ["React", "Three.js", "Web Audio API", "Tailwind CSS"],
-      case_study: "The Listening Room reimagines digital music curation. We designed a physical spatial interface where audio wavelengths influence graphic elements dynamically, creating a customized visual soundscape for every album."
-    }
-  },
-  {
-    id: "fallback-web-2",
-    content_type: "website",
-    is_published: true,
-    is_featured: false,
-    sort_order: 20,
-    title: "Kinetix Studio",
-    description: "A motion design and physical interaction playground built for creative choreographers.",
-    thumbnail_url: "/images/webdev/what%20we%20build.png",
-    external_url: "https://www.quantum-climb.com",
-    tags: ["Creative Technology"],
-    created_at: "2026-08-21T06:30:00Z",
-    updated_at: "2026-08-21T06:30:00Z",
-    slug: null,
-    media_url: null,
-    created_by: null,
-    metadata: {
-      client: "Kinetix Collective",
-      year: "2026",
-      features: [
-        "GPU-driven particle system simulation",
-        "Low-latency recording capture dashboard",
-        "Interactive gesture velocity tracking"
-      ],
-      technology: ["Next.js", "WebGL", "Rust", "WebSockets"],
-      case_study: "Built to translate physical human motion into digital visual assets. Kinetix Studio integrates high-frequency sensor streams with local browser shaders to record choreographer movements in real time."
-    }
-  },
-  {
-    id: "fallback-web-3",
-    content_type: "website",
-    is_published: true,
-    is_featured: false,
-    sort_order: 30,
-    title: "Vektor Storefront",
-    description: "A custom high-performance headless 3D storefront built for high-end furniture designers.",
-    thumbnail_url: "/images/webdev/not%20just%20a%20website.png",
-    external_url: "https://www.quantum-climb.com",
-    tags: ["E-Commerce"],
-    created_at: "2026-08-21T06:30:00Z",
-    updated_at: "2026-08-21T06:30:00Z",
-    slug: null,
-    media_url: null,
-    created_by: null,
-    metadata: {
-      client: "Vektor Design Group",
-      year: "2026",
-      features: [
-        "Headless Shopify storefront engine",
-        "Fast incremental static builds",
-        "3D interactive configuration models"
-      ],
-      technology: ["React", "Shopify API", "Three.js", "Vite"],
-      case_study: "E-Commerce is no longer restricted to static cards. Vektor Storefront allows clients to manipulate wood textures, leather stitching, and dimensions in 3D prior to checkout, boosting purchase confidence."
-    }
-  },
-  {
-    id: "fallback-web-4",
-    content_type: "website",
-    is_published: true,
-    is_featured: false,
-    sort_order: 40,
-    title: "Apex Analytics",
-    description: "Custom internal management interface built around high-throughput analytics and data.",
-    thumbnail_url: "/images/webdev/portfolio%20empty_transition%20image.png",
-    external_url: "https://www.quantum-climb.com",
-    tags: ["Platforms"],
-    created_at: "2026-08-21T06:30:00Z",
-    updated_at: "2026-08-21T06:30:00Z",
-    slug: null,
-    media_url: null,
-    created_by: null,
-    metadata: {
-      client: "Apex Systems",
-      year: "2025",
-      features: [
-        "Real-time database analytics charts",
-        "Automated spreadsheet synchronization",
-        "Secure role-based dashboard control"
-      ],
-      technology: ["React", "Supabase", "Chart.js", "TypeScript"],
-      case_study: "Designed to replace slow legacy systems, Apex aggregates multi-channel metrics into one unified interface, scaling data handling to millions of monthly records without performance drops."
-    }
-  },
-  {
-    id: "fallback-web-5",
-    content_type: "website",
-    is_published: true,
-    is_featured: false,
-    sort_order: 50,
-    title: "Solas Portal",
-    description: "A localized learning platform designed to stream educational workshops to remote schools.",
-    thumbnail_url: "/images/webdev/digital%20architecure%20placement.png",
-    external_url: "https://www.quantum-climb.com",
-    tags: ["Web Apps"],
-    created_at: "2026-08-21T06:30:00Z",
-    updated_at: "2026-08-21T06:30:00Z",
-    slug: null,
-    media_url: null,
-    created_by: null,
-    metadata: {
-      client: "Solas Foundation",
-      year: "2025",
-      features: [
-        "Dynamic low-bandwidth video transcoding",
-        "Indexed offline database capabilities",
-        "Real-time student progress tracking"
-      ],
-      technology: ["Next.js", "Node.js", "PostgreSQL", "Tailwind CSS"],
-      case_study: "Education must reach everyone. The Solas Portal is optimized for low-speed network grids, ensuring video modules stream smoothly without interruption using smart compression pipelines."
-    }
-  },
-  {
-    id: "fallback-web-6",
-    content_type: "website",
-    is_published: true,
-    is_featured: false,
-    sort_order: 60,
-    title: "Zenith Marketing",
-    description: "An automated product placement platform leveraging generative model pipelines.",
-    thumbnail_url: "/images/webdev/lets%20build%20it.png",
-    external_url: "https://www.quantum-climb.com",
-    tags: ["Websites"],
-    created_at: "2026-08-21T06:30:00Z",
-    updated_at: "2026-08-21T06:30:00Z",
-    slug: null,
-    media_url: null,
-    created_by: null,
-    metadata: {
-      client: "Zenith Advertising",
-      year: "2026",
-      features: [
-        "Stable Diffusion image generation pipeline",
-        "Automated placement mapping API",
-        "Dynamic email campaign integrations"
-      ],
-      technology: ["React", "Python API", "Stable Diffusion", "Vite"],
-      case_study: "A landing page that adapts to the visitor. Zenith dynamically renders campaign images tailored to demographic inputs, drastically scaling click-through rates."
-    }
-  }
-];
-
 type WebDevPageProps = Readonly<{
   onOpenContactModal: () => void;
   items?: PortfolioItem[];
@@ -199,7 +27,7 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, 
       });
   }, [items]);
 
-  const displayWebsites = websites.length > 0 ? websites : FALLBACK_WEBSITES;
+  const displayWebsites = websites;
 
   // Track active project categories filter
   const [activeCategory, setActiveCategory] = useState<string>("ALL");
@@ -329,20 +157,20 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, 
           <div className="max-w-4xl mx-auto space-y-8">
             <Reveal type="mask" className="flex justify-center">
               <span className="inline-block px-3 py-1 bg-purple-600/10 border border-purple-600/20 text-purple-400 text-[10px] font-mono uppercase tracking-[0.3em] font-bold">
-                WEB / DIGITAL PRODUCTS
+                CMS / DATABASE / SECURITY
               </span>
             </Reveal>
 
             <Reveal type="mask">
               <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[110px] font-medium tracking-tighter text-white leading-[0.85] uppercase">
-                WE BUILD <br />
-                <span className="text-zinc-500 italic font-serif">DIGITAL WORLDS.</span>
+                YOUR CONTENT. <br />
+                <span className="text-zinc-500 italic font-serif">YOUR DATA. SECURED.</span>
               </h1>
             </Reveal>
 
             <Reveal type="fade-up" delay={0.2}>
               <p className="text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed font-light">
-                Websites, applications and interactive digital experiences designed, built and managed by Quantum Climb.
+                We design and build content management systems, databases and secure admin platforms, so your team controls what is published, your data stays protected and nothing waits on a developer.
               </p>
             </Reveal>
             
@@ -351,14 +179,14 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, 
                 onClick={onOpenContactModal}
                 className="w-full sm:w-auto px-10 py-5 bg-white text-black font-semibold tracking-tight hover:bg-purple-600 hover:text-white transition-all duration-300 uppercase text-xs flex items-center justify-center gap-2 border border-white cursor-pointer"
               >
-                BUILD A WEBSITE →
+                TALK TO US →
               </button>
               
               <button
                 onClick={() => scrollToSection("featured-project")}
                 className="w-full sm:w-auto px-10 py-5 bg-transparent border border-white/20 text-white font-semibold tracking-tight hover:border-white transition-all duration-300 uppercase text-xs flex items-center justify-center gap-2 cursor-pointer"
               >
-                VIEW OUR WORK ↓
+                PLATFORMS WE'VE DELIVERED ↓
               </button>
             </Reveal>
           </div>
@@ -435,8 +263,8 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, 
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/5 pb-8">
               <div className="space-y-3 flex flex-col items-center md:items-start text-center md:text-left w-full md:w-auto">
                 <span className="text-[10px] font-mono tracking-[0.3em] text-purple-400 uppercase block">THE WORK</span>
-                <h2 className="text-3xl font-medium tracking-tight text-white uppercase">A selection of digital experiences</h2>
-                <p className="text-xs text-zinc-500 max-w-md font-light mx-auto md:mx-0">A selection of digital experiences, platforms and products built for ambitious brands, creators and organisations.</p>
+                <h2 className="text-3xl font-medium tracking-tight text-white uppercase">Platforms we've delivered</h2>
+                <p className="text-xs text-zinc-500 max-w-md font-light mx-auto md:mx-0">Content platforms, admin systems and data-driven products built for brands, creators and organisations. Open any project to see what sits behind it.</p>
               </div>
 
               {/* Filtering tabs */}
@@ -537,17 +365,17 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, 
             <div className="space-y-8">
               <div className="space-y-2">
                 <span className="text-[10px] font-mono tracking-[0.3em] text-purple-400 uppercase">CAPABILITIES</span>
-                <h2 className="text-3xl font-medium tracking-tight text-white uppercase">WHAT WE BUILD</h2>
+                <h2 className="text-3xl font-medium tracking-tight text-white uppercase">WHAT WE DO</h2>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-6 pt-4 border-t border-white/5">
                 {[
-                  { title: "WEBSITES", desc: "High-performance websites designed around brand, content and conversion." },
-                  { title: "WEB APPS", desc: "Interactive applications and customer-facing digital products." },
-                  { title: "E-COMMERCE", desc: "Commerce experiences, product systems and custom storefronts." },
-                  { title: "DIGITAL EXPERIENCES", desc: "Interactive experiences that combine design, technology and storytelling." },
-                  { title: "AI-POWERED PRODUCTS", desc: "Web products incorporating AI agents, automation and generative systems." },
-                  { title: "INTERNAL PLATFORMS", desc: "Custom tools and business systems designed around specific workflows." }
+                  { title: "CONTENT MANAGEMENT", desc: "Admin dashboards that let your team edit pages, products and media without touching code." },
+                  { title: "DATABASES & APIs", desc: "Structured, backed-up data models with clean APIs for your site, apps and tools." },
+                  { title: "SECURITY & ACCESS CONTROL", desc: "Authentication, roles and row-level security so people only see and change what they should." },
+                  { title: "ADMIN & WORKFLOW PLATFORMS", desc: "Internal systems built around how your business actually runs." },
+                  { title: "MIGRATION & INTEGRATION", desc: "Move off fragile setups and connect payments, email, CRMs and other systems safely." },
+                  { title: "MANAGED & MONITORED", desc: "Ongoing updates, backups and reviews so the platform stays fast and secure after launch." }
                 ].map((spec, i) => (
                   <div key={i} className="space-y-1">
                     <h4 className="text-xs font-semibold text-white uppercase tracking-wider">{spec.title}</h4>
@@ -608,18 +436,18 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, 
             <div className="space-y-8">
               <div className="space-y-3">
                 <span className="text-[10px] font-mono tracking-[0.3em] text-purple-400 uppercase block font-bold">PHILOSOPHY</span>
-                <h2 className="text-4xl font-medium tracking-tight text-white uppercase">NOT JUST A WEBSITE.</h2>
+                <h2 className="text-4xl font-medium tracking-tight text-white uppercase">BUILT BEHIND THE SCREEN.</h2>
                 <p className="text-xs text-zinc-500 leading-relaxed font-light pt-2">
-                  We build digital products around the way your business actually works, from the first interface to the systems behind it.
+                  The page visitors see is the smallest part. We focus on the systems behind it: who can edit, where the data lives and how it is protected.
                 </p>
               </div>
 
               {/* Three compact principles */}
               <div className="grid sm:grid-cols-3 gap-6 border-t border-white/5 pt-6">
                 {[
-                  { title: "DESIGNED", desc: "Every interface begins with a clear visual and interaction system." },
-                  { title: "ENGINEERED", desc: "The experience is built for performance, scale and maintainability." },
-                  { title: "EVOLVING", desc: "We can continue building, managing and improving the product after launch." }
+                  { title: "CONTROLLABLE", desc: "Your team manages content and data through a simple admin, with no developer needed for everyday changes." },
+                  { title: "SECURE", desc: "Access is role-based, data is protected at the database level and every change is deliberate." },
+                  { title: "MAINTAINED", desc: "We keep building, backing up, monitoring and improving the platform after launch." }
                 ].map((spec, i) => (
                   <div key={i} className="space-y-2 border-l border-white/10 pl-4">
                     <h4 className="text-xs font-semibold text-white uppercase tracking-wider">{spec.title}</h4>
@@ -705,13 +533,13 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, 
         <div className="container mx-auto px-6 relative z-20 text-center">
           <div className="max-w-3xl mx-auto space-y-10">
             <div className="space-y-4">
-              <span className="text-[10px] font-mono tracking-[0.35em] text-purple-400 uppercase block">HAVE SOMETHING TO BUILD?</span>
+              <span className="text-[10px] font-mono tracking-[0.35em] text-purple-400 uppercase block">NEED CONTROL OF YOUR CONTENT AND DATA?</span>
               <h2 className="text-3xl sm:text-4xl md:text-6xl font-medium tracking-tighter text-white uppercase leading-[0.9]">
                 LET'S <br />
                 <span className="text-zinc-500 italic font-serif">BUILD IT.</span>
               </h2>
               <p className="text-sm text-zinc-500 max-w-md mx-auto leading-relaxed pt-2 font-light">
-                Tell us what you're trying to create. We'll help turn the idea into a digital product.
+                Tell us how your content and data are managed today. We'll show you a safer, simpler way to run it.
               </p>
             </div>
 
@@ -720,13 +548,13 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, 
                 onClick={onOpenContactModal}
                 className="w-full px-8 py-5 bg-white text-black font-semibold text-xs uppercase tracking-wider hover:bg-purple-600 hover:text-white transition-colors cursor-pointer border border-white"
               >
-                BUILD A WEBSITE →
+                TALK TO US →
               </button>
               <button
                 onClick={onOpenContactModal}
                 className="w-full px-8 py-5 bg-transparent border border-white/20 text-white font-semibold text-xs uppercase tracking-wider hover:border-white transition-colors cursor-pointer"
               >
-                START A PROJECT →
+                REQUEST A PLATFORM REVIEW →
               </button>
             </div>
           </div>

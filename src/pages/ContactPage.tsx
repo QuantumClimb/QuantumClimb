@@ -105,8 +105,8 @@ const SERVICES_CONFIG = [
   },
   {
     id: "web",
-    label: "03. Web Development",
-    desc: "Premium websites, corporate platforms, landing pages, web applications and digital experiences designed around performance, storytelling and modern technology.",
+    label: "03. CMS, Data & Security",
+    desc: "Content management systems, databases, admin dashboards, authentication and access control, plus security reviews and migrations for existing sites and platforms.",
     icon: <Code className="w-5 h-5 text-purple-400" />,
   },
   {
@@ -397,7 +397,7 @@ export function ContactPage({ onOpenContactModal, onNavigateHome, onNavigatePort
     switch (key) {
       case "dubbing": return "AI Dubbing & Localization";
       case "video": return "AI Video Production";
-      case "web": return "Web Development";
+      case "web": return "CMS, Data & Security";
       case "mobile": return "Mobile App Development";
       case "automation": return "AI Automation & Agents";
       case "healthcare": return "Healthcare Digital Growth";
@@ -853,7 +853,7 @@ export function ContactPage({ onOpenContactModal, onNavigateHome, onNavigatePort
         {selectedServices.includes("web") && (
           <div className="border border-white/10 bg-zinc-950/20 p-8 space-y-6">
             <h3 className="text-lg font-medium text-purple-400 uppercase tracking-wider border-b border-white/5 pb-3">
-              03. Web Development
+              03. CMS, Data & Security
             </h3>
 
             <div className="grid md:grid-cols-2 gap-6">
@@ -865,7 +865,11 @@ export function ContactPage({ onOpenContactModal, onNavigateHome, onNavigatePort
                   className="w-full border border-white/10 bg-black text-white text-sm px-4 py-3 focus:outline-none cursor-pointer"
                 >
                   <option value="">Select Option</option>
-                  <option value="New Website">New Website</option>
+                  <option value="New CMS / Admin Platform">New CMS / Admin Platform</option>
+                  <option value="Database Design">Database Design</option>
+                  <option value="Security Review">Security Review</option>
+                  <option value="Migration to a CMS">Migration to a CMS</option>
+                  <option value="New Website">New Website (with CMS)</option>
                   <option value="Website Redesign">Website Redesign</option>
                   <option value="Corporate Website">Corporate Website</option>
                   <option value="Landing Page">Landing Page</option>

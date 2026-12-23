@@ -62,14 +62,14 @@ export function ServicesPage({
     {
       id: "web-dev",
       number: "03",
-      title: "WEB DEVELOPMENT",
-      category: "DIGITAL ARCHITECTURE & SYSTEMS",
-      description: "Modern websites, web applications, CMS platforms and custom digital solutions.",
+      title: "CMS, DATA & SECURITY",
+      category: "CONTENT PLATFORMS & SECURE SYSTEMS",
+      description: "Content management systems, databases, admin dashboards and security, so your team controls its content and your data stays protected.",
       icon: <Code className="w-5 h-5 text-purple-400" />,
       action: onNavigateWebDev,
-      buttonText: "EXPLORE WEB DEVELOPMENT",
+      buttonText: "EXPLORE CMS, DATA & SECURITY",
       image: "/images/Build a Website CTA..png",
-      tags: ["Custom Web Apps", "Performance Architecture", "CMS Platforms", "Interactive 3D/UI"]
+      tags: ["CMS Platforms", "Databases & APIs", "Access Control", "Security Reviews"]
     },
     {
       id: "audio-software",

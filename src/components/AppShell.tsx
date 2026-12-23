@@ -220,7 +220,7 @@ export function AppShell({
   const serviceNavItems = [
     { id: "ai-dubbing", label: "AI Dubbing & Localization", detail: "Voice synthesis & translation", isActive: isAIDubbingPage, onSelect: onNavigateAIDubbing },
     { id: "ai-video", label: "AI Video", detail: "Cinematic & branded media", isActive: isAIVideoPage, onSelect: onNavigateAIVideo },
-    { id: "web-dev", label: "Web Development", detail: "Platforms, apps & digital solutions", isActive: isWebDevPage, onSelect: onNavigateWebDev },
+    { id: "web-dev", label: "CMS, Data & Security", detail: "Content platforms & secure systems", isActive: isWebDevPage, onSelect: onNavigateWebDev },
     { id: "audio-software", label: "Audio Software & Plugin Dev", detail: "VST3 plugins, DSP & music tech", isActive: isAudioSoftwarePage, onSelect: () => onNavigateAudioSoftware?.() },
     { id: "healthcare", label: "Healthcare Digital Growth", detail: "Doctors, clinics & medical platforms", isActive: isHealthcarePage, onSelect: () => onNavigateHealthcare?.() },
     { id: "social-media", label: "Social Media & Digital Marketing", detail: "LinkedIn, Instagram, TikTok & Facebook", isActive: isSocialMediaPage, onSelect: () => onNavigateSocialMedia?.() },
