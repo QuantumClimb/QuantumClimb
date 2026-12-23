@@ -18,6 +18,8 @@ import { HealthcareDigitalGrowthPage } from "../pages/HealthcareDigitalGrowthPag
 import { SocialMediaMarketingPage } from "../pages/SocialMediaMarketingPage";
 import { ProductsPage } from "../pages/ProductsPage";
 import { ProductPage } from "../pages/ProductPage";
+import { CaseStudyPage } from "../pages/CaseStudyPage";
+import { getCaseStudy, getCaseStudySlugFromLocation, type CaseStudy } from "../lib/caseStudies";
 import { getProduct, getProductSlugFromLocation, type Product } from "../lib/products";
 import { QFnBPage } from "../pages/QFnBPage";
 import { QFnBDemoPage, type QFnBDemoSubmissionData } from "../pages/QFnBDemoPage";
@@ -45,7 +47,7 @@ import type { FeaturedItem, PortfolioItem, SiteVideo } from "../lib/supabase";
 import type { AIProject } from "../lib/aiProjects";
 
 type AppShellProps = Readonly<{
-  currentPage: "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
+  currentPage: "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "case-study" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
   isScrolled: boolean;
   isContactModalOpen: boolean;
   isAdmin: boolean;
@@ -57,6 +59,9 @@ type AppShellProps = Readonly<{
   /** null while loading */
   aiProjects: AIProject[] | null;
   products: Product[] | null;
+  caseStudies: CaseStudy[] | null;
+  onSaveCaseStudy: (study: CaseStudy) => Promise<string>;
+  onDeleteCaseStudy: (id: string) => Promise<string>;
   onSaveProduct: (product: Product) => Promise<string>;
   onDeleteProduct: (id: string) => Promise<string>;
   userEmail?: string;
@@ -125,6 +130,9 @@ export function AppShell({
   featuredItems,
   aiProjects,
   products,
+  caseStudies,
+  onSaveCaseStudy,
+  onDeleteCaseStudy,
   onSaveProduct,
   onDeleteProduct,
   userEmail,
@@ -198,13 +206,14 @@ export function AppShell({
   const isHealthcarePage = currentPage === "healthcare";
   const isSocialMediaPage = currentPage === "social-media";
   const product = currentPage === "product" ? getProduct(getProductSlugFromLocation(), products ?? []) : undefined;
+  const caseStudy = currentPage === "case-study" ? getCaseStudy(getCaseStudySlugFromLocation(), caseStudies ?? []) : undefined;
   const isProductsPage = currentPage === "products" || currentPage === "product" || currentPage === "q-fnb" || currentPage === "q-fnb-demo" || currentPage === "q-transition";
   const isQFnBPage = currentPage === "q-fnb";
   const isQFnBDemoPage = currentPage === "q-fnb-demo";
   const isQTransitionPage = currentPage === "q-transition";
   const isContactPage = currentPage === "contact";
   const isLegalPage = ["privacy", "terms", "cookies"].includes(currentPage);
-  const isAnyServiceActive = isServicesPage || isAIDubbingPage || isAIVideoPage || isAIProjectPage || isWebDevPage || isAudioSoftwarePage || isHealthcarePage || isSocialMediaPage;
+  const isAnyServiceActive = isServicesPage || isAIDubbingPage || isAIVideoPage || isAIProjectPage || isWebDevPage || Boolean(caseStudy) || isAudioSoftwarePage || isHealthcarePage || isSocialMediaPage;
 
   // Single source for the Services menu — rendered by both the desktop dropdown
   // and the mobile accordion so the two lists cannot drift apart.
@@ -400,6 +409,9 @@ export function AppShell({
             onDeleteSiteVideo={onDeleteSiteVideo}
             aiProjects={aiProjects ?? []}
             products={products ?? []}
+            caseStudies={caseStudies ?? []}
+            onSaveCaseStudy={onSaveCaseStudy}
+            onDeleteCaseStudy={onDeleteCaseStudy}
             onSaveProduct={onSaveProduct}
             onDeleteProduct={onDeleteProduct}
             onSaveAIProject={onSaveAIProject}
@@ -469,6 +481,16 @@ export function AppShell({
           <QTransitionPage
             onNavigateProducts={() => onNavigateProducts?.()}
           />
+        ) : caseStudy ? (
+          <CaseStudyPage
+            study={caseStudy}
+            others={(caseStudies ?? []).filter((entry) => entry.enabled && entry.slug !== caseStudy.slug).slice(0, 3)}
+            onOpenContactModal={onNavigateContact}
+            onBack={onNavigateWebDev}
+            onOpenStudy={(slug) => onNavigatePage?.("case-study", { slug })}
+          />
+        ) : currentPage === "case-study" && caseStudies === null ? (
+          <div className="min-h-screen bg-black" aria-busy="true" />
         ) : product ? (
           <ProductPage product={product} onOpenContactModal={onNavigateContact} onBackToProducts={() => onNavigateProducts?.()} />
         ) : currentPage === "product" && products === null ? (
@@ -494,11 +516,13 @@ export function AppShell({
           <div className="min-h-screen bg-black" aria-busy="true" />
         ) : isAIVideoPage || currentPage === "ai-project" ? (
           <AIVideoPage onOpenContactModal={onNavigateContact} siteVideos={siteVideos} aiProjects={aiProjects ?? []} onNavigatePage={onNavigatePage} />
-        ) : isWebDevPage ? (
+        ) : isWebDevPage || currentPage === "case-study" ? (
           <WebDevPage 
             onOpenContactModal={onNavigateContact} 
             items={portfolioItems}
             isLoading={isPortfolioLoading}
+            caseStudies={caseStudies ?? []}
+            onOpenCaseStudy={(slug) => onNavigatePage?.("case-study", { slug })}
           />
         ) : (
           <HomePage 

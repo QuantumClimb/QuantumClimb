@@ -37,8 +37,17 @@ import {
   type Product,
   type ProductRow,
 } from "./lib/products";
+import {
+  caseStudyFromRow,
+  caseStudyPath,
+  caseStudyToRow,
+  getCaseStudy,
+  getCaseStudySlugFromLocation,
+  type CaseStudy,
+  type CaseStudyRow,
+} from "./lib/caseStudies";
 
-type PageView = "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
+type PageView = "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "case-study" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
 
 // Pages served on a clean public URL. Every other page keeps ?page= navigation.
 const CLEAN_PATHS: Partial<Record<PageView, string>> = {
@@ -103,6 +112,11 @@ function getCurrentPage(): PageView {
     return "q-transition";
   }
 
+  // Case studies: /work/<slug>. The page checks the slug against the loaded case studies.
+  if (getCaseStudySlugFromLocation()) {
+    return "case-study";
+  }
+
   // Standard product pages: /products/<slug>. The page checks the slug against the loaded products.
   if (getProductSlugFromLocation()) {
     return "product";
@@ -150,6 +164,7 @@ export default function App() {
   const [siteVideos, setSiteVideos] = useState<SiteVideo[]>([]);
   const [featuredItems, setFeaturedItems] = useState<FeaturedItem[]>([]);
   // null = still loading. Without Supabase the built-in defaults are used straight away.
+  const [caseStudies, setCaseStudies] = useState<CaseStudy[] | null>(hasSupabaseEnv ? null : []);
   const [products, setProducts] = useState<Product[] | null>(hasSupabaseEnv ? null : DEFAULT_PRODUCTS);
   const [aiProjects, setAIProjects] = useState<AIProject[] | null>(hasSupabaseEnv ? null : DEFAULT_AI_PROJECTS);
   const [isPortfolioLoading, setIsPortfolioLoading] = useState(false);
@@ -182,6 +197,12 @@ export default function App() {
     } else if (currentPage === "products") {
       title = "Quantum Climb Products | Creative Technology & Digital Products";
       description = "Explore proprietary Quantum Climb products spanning hospitality technology, AI audio and creative digital systems.";
+    } else if (currentPage === "case-study") {
+      const study = getCaseStudy(getCaseStudySlugFromLocation(), caseStudies ?? []);
+      if (study) {
+        title = `${study.title} | Case Study | Quantum Climb`;
+        description = study.seoDescription || study.tagline || description;
+      }
     } else if (currentPage === "product") {
       const product = getProduct(getProductSlugFromLocation(), products ?? []);
       if (product) {
@@ -221,7 +242,7 @@ export default function App() {
     if (metaDesc) {
       metaDesc.setAttribute("content", description);
     }
-  }, [currentPage, aiProjects, products]);
+  }, [currentPage, aiProjects, products, caseStudies]);
 
   const refreshPortfolioItems = async (activeSession: Session | null = session) => {
     if (!supabase) {
@@ -294,6 +315,31 @@ export default function App() {
       // Table may not exist yet; the home page falls back to built-in defaults.
       console.error("Unable to load featured items", error);
       setFeaturedItems([]);
+    }
+  };
+
+  const refreshCaseStudies = async () => {
+    if (!supabase) {
+      setCaseStudies([]);
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from("case_studies")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true });
+
+      if (error) {
+        throw error;
+      }
+
+      setCaseStudies(((data ?? []) as CaseStudyRow[]).map(caseStudyFromRow));
+    } catch (error) {
+      // Table may not exist yet; there are simply no case studies to show.
+      console.error("Unable to load case studies", error);
+      setCaseStudies([]);
     }
   };
 
@@ -383,6 +429,7 @@ export default function App() {
       void refreshFeaturedItems();
       void refreshAIProjects();
       void refreshProducts();
+      void refreshCaseStudies();
     });
 
     const {
@@ -394,6 +441,7 @@ export default function App() {
       void refreshFeaturedItems();
       void refreshAIProjects();
       void refreshProducts();
+      void refreshCaseStudies();
     });
 
     return () => subscription.unsubscribe();
@@ -417,6 +465,18 @@ export default function App() {
     // AI film project pages live at /projects/<slug>; the slug arrives as a param.
     if (page === "ai-project" && params?.slug && getAIProject(params.slug, aiProjects ?? [])) {
       url.pathname = aiProjectPath(params.slug);
+      url.searchParams.delete("page");
+      url.searchParams.delete("slug");
+      url.hash = "";
+      globalThis.history.pushState({}, "", url);
+      setCurrentPage(page);
+      globalThis.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    // Case studies live at /work/<slug>.
+    if (page === "case-study" && params?.slug && getCaseStudy(params.slug, caseStudies ?? [])) {
+      url.pathname = caseStudyPath(params.slug);
       url.searchParams.delete("page");
       url.searchParams.delete("slug");
       url.hash = "";
@@ -452,7 +512,7 @@ export default function App() {
       return;
     }
 
-    if (Object.values(CLEAN_PATHS).includes(url.pathname.replace(/\/+$/, "").toLowerCase()) || url.pathname.toLowerCase().startsWith("/projects/") || url.pathname.toLowerCase().startsWith("/products/")) {
+    if (Object.values(CLEAN_PATHS).includes(url.pathname.replace(/\/+$/, "").toLowerCase()) || url.pathname.toLowerCase().startsWith("/projects/") || url.pathname.toLowerCase().startsWith("/products/") || url.pathname.toLowerCase().startsWith("/work/")) {
       url.pathname = "/";
     }
 
@@ -957,6 +1017,48 @@ export default function App() {
     return "Product deleted.";
   };
 
+  const saveCaseStudy = async (study: CaseStudy) => {
+    if (!supabase || !session?.user) {
+      throw new Error("Admin access is required.");
+    }
+
+    if (!study.title.trim()) {
+      throw new Error("Title is required.");
+    }
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(study.slug)) {
+      throw new Error("The page address (slug) may only use lowercase letters, numbers and single hyphens.");
+    }
+    if (study.liveUrl.trim() && !/^https?:\/\//i.test(study.liveUrl.trim())) {
+      throw new Error("The live site address must start with https://");
+    }
+
+    const row = caseStudyToRow(study);
+    const { error } = study.id
+      ? await supabase.from("case_studies").update({ ...row, updated_at: new Date().toISOString() }).eq("id", study.id)
+      : await supabase.from("case_studies").insert(row);
+
+    if (error) {
+      throw new Error(error.code === "23505" ? "Another case study already uses that page address." : error.message);
+    }
+
+    await refreshCaseStudies();
+    return study.id ? "Case study saved." : "Case study created.";
+  };
+
+  const deleteCaseStudy = async (id: string) => {
+    if (!supabase) {
+      throw new Error("Supabase is not configured yet.");
+    }
+
+    const { error } = await supabase.from("case_studies").delete().eq("id", id);
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    await refreshCaseStudies();
+    return "Case study deleted.";
+  };
+
   const deleteSiteVideo = async (id: string) => {
     if (!supabase) {
       throw new Error("Supabase is not configured yet.");
@@ -1127,6 +1229,9 @@ Operation Details: ${data.message || "None provided"}`,
     siteVideos,
     featuredItems,
     aiProjects,
+    caseStudies,
+    onSaveCaseStudy: saveCaseStudy,
+    onDeleteCaseStudy: deleteCaseStudy,
     products,
     onSaveProduct: saveProduct,
     onDeleteProduct: deleteProduct,

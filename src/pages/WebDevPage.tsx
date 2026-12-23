@@ -4,6 +4,7 @@ import { TechCanvas } from "../components/TechCanvas";
 import { ArrowRight, ArrowDown, Check, Globe, X, ExternalLink } from "lucide-react";
 import { Reveal } from "../components/Reveal";
 import type { PortfolioItem } from "../lib/supabase";
+import { findCaseStudyForUrl, type CaseStudy } from "../lib/caseStudies";
 import { createPortal } from "react-dom";
 
 // High-fidelity fallback websites matching editorial standards
@@ -182,9 +183,11 @@ type WebDevPageProps = Readonly<{
   onOpenContactModal: () => void;
   items?: PortfolioItem[];
   isLoading?: boolean;
+  caseStudies?: CaseStudy[];
+  onOpenCaseStudy?: (slug: string) => void;
 }>;
 
-export function WebDevPage({ onOpenContactModal, items = [], isLoading = false }: WebDevPageProps) {
+export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, caseStudies = [], onOpenCaseStudy }: WebDevPageProps) {
   // Extract and sort database items
   const websites = useMemo(() => {
     return items
@@ -843,7 +846,22 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false }
               </div>
 
               {/* View live site action (sticky at bottom of sidebar) */}
-              <div className="p-6 sm:p-10 pt-4 border-t border-white/5 bg-zinc-900/50 backdrop-blur-md shrink-0">
+              <div className="p-6 sm:p-10 pt-4 border-t border-white/5 bg-zinc-900/50 backdrop-blur-md shrink-0 space-y-3">
+                {(() => {
+                  const study = findCaseStudyForUrl(selectedProject.external_url, caseStudies);
+                  return study && onOpenCaseStudy ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedProject(null);
+                        onOpenCaseStudy(study.slug);
+                      }}
+                      className="w-full py-5 bg-purple-600 text-white font-semibold text-xs tracking-widest uppercase hover:bg-purple-500 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      READ THE CASE STUDY →
+                    </button>
+                  ) : null;
+                })()}
                 <a
                   href={selectedProject.external_url || "https://www.quantum-climb.com"}
                   target="_blank"

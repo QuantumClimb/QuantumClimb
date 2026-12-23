@@ -21,6 +21,8 @@ import {
 import { type FeaturedItem, type PortfolioContentType, type PortfolioItem, type SiteVideo } from "../lib/supabase";
 import { AIProjectsAdminTab } from "./AdminProjects";
 import { ProductCatalogueAdminTab } from "./AdminProductCatalogue";
+import { CaseStudiesAdminTab } from "./AdminCaseStudies";
+import type { CaseStudy } from "../lib/caseStudies";
 import type { Product } from "../lib/products";
 import type { AIProject } from "../lib/aiProjects";
 import { findFeaturedSource, getSourceBadge, getSourceImages, getSourceTitle } from "../lib/featured";
@@ -35,6 +37,9 @@ type AdminDashboardProps = Readonly<{
   featuredItems: FeaturedItem[];
   aiProjects: AIProject[];
   products: Product[];
+  caseStudies: CaseStudy[];
+  onSaveCaseStudy: (study: CaseStudy) => Promise<string>;
+  onDeleteCaseStudy: (id: string) => Promise<string>;
   onSaveProduct: (product: Product) => Promise<string>;
   onDeleteProduct: (id: string) => Promise<string>;
   onSaveAIProject: (project: AIProject) => Promise<string>;
@@ -282,6 +287,9 @@ export function AdminDashboardSection({
   featuredItems: featuredSlides,
   aiProjects,
   products,
+  caseStudies,
+  onSaveCaseStudy,
+  onDeleteCaseStudy,
   onSaveProduct,
   onDeleteProduct,
   onSaveAIProject,
@@ -306,7 +314,7 @@ export function AdminDashboardSection({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState<EditablePortfolioItem>(emptyForm);
   const [siteVideoForm, setSiteVideoForm] = useState<EditableSiteVideo>(emptySiteVideo);
-  const [activeTab, setActiveTab] = useState<"featured" | "film-showcase" | "project-pages" | "dubbing-showcase" | "websites" | "products">("featured");
+  const [activeTab, setActiveTab] = useState<"featured" | "film-showcase" | "project-pages" | "case-studies" | "dubbing-showcase" | "websites" | "products">("featured");
   // Unsaved logline / image edits in the Featured tab, keyed by featured item id.
   const [featuredDrafts, setFeaturedDrafts] = useState<Record<string, { blurb: string; image_url: string }>>({});
   const [featuredUploadTarget, setFeaturedUploadTarget] = useState<string | null>(null);
@@ -857,6 +865,16 @@ export function AdminDashboardSection({
                 Project Pages
               </button>
               <button
+                onClick={() => setActiveTab("case-studies")}
+                className={`px-6 py-3 text-sm font-semibold tracking-wider uppercase border-b-2 transition-colors whitespace-nowrap ${
+                  activeTab === "case-studies"
+                    ? "border-purple-500 text-white font-bold bg-white/5"
+                    : "border-transparent text-zinc-400 hover:text-white"
+                }`}
+              >
+                Case Studies
+              </button>
+              <button
                 onClick={() => setActiveTab("dubbing-showcase")}
                 className={`px-6 py-3 text-sm font-semibold tracking-wider uppercase border-b-2 transition-colors whitespace-nowrap ${
                   activeTab === "dubbing-showcase"
@@ -887,6 +905,15 @@ export function AdminDashboardSection({
                 Products
               </button>
             </div>
+
+            {activeTab === "case-studies" && (
+              <CaseStudiesAdminTab
+                studies={caseStudies}
+                onSave={onSaveCaseStudy}
+                onDelete={onDeleteCaseStudy}
+                onUploadImage={(file, onProgress) => onUploadFile(file, "image", "thumbnail", onProgress)}
+              />
+            )}
 
             {/* Products: the catalogue shown on the Products page */}
             {activeTab === "products" && (
