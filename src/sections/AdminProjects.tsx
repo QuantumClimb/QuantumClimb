@@ -9,11 +9,11 @@ type Props = Readonly<{
   onUploadImage: (file: File, onProgress?: (progress: number) => void) => Promise<string>;
 }>;
 
-const inputClass = "w-full border border-white/10 bg-black px-3 py-2 text-sm text-white placeholder:text-zinc-600";
-const labelClass = "mb-1 block text-[10px] font-mono uppercase tracking-widest text-zinc-500";
-const smallButton = "inline-flex items-center gap-1.5 border border-white/15 px-3 py-2 text-xs uppercase tracking-wider text-zinc-300 hover:border-white hover:text-white transition-colors disabled:opacity-40";
+export const inputClass = "w-full border border-white/10 bg-black px-3 py-2 text-sm text-white placeholder:text-zinc-600";
+export const labelClass = "mb-1 block text-[10px] font-mono uppercase tracking-widest text-zinc-500";
+export const smallButton = "inline-flex items-center gap-1.5 border border-white/15 px-3 py-2 text-xs uppercase tracking-wider text-zinc-300 hover:border-white hover:text-white transition-colors disabled:opacity-40";
 
-function slugify(value: string) {
+export function slugify(value: string) {
   return value
     .toLowerCase()
     .trim()
@@ -39,7 +39,7 @@ function cleanProject(project: AIProject): AIProject {
   };
 }
 
-function moveItem<T>(list: T[], index: number, direction: -1 | 1): T[] {
+export function moveItem<T>(list: T[], index: number, direction: -1 | 1): T[] {
   const target = index + direction;
   if (target < 0 || target >= list.length) return list;
   const next = [...list];
@@ -394,7 +394,7 @@ export function AIProjectsAdminTab({ projects, onSave, onDelete, onUploadImage }
   );
 }
 
-function PairList({
+export function PairList({
   title,
   addLabel,
   keyPlaceholder,

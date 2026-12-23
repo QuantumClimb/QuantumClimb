@@ -24,8 +24,21 @@ import {
   type AIProject,
   type AIProjectRow,
 } from "./lib/aiProjects";
+import {
+  DEFAULT_PRODUCTS,
+  getProduct,
+  getProductSlugFromLocation,
+  isPayPalUrl,
+  isSafeLink,
+  productFromRow,
+  productPath,
+  productToRow,
+  RESERVED_PRODUCT_SLUGS,
+  type Product,
+  type ProductRow,
+} from "./lib/products";
 
-type PageView = "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
+type PageView = "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
 
 // Pages served on a clean public URL. Every other page keeps ?page= navigation.
 const CLEAN_PATHS: Partial<Record<PageView, string>> = {
@@ -90,6 +103,11 @@ function getCurrentPage(): PageView {
     return "q-transition";
   }
 
+  // Standard product pages: /products/<slug>. The page checks the slug against the loaded products.
+  if (getProductSlugFromLocation()) {
+    return "product";
+  }
+
   return "home";
 }
 
@@ -132,6 +150,7 @@ export default function App() {
   const [siteVideos, setSiteVideos] = useState<SiteVideo[]>([]);
   const [featuredItems, setFeaturedItems] = useState<FeaturedItem[]>([]);
   // null = still loading. Without Supabase the built-in defaults are used straight away.
+  const [products, setProducts] = useState<Product[] | null>(hasSupabaseEnv ? null : DEFAULT_PRODUCTS);
   const [aiProjects, setAIProjects] = useState<AIProject[] | null>(hasSupabaseEnv ? null : DEFAULT_AI_PROJECTS);
   const [isPortfolioLoading, setIsPortfolioLoading] = useState(false);
 
@@ -163,6 +182,12 @@ export default function App() {
     } else if (currentPage === "products") {
       title = "Quantum Climb Products | Creative Technology & Digital Products";
       description = "Explore proprietary Quantum Climb products spanning hospitality technology, AI audio and creative digital systems.";
+    } else if (currentPage === "product") {
+      const product = getProduct(getProductSlugFromLocation(), products ?? []);
+      if (product) {
+        title = `${product.name} | Quantum Climb Products`;
+        description = product.seoDescription || product.tagline || description;
+      }
     } else if (currentPage === "q-fnb") {
       title = "Q F&B | Restaurant Operations & Guest Growth by Quantum Climb";
       description = "Q F&B brings restaurant reservations, guest relationships, offers and business insights into one connected hospitality platform.";
@@ -196,7 +221,7 @@ export default function App() {
     if (metaDesc) {
       metaDesc.setAttribute("content", description);
     }
-  }, [currentPage, aiProjects]);
+  }, [currentPage, aiProjects, products]);
 
   const refreshPortfolioItems = async (activeSession: Session | null = session) => {
     if (!supabase) {
@@ -272,6 +297,31 @@ export default function App() {
     }
   };
 
+  const refreshProducts = async () => {
+    if (!supabase) {
+      setProducts(DEFAULT_PRODUCTS);
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true });
+
+      if (error) {
+        throw error;
+      }
+
+      setProducts(((data ?? []) as ProductRow[]).map(productFromRow));
+    } catch (error) {
+      // Table may not exist yet; fall back to the built-in catalogue so the page keeps working.
+      console.error("Unable to load products", error);
+      setProducts(DEFAULT_PRODUCTS);
+    }
+  };
+
   const refreshAIProjects = async () => {
     if (!supabase) {
       setAIProjects(DEFAULT_AI_PROJECTS);
@@ -332,6 +382,7 @@ export default function App() {
       void refreshSiteVideos();
       void refreshFeaturedItems();
       void refreshAIProjects();
+      void refreshProducts();
     });
 
     const {
@@ -342,6 +393,7 @@ export default function App() {
       void refreshSiteVideos();
       void refreshFeaturedItems();
       void refreshAIProjects();
+      void refreshProducts();
     });
 
     return () => subscription.unsubscribe();
@@ -374,6 +426,18 @@ export default function App() {
       return;
     }
 
+    // Standard product pages live at /products/<slug>.
+    if (page === "product" && params?.slug && getProduct(params.slug, products ?? [])) {
+      url.pathname = productPath(params.slug);
+      url.searchParams.delete("page");
+      url.searchParams.delete("slug");
+      url.hash = "";
+      globalThis.history.pushState({}, "", url);
+      setCurrentPage(page);
+      globalThis.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
     // Pages in CLEAN_PATHS use their clean path; every other page keeps the
     // existing ?page= navigation. Reset a clean path when leaving it so a
     // reload resolves to the page actually being shown.
@@ -388,7 +452,7 @@ export default function App() {
       return;
     }
 
-    if (Object.values(CLEAN_PATHS).includes(url.pathname.replace(/\/+$/, "").toLowerCase()) || url.pathname.toLowerCase().startsWith("/projects/")) {
+    if (Object.values(CLEAN_PATHS).includes(url.pathname.replace(/\/+$/, "").toLowerCase()) || url.pathname.toLowerCase().startsWith("/projects/") || url.pathname.toLowerCase().startsWith("/products/")) {
       url.pathname = "/";
     }
 
@@ -845,6 +909,54 @@ export default function App() {
     return "Project page deleted.";
   };
 
+  const saveProduct = async (product: Product) => {
+    if (!supabase || !session?.user) {
+      throw new Error("Admin access is required.");
+    }
+
+    if (!product.name.trim()) {
+      throw new Error("Name is required.");
+    }
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(product.slug)) {
+      throw new Error("The page address (slug) may only use lowercase letters, numbers and single hyphens.");
+    }
+    if (RESERVED_PRODUCT_SLUGS.includes(product.slug)) {
+      throw new Error("That page address is reserved. Choose another.");
+    }
+    if ((product.demoUrl && !isSafeLink(product.demoUrl)) || (product.docsUrl && !isSafeLink(product.docsUrl))) {
+      throw new Error("Demo and documentation links must start with https:// (or / for a page on this site).");
+    }
+    if ((product.purchaseType === "paypal" || product.paypalUrl) && !isPayPalUrl(product.paypalUrl)) {
+      throw new Error("PayPal link must be an https:// link on paypal.com or paypal.me.");
+    }
+
+    const row = productToRow(product);
+    const { error } = product.id
+      ? await supabase.from("products").update({ ...row, updated_at: new Date().toISOString() }).eq("id", product.id)
+      : await supabase.from("products").insert(row);
+
+    if (error) {
+      throw new Error(error.code === "23505" ? "Another product already uses that page address." : error.message);
+    }
+
+    await refreshProducts();
+    return product.id ? "Product saved." : "Product created.";
+  };
+
+  const deleteProduct = async (id: string) => {
+    if (!supabase) {
+      throw new Error("Supabase is not configured yet.");
+    }
+
+    const { error } = await supabase.from("products").delete().eq("id", id);
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    await refreshProducts();
+    return "Product deleted.";
+  };
+
   const deleteSiteVideo = async (id: string) => {
     if (!supabase) {
       throw new Error("Supabase is not configured yet.");
@@ -1015,6 +1127,9 @@ Operation Details: ${data.message || "None provided"}`,
     siteVideos,
     featuredItems,
     aiProjects,
+    products,
+    onSaveProduct: saveProduct,
+    onDeleteProduct: deleteProduct,
     userEmail: session?.user.email,
     onOpenContactModal: openContactModal,
     onCloseContactModal: closeContactModal,

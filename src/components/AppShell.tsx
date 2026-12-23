@@ -17,6 +17,8 @@ import { AudioPluginsPage } from "../pages/AudioPluginsPage";
 import { HealthcareDigitalGrowthPage } from "../pages/HealthcareDigitalGrowthPage";
 import { SocialMediaMarketingPage } from "../pages/SocialMediaMarketingPage";
 import { ProductsPage } from "../pages/ProductsPage";
+import { ProductPage } from "../pages/ProductPage";
+import { getProduct, getProductSlugFromLocation, type Product } from "../lib/products";
 import { QFnBPage } from "../pages/QFnBPage";
 import { QFnBDemoPage, type QFnBDemoSubmissionData } from "../pages/QFnBDemoPage";
 import { QTransitionPage } from "../pages/QTransitionPage";
@@ -43,7 +45,7 @@ import type { FeaturedItem, PortfolioItem, SiteVideo } from "../lib/supabase";
 import type { AIProject } from "../lib/aiProjects";
 
 type AppShellProps = Readonly<{
-  currentPage: "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
+  currentPage: "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
   isScrolled: boolean;
   isContactModalOpen: boolean;
   isAdmin: boolean;
@@ -54,6 +56,9 @@ type AppShellProps = Readonly<{
   featuredItems: FeaturedItem[];
   /** null while loading */
   aiProjects: AIProject[] | null;
+  products: Product[] | null;
+  onSaveProduct: (product: Product) => Promise<string>;
+  onDeleteProduct: (id: string) => Promise<string>;
   userEmail?: string;
   onOpenContactModal: () => void;
   onCloseContactModal: () => void;
@@ -119,6 +124,9 @@ export function AppShell({
   siteVideos,
   featuredItems,
   aiProjects,
+  products,
+  onSaveProduct,
+  onDeleteProduct,
   userEmail,
   onOpenContactModal,
   onCloseContactModal,
@@ -189,7 +197,8 @@ export function AppShell({
   const isAudioPluginsPage = currentPage === "audio-plugins";
   const isHealthcarePage = currentPage === "healthcare";
   const isSocialMediaPage = currentPage === "social-media";
-  const isProductsPage = currentPage === "products" || currentPage === "q-fnb" || currentPage === "q-fnb-demo" || currentPage === "q-transition";
+  const product = currentPage === "product" ? getProduct(getProductSlugFromLocation(), products ?? []) : undefined;
+  const isProductsPage = currentPage === "products" || currentPage === "product" || currentPage === "q-fnb" || currentPage === "q-fnb-demo" || currentPage === "q-transition";
   const isQFnBPage = currentPage === "q-fnb";
   const isQFnBDemoPage = currentPage === "q-fnb-demo";
   const isQTransitionPage = currentPage === "q-transition";
@@ -390,6 +399,9 @@ export function AppShell({
             onSaveSiteVideo={onSaveSiteVideo}
             onDeleteSiteVideo={onDeleteSiteVideo}
             aiProjects={aiProjects ?? []}
+            products={products ?? []}
+            onSaveProduct={onSaveProduct}
+            onDeleteProduct={onDeleteProduct}
             onSaveAIProject={onSaveAIProject}
             onDeleteAIProject={onDeleteAIProject}
             onUploadSiteVideo={onUploadSiteVideo}
@@ -457,8 +469,14 @@ export function AppShell({
           <QTransitionPage
             onNavigateProducts={() => onNavigateProducts?.()}
           />
-        ) : currentPage === "products" ? (
+        ) : product ? (
+          <ProductPage product={product} onOpenContactModal={onNavigateContact} onBackToProducts={() => onNavigateProducts?.()} />
+        ) : currentPage === "product" && products === null ? (
+          <div className="min-h-screen bg-black" aria-busy="true" />
+        ) : currentPage === "products" || currentPage === "product" ? (
           <ProductsPage 
+            products={products}
+            onOpenProduct={(slug) => onNavigatePage?.("product", { slug })}
             onOpenContactModal={onNavigateContact}
             onNavigateQFnB={() => onNavigateQFnB?.()}
             onNavigateAudioPlugins={() => onNavigateAudioPlugins?.()}

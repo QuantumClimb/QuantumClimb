@@ -18,8 +18,10 @@ import {
   Upload,
   Video,
 } from "lucide-react";
-import { PRODUCT_CONTENT_TYPES, type FeaturedItem, type PortfolioContentType, type PortfolioItem, type SiteVideo } from "../lib/supabase";
+import { type FeaturedItem, type PortfolioContentType, type PortfolioItem, type SiteVideo } from "../lib/supabase";
 import { AIProjectsAdminTab } from "./AdminProjects";
+import { ProductCatalogueAdminTab } from "./AdminProductCatalogue";
+import type { Product } from "../lib/products";
 import type { AIProject } from "../lib/aiProjects";
 import { findFeaturedSource, getSourceBadge, getSourceImages, getSourceTitle } from "../lib/featured";
 
@@ -32,6 +34,9 @@ type AdminDashboardProps = Readonly<{
   siteVideos: SiteVideo[];
   featuredItems: FeaturedItem[];
   aiProjects: AIProject[];
+  products: Product[];
+  onSaveProduct: (product: Product) => Promise<string>;
+  onDeleteProduct: (id: string) => Promise<string>;
   onSaveAIProject: (project: AIProject) => Promise<string>;
   onDeleteAIProject: (id: string) => Promise<string>;
   onSaveFeaturedItem: (item: EditableFeaturedItem) => Promise<string>;
@@ -276,6 +281,9 @@ export function AdminDashboardSection({
   siteVideos,
   featuredItems: featuredSlides,
   aiProjects,
+  products,
+  onSaveProduct,
+  onDeleteProduct,
   onSaveAIProject,
   onDeleteAIProject,
   onSaveFeaturedItem,
@@ -328,13 +336,6 @@ export function AdminDashboardSection({
       setForm((current) => {
         if (current.content_type !== "website") {
           return { ...emptyForm, content_type: "website" };
-        }
-        return current;
-      });
-    } else if (activeTab === "products") {
-      setForm((current) => {
-        if (!PRODUCT_CONTENT_TYPES.includes(current.content_type)) {
-          return { ...emptyForm, content_type: "app" };
         }
         return current;
       });
@@ -887,168 +888,16 @@ export function AdminDashboardSection({
               </button>
             </div>
 
-            {/* Products: games, plugins and apps (shown on the Products page) */}
+            {/* Products: the catalogue shown on the Products page */}
             {activeTab === "products" && (
-              <>
-                <div className="grid gap-6 2xl:grid-cols-[1.1fr_0.9fr]">
-                  <div className="border border-white/10 bg-black/30 p-6">
-                    <div className="mb-4 flex items-center justify-between gap-3">
-                      <h2 className="text-xl font-semibold text-white">{form.id ? "Edit Item" : "Create New Item"}</h2>
-                      <button onClick={resetForm} className="text-sm text-zinc-400 hover:text-white">Reset</button>
-                    </div>
-
-                    <div className="grid gap-3">
-                      <select 
-                        value={form.content_type} 
-                        onChange={(event) => setForm((current) => ({ ...current, content_type: event.target.value as EditablePortfolioItem["content_type"] }))} 
-                        className="border border-white/10 bg-black px-4 py-3 text-white"
-                      >
-                        <option value="game">Game</option>
-                        <option value="plugin">Plugin</option>
-                        <option value="app">App</option>
-                      </select>
-                      <input value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} placeholder="Title" className="border border-white/10 bg-black px-4 py-3 text-white" />
-                      <textarea value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} placeholder="Description" rows={4} className="border border-white/10 bg-black px-4 py-3 text-white" />
-
-                      <div className="grid gap-3 md:grid-cols-2">
-                        {renderUploadZone("media", "Main media", "Upload the primary file for this item.", form.media_url, mediaAccept)}
-                        {renderUploadZone("thumbnail", "Thumbnail", "Add a cover image for cards and previews.", form.thumbnail_url, "image/*")}
-                      </div>
-                      {uploadState ? (
-                        <div className="border border-purple-500/30 bg-purple-500/10 p-4">
-                          <div className="flex items-center justify-between gap-3 text-sm">
-                            <p className="font-medium text-white">
-                              {uploadState.variant === "media" ? "Uploading main media" : "Uploading thumbnail"}
-                            </p>
-                            <span className="text-purple-300">{uploadState.progress}%</span>
-                          </div>
-                          <div className="mt-3 h-2 overflow-hidden bg-zinc-900">
-                            <div
-                              className="h-full bg-gradient-to-r from-purple-500 to-fuchsia-400 transition-all duration-200"
-                              style={{ width: `${uploadState.progress}%` }}
-                            />
-                          </div>
-                          <p className="mt-2 text-xs text-zinc-400">{uploadState.fileName}</p>
-                        </div>
-                      ) : null}
-
-                      <input value={form.media_url} onChange={(event) => setForm((current) => ({ ...current, media_url: event.target.value }))} placeholder="Media URL" className="border border-white/10 bg-black px-4 py-3 text-white" />
-                      <input value={form.thumbnail_url} onChange={(event) => setForm((current) => ({ ...current, thumbnail_url: event.target.value }))} placeholder="Thumbnail URL" className="border border-white/10 bg-black px-4 py-3 text-white" />
-                      
-                      <div className="flex gap-2">
-                        <input value={form.external_url} onChange={(event) => setForm((current) => ({ ...current, external_url: event.target.value }))} placeholder="External URL (optional)" className="flex-1 border border-white/10 bg-black px-4 py-3 text-white" />
-                      </div>
-                      
-                      <input value={form.tags} onChange={(event) => setForm((current) => ({ ...current, tags: event.target.value }))} placeholder="Tags, comma separated" className="border border-white/10 bg-black px-4 py-3 text-white" />
-
-                      <div className="grid gap-3 md:grid-cols-2">
-                        <div className="border border-white/10 bg-zinc-950/40 p-4">
-                          <p className="text-xs uppercase tracking-[0.25em] text-purple-300">Section placement</p>
-                          <input value={form.sort_order} onChange={(event) => setForm((current) => ({ ...current, sort_order: Number(event.target.value) || 0 }))} type="number" placeholder="Sort order" className="mt-3 w-full border border-white/10 bg-black px-4 py-3 text-white" />
-                          <p className="mt-2 text-xs text-zinc-500">Lower numbers appear earlier in the portfolio.</p>
-                        </div>
-                        <div className="border border-white/10 bg-zinc-950/40 p-4 text-sm text-zinc-300">
-                          <label className="flex items-center gap-3">
-                            <input type="checkbox" checked={form.is_featured} onChange={(event) => setForm((current) => ({ ...current, is_featured: event.target.checked }))} />
-                            Feature this item
-                          </label>
-                          <label className="mt-3 flex items-center gap-3">
-                            <input type="checkbox" checked={form.is_published} onChange={(event) => setForm((current) => ({ ...current, is_published: event.target.checked }))} />
-                            Publish on live site
-                          </label>
-                        </div>
-                      </div>
-
-                      {requiresUpload ? (
-                        <p className="text-sm text-amber-300">Upload the main media file or add an external media link before saving this item.</p>
-                      ) : null}
-
-                      <button
-                        onClick={() => handleAction(async () => {
-                          const message = await onSaveItem(form);
-                          resetForm();
-                          return message;
-                        })}
-                        disabled={isSubmitting || requiresUpload}
-                        className="inline-flex items-center justify-center gap-2 bg-white px-5 py-3 text-sm font-semibold text-black disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-300"
-                      >
-                        <Plus className="h-4 w-4" />
-                        {form.id ? "Save Changes" : "Add Item"}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-6">
-                    <PreviewCard form={form} />
-                    <div className="border border-white/10 bg-zinc-950/50 p-4 text-sm text-zinc-400">
-                      <p className="font-semibold text-white">Before you save</p>
-                      <ul className="mt-3 space-y-2">
-                        <li>• Drag files directly into the upload zones</li>
-                        <li>• Use Featured plus a low order number for top placement</li>
-                        <li>• Publish only when the preview looks right</li>
-                        <li>• Add a thumbnail and a link (store, download or demo page) so the product card has somewhere to go</li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="border border-white/10 bg-zinc-950/50 p-6">
-                  <div className="mb-4 flex items-center justify-between gap-3">
-                    <h2 className="text-xl font-semibold text-white">Products</h2>
-                    <span className="text-sm text-zinc-500">Games, plugins and apps</span>
-                  </div>
-
-                  <div className="space-y-3">
-                    {sortedItems.filter(item => item.content_type !== "website").length === 0 ? (
-                      <div className="border border-dashed border-white/10 p-5 text-sm text-zinc-500">No products yet.</div>
-                    ) : (
-                      sortedItems.filter(item => item.content_type !== "website").map((item) => (
-                        <article key={item.id} className="border border-white/10 bg-black/30 p-4">
-                          <div className="flex flex-wrap items-start justify-between gap-3">
-                            <div>
-                              <div className="flex flex-wrap items-center gap-2">
-                                <p className="text-xs uppercase tracking-[0.25em] text-purple-300">{item.content_type}</p>
-                                {item.is_featured ? <span className="bg-purple-500/10 px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-purple-300">Featured</span> : null}
-                              </div>
-                              <h3 className="mt-1 text-lg font-semibold text-white">{item.title}</h3>
-                              <p className="mt-2 text-sm text-zinc-400">{item.description}</p>
-                              <p className="mt-2 text-xs text-zinc-500">Order {item.sort_order}</p>
-                            </div>
-                            <span className={`px-2 py-1 text-xs ${item.is_published ? "bg-emerald-500/15 text-emerald-300" : "bg-zinc-800 text-zinc-400"}`}>
-                              {item.is_published ? "Published" : "Draft"}
-                            </span>
-                          </div>
-                          <div className="mt-4 flex flex-wrap gap-2">
-                            <button onClick={() => startEditing(item)} className="inline-flex items-center gap-2 border border-white/10 px-3 py-2 text-sm text-white">
-                              <Pencil className="h-4 w-4" />
-                              Edit
-                            </button>
-                            <button onClick={() => handleAction(() => quickUpdate(item, { sort_order: Math.max(0, item.sort_order - 1) }))} className="inline-flex items-center gap-2 border border-white/10 px-3 py-2 text-sm text-white">
-                              <ArrowUp className="h-4 w-4" />
-                              Up
-                            </button>
-                            <button onClick={() => handleAction(() => quickUpdate(item, { sort_order: item.sort_order + 1 }))} className="inline-flex items-center gap-2 border border-white/10 px-3 py-2 text-sm text-white">
-                              <ArrowDown className="h-4 w-4" />
-                              Down
-                            </button>
-                            {renderHomeFeatureToggle("portfolio_item", item.id)}
-                            <button onClick={() => handleAction(() => onTogglePublished(item))} className="border border-white/10 px-3 py-2 text-sm text-white">
-                              {item.is_published ? "Unpublish" : "Publish"}
-                            </button>
-                            <button onClick={() => handleAction(() => onDeleteItem(item.id))} className="inline-flex items-center gap-2 border border-rose-500/30 px-3 py-2 text-sm text-rose-300">
-                              <Trash2 className="h-4 w-4" />
-                              Delete
-                            </button>
-                          </div>
-                        </article>
-                      ))
-                    )}
-                  </div>
-                </div>
-              </>
+              <ProductCatalogueAdminTab
+                products={products}
+                onSave={onSaveProduct}
+                onDelete={onDeleteProduct}
+                onUploadImage={(file, onProgress) => onUploadFile(file, "image", "thumbnail", onProgress)}
+              />
             )}
 
-            {/* Tab 2: Website Portfolio */}
             {activeTab === "websites" && (
               <>
                 <div className="grid gap-6 2xl:grid-cols-[1.1fr_0.9fr]">
