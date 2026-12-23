@@ -67,6 +67,15 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, 
     };
   }, [selectedProject]);
 
+  const liveStudies = useMemo(() => caseStudies.filter((study) => study.enabled), [caseStudies]);
+
+  // Filter tabs come from the tags actually used on published projects.
+  const categories = useMemo(() => {
+    const tags = new Set<string>();
+    for (const item of displayWebsites) for (const tag of item.tags) if (tag.trim()) tags.add(tag.trim().toUpperCase());
+    return ["ALL", ...Array.from(tags).sort()];
+  }, [displayWebsites]);
+
   // Filter project grid
   const filteredWebsites = useMemo(() => {
     if (activeCategory === "ALL") return displayWebsites;
@@ -109,23 +118,25 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, 
   };
 
   const getClientName = (project: PortfolioItem) => {
-    return (project.metadata?.client as string) || "Quantum Climb Client";
+    return (project.metadata?.client as string) || "";
   };
 
   const getYear = (project: PortfolioItem) => {
-    return (project.metadata?.year as string) || "2026";
+    return (project.metadata?.year as string) || "";
   };
 
   const getFeatures = (project: PortfolioItem) => {
-    return (project.metadata?.features as string[]) || ["High performance architecture", "Clean user interface design"];
+    const value = project.metadata?.features;
+    return Array.isArray(value) ? (value as string[]) : [];
   };
 
   const getTechnology = (project: PortfolioItem) => {
-    return (project.metadata?.technology as string[]) || ["React", "TypeScript", "Tailwind CSS"];
+    const value = project.metadata?.technology;
+    return Array.isArray(value) ? (value as string[]) : [];
   };
 
   const getCaseStudy = (project: PortfolioItem) => {
-    return (project.metadata?.case_study as string) || project.description || "A custom web application built with cutting-edge technologies.";
+    return (project.metadata?.case_study as string) || project.description || "";
   };
 
   const scrollToSection = (id: string) => {
@@ -269,7 +280,7 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, 
 
               {/* Filtering tabs */}
               <div className="flex flex-wrap justify-center md:justify-start gap-x-6 gap-y-2 text-[10px] font-mono uppercase tracking-widest text-zinc-500 w-full md:w-auto">
-                {["ALL", "WEBSITES", "WEB APPS", "E-COMMERCE", "DIGITAL EXPERIENCES", "PLATFORMS", "CREATIVE TECHNOLOGY"].map((cat) => {
+                {categories.map((cat) => {
                   const isActive = activeCategory === cat;
                   return (
                     <button
@@ -422,6 +433,52 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, 
                 </button>
               </div>
 
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* CASE STUDIES + CLIENT QUOTES: only appear once real, enabled case studies exist */}
+      {liveStudies.length > 0 && (
+        <section className="py-16 md:py-24 border-b border-white/5 bg-zinc-950/20">
+          <div className="container mx-auto px-6">
+            <div className="max-w-6xl mx-auto space-y-10">
+              <div className="space-y-2">
+                <span className="text-[10px] font-mono tracking-[0.3em] text-purple-400 uppercase block">CASE STUDIES</span>
+                <h2 className="text-3xl font-medium tracking-tight text-white uppercase">How we solved it</h2>
+              </div>
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {liveStudies.map((study) => (
+                  <button
+                    key={study.slug}
+                    type="button"
+                    onClick={() => onOpenCaseStudy?.(study.slug)}
+                    className="group text-left border border-white/10 bg-zinc-950/60 hover:border-purple-500/40 transition-colors cursor-pointer overflow-hidden"
+                  >
+                    {study.heroImage ? <img src={study.heroImage} alt="" loading="lazy" className="aspect-video w-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" /> : null}
+                    <div className="p-5 space-y-2">
+                      <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">{[study.client, study.sector].filter(Boolean).join(" / ")}</div>
+                      <h3 className="text-xl font-medium uppercase tracking-tight text-white">{study.title}</h3>
+                      {study.tagline ? <p className="text-xs font-light leading-relaxed text-zinc-400 line-clamp-3">{study.tagline}</p> : null}
+                      <span className="inline-block pt-2 text-xs font-mono uppercase tracking-wider text-purple-400">Read case study →</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+              {liveStudies.some((study) => study.quote) ? (
+                <div className="grid gap-6 md:grid-cols-2 pt-6">
+                  {liveStudies
+                    .filter((study) => study.quote)
+                    .map((study) => (
+                      <figure key={study.slug} className="border-l-2 border-purple-500 pl-5">
+                        <blockquote className="text-lg font-light leading-relaxed text-white">“{study.quote}”</blockquote>
+                        <figcaption className="mt-3 text-xs text-zinc-400">
+                          {[study.quoteAuthor, study.quoteRole].filter(Boolean).join(", ") || study.client}
+                        </figcaption>
+                      </figure>
+                    ))}
+                </div>
+              ) : null}
             </div>
           </div>
         </section>
@@ -624,27 +681,36 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, 
                   </h3>
                 </div>
 
-                {/* Metadata fields */}
-                <div className="grid grid-cols-2 gap-6 border-t border-b border-white/5 py-6 text-xs font-mono">
-                  <div>
-                    <span className="text-zinc-500 block mb-0.5 uppercase text-[9px]">CLIENT / ORG</span>
-                    <span className="text-white font-medium">{getClientName(selectedProject)}</span>
+                {/* Metadata fields (only what has been entered) */}
+                {getClientName(selectedProject) || getYear(selectedProject) ? (
+                  <div className="grid grid-cols-2 gap-6 border-t border-b border-white/5 py-6 text-xs font-mono">
+                    {getClientName(selectedProject) ? (
+                      <div>
+                        <span className="text-zinc-500 block mb-0.5 uppercase text-[9px]">CLIENT / ORG</span>
+                        <span className="text-white font-medium">{getClientName(selectedProject)}</span>
+                      </div>
+                    ) : null}
+                    {getYear(selectedProject) ? (
+                      <div>
+                        <span className="text-zinc-500 block mb-0.5 uppercase text-[9px]">YEAR</span>
+                        <span className="text-white font-medium">{getYear(selectedProject)}</span>
+                      </div>
+                    ) : null}
                   </div>
-                  <div>
-                    <span className="text-zinc-500 block mb-0.5 uppercase text-[9px]">YEAR</span>
-                    <span className="text-white font-medium">{getYear(selectedProject)}</span>
-                  </div>
-                </div>
+                ) : null}
 
                 {/* Case Study / Description */}
+                {getCaseStudy(selectedProject) ? (
                 <div className="space-y-3">
                   <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block font-semibold">CASE STUDY</span>
                   <p className="text-zinc-300 text-sm leading-relaxed font-light whitespace-pre-wrap">
                     {getCaseStudy(selectedProject)}
                   </p>
                 </div>
+                ) : null}
 
                 {/* Key Features list */}
+                {getFeatures(selectedProject).length > 0 && (
                 <div className="space-y-3">
                   <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">KEY FEATURES</span>
                   <ul className="space-y-2 text-xs font-light text-zinc-400">
@@ -656,8 +722,10 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, 
                     ))}
                   </ul>
                 </div>
+                )}
 
                 {/* Technology tokens */}
+                {getTechnology(selectedProject).length > 0 && (
                 <div className="space-y-3 pb-6">
                   <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest block">TECHNOLOGY</span>
                   <div className="flex flex-wrap gap-2 pt-1">
@@ -671,6 +739,7 @@ export function WebDevPage({ onOpenContactModal, items = [], isLoading = false, 
                     ))}
                   </div>
                 </div>
+                )}
               </div>
 
               {/* View live site action (sticky at bottom of sidebar) */}
