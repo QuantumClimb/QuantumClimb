@@ -12,12 +12,17 @@ Migrations for products, case studies and the new film pages are applied in Supa
 - **Film project pages (migrations `20261224120000_ai_project_bad_mary.sql`, `20261224130000_ai_projects_batch2.sql`).** Bad Mary, Mr. President, Falling Through the Maze and The Contender are live at `/projects/<slug>`; **The Draper Files is a draft** (no YouTube link yet; `enabled=false`). Content comes from `docs/project-writeups/` (kept out of `public/` so the raw docs are not served). Missing facts (year, format, country, language, gallery images, step images) are left empty on purpose; the owner will fill them in the admin Project Pages tab.
 - **AI / search discoverability.** The site is a client-rendered SPA, so most AI crawlers saw an empty shell and `robots.txt` / `sitemap.xml` / `llms.txt` all returned the home page. Added Vercel edge functions in `api/`: `render.ts` (full HTML + JSON-LD for each public page, served only to known search / AI / social crawlers via a user-agent rewrite in `vercel.json`), `sitemap.ts` (`/sitemap.xml`), `llms.ts` (`/llms.txt`), `catalogue.ts` (`/catalogue.json`, public read-only JSON), plus `_lib.ts` and a static `public/robots.txt` that welcomes 18 named AI crawlers (blocks only `/admin`, `/api/`). Content is read live from Supabase with the anon key (RLS), so admin edits appear within minutes with no rebuild. Verified locally against the live database; the Vercel UA rewrite itself is untested until deployed.
 
+### Verified on the live site (2026-12-24)
+- `/robots.txt`, `/sitemap.xml` (18 URLs), `/llms.txt` and `/catalogue.json` all return the correct content type. Bot user agents (GPTBot, WhatsApp) get the generated HTML with the right title, canonical, h1 and Open Graph tags; a normal browser user agent still gets the SPA (`<div id="root">`). The Vercel UA rewrite works.
+- **The primary domain is `https://www.quantum-climb.com`** (the apex redirects to it with a 307). The first deploy used the apex in canonical / sitemap / robots / JSON-LD URLs; fixed in code to default to `www` (still overridable with `SITE_URL`) and in `index.html` and `public/robots.txt`. **That fix is committed locally and needs a push to take effect.**
+
 ### Open items / needs action
-1. **After deploy, verify:** `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/catalogue.json`, and `curl -A "GPTBot" https://quantum-climb.com/services/web-dev` (crawler HTML) vs a normal browser (SPA). Confirm `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set for Production in Vercel (the functions read them); confirm the canonical domain (functions default to `https://quantum-climb.com`; override with `SITE_URL`).
-2. **Submit the sitemap** in Google Search Console and Bing Webmaster Tools (Bing feeds several AI assistants).
-3. **Unlisted film pages are now in the sitemap / llms.txt.** Exclude any that should stay private.
-4. **The Draper Files:** add the YouTube link, tick Enabled; check the Mad Men / brand references are acceptable before making it public.
-5. Add "How we work" / About text and the first real case study (owner facts needed); still outstanding from the 2026-12-23 report: product demo URLs / PayPal links / prices, new Web Dev imagery, browser check of the new pages.
+1. **Bad Mary is NOT in the database yet.** Only `20261224130000_ai_projects_batch2.sql` has been run; run `20261224120000_ai_project_bad_mary.sql` too (safe to repeat). Until then it is missing from `/projects`, the sitemap and `llms.txt`, and the AI Video page shows no PROJECT DETAILS button for it.
+2. **The Draper Files is currently enabled with no video link** (enabled by the owner in the admin on 2026-12-24 06:17), so a page with an empty player is public and in the sitemap. Add the YouTube link, or untick Enabled. Check the Mad Men / brand references are acceptable before leaving it public.
+3. **Push the `www` canonical fix**, then re-check `curl -sL -A "GPTBot" https://www.quantum-climb.com/` shows canonical `https://www.quantum-climb.com/...`.
+4. **Submit the sitemap** (`https://www.quantum-climb.com/sitemap.xml`) in Google Search Console and Bing Webmaster Tools (Bing feeds several AI assistants).
+5. Unlisted film pages are now in the sitemap / `llms.txt`; exclude any that should stay private.
+6. Add "How we work" / About text and the first real case study (owner facts needed). Still outstanding from the 2026-12-23 report: product demo URLs / PayPal links / prices, new Web Dev imagery, browser check of the new pages.
 
 ---
 

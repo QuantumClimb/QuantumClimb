@@ -26,4 +26,4 @@ User-agent: CCBot
 Allow: /
 Disallow: /admin
 
-Sitemap: https://quantum-climb.com/sitemap.xml
+Sitemap: https://www.quantum-climb.com/sitemap.xml

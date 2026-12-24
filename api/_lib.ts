@@ -1,7 +1,7 @@
 // Shared helpers for the crawler-facing endpoints (render, sitemap, llms.txt, catalogue.json).
 // Files starting with "_" are not routes. These run on Vercel's edge runtime: Web APIs only.
 
-export const SITE = (process.env.SITE_URL || "https://quantum-climb.com").replace(/\/+$/, "");
+export const SITE = (process.env.SITE_URL || "https://www.quantum-climb.com").replace(/\/+$/, "");
 export const ORG_NAME = "Quantum Climb";
 export const ORG_DESCRIPTION =
   "Quantum Climb builds AI-powered digital products, media and experiences: AI dubbing and localization, AI video production, CMS, database and security platforms, audio software and plugins, healthcare digital growth, and social media and digital marketing.";
