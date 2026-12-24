@@ -1,5 +1,19 @@
 {
   "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/llms.txt", "destination": "/api/llms" },
+    { "source": "/catalogue.json", "destination": "/api/catalogue" },
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|anthropic-ai|PerplexityBot|Perplexity-User|Applebot|Amazonbot|CCBot|Bytespider|meta-externalagent|meta-externalfetcher|DuckAssistBot|YouBot|cohere-ai|MistralAI-User|[Bb]ingbot|facebookexternalhit|LinkedInBot|WhatsApp|Twitterbot|Slackbot|Discordbot|TelegramBot).*"
+        }
+      ],
+      "destination": "/api/render?p=/$1"
+    },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

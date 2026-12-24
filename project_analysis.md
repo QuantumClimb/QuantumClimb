@@ -1,6 +1,23 @@
 # Quantum Climb - Project Analysis & Status
 
-Technical analysis and current status of the **Quantum Climb** website (quantum-climb.com). Last updated: 2026-12-23.
+Technical analysis and current status of the **Quantum Climb** website (quantum-climb.com). Last updated: 2026-12-24.
+
+---
+
+## Status Report (2026-12-24)
+
+Migrations for products, case studies and the new film pages are applied in Supabase (owner confirmed). Everything below is committed on `main`.
+
+### Done
+- **Film project pages (migrations `20261224120000_ai_project_bad_mary.sql`, `20261224130000_ai_projects_batch2.sql`).** Bad Mary, Mr. President, Falling Through the Maze and The Contender are live at `/projects/<slug>`; **The Draper Files is a draft** (no YouTube link yet; `enabled=false`). Content comes from `docs/project-writeups/` (kept out of `public/` so the raw docs are not served). Missing facts (year, format, country, language, gallery images, step images) are left empty on purpose; the owner will fill them in the admin Project Pages tab.
+- **AI / search discoverability.** The site is a client-rendered SPA, so most AI crawlers saw an empty shell and `robots.txt` / `sitemap.xml` / `llms.txt` all returned the home page. Added Vercel edge functions in `api/`: `render.ts` (full HTML + JSON-LD for each public page, served only to known search / AI / social crawlers via a user-agent rewrite in `vercel.json`), `sitemap.ts` (`/sitemap.xml`), `llms.ts` (`/llms.txt`), `catalogue.ts` (`/catalogue.json`, public read-only JSON), plus `_lib.ts` and a static `public/robots.txt` that welcomes 18 named AI crawlers (blocks only `/admin`, `/api/`). Content is read live from Supabase with the anon key (RLS), so admin edits appear within minutes with no rebuild. Verified locally against the live database; the Vercel UA rewrite itself is untested until deployed.
+
+### Open items / needs action
+1. **After deploy, verify:** `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/catalogue.json`, and `curl -A "GPTBot" https://quantum-climb.com/services/web-dev` (crawler HTML) vs a normal browser (SPA). Confirm `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set for Production in Vercel (the functions read them); confirm the canonical domain (functions default to `https://quantum-climb.com`; override with `SITE_URL`).
+2. **Submit the sitemap** in Google Search Console and Bing Webmaster Tools (Bing feeds several AI assistants).
+3. **Unlisted film pages are now in the sitemap / llms.txt.** Exclude any that should stay private.
+4. **The Draper Files:** add the YouTube link, tick Enabled; check the Mad Men / brand references are acceptable before making it public.
+5. Add "How we work" / About text and the first real case study (owner facts needed); still outstanding from the 2026-12-23 report: product demo URLs / PayPal links / prices, new Web Dev imagery, browser check of the new pages.
 
 ---
 

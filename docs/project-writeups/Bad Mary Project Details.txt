@@ -1,0 +1,222 @@
+# BAD MARY
+## Complete Project Development & Production Breakdown
+
+### 1. Project Overview
+
+BAD MARY is an original animated comedy series conceived and developed as a seven-minute animated production, drawing inspiration from the irreverent humour, exaggerated characters and unconventional storytelling of 1990s Cartoon Network programming.
+
+Set in a bizarre, supernatural underworld, the series combines dark comedy, eccentric characters, musical performances and imaginative environments. Its visual identity is built around exaggerated expressions, distinctive silhouettes, colourful environments and a deliberately unconventional interpretation of the traditional cartoon universe.
+
+The project was developed as an end-to-end AI-assisted animation production. Rather than approaching AI as a tool for generating isolated images or short clips, we established a complete production pipeline encompassing conceptual development, character creation, screenplay writing, storyboarding, environment design, music production, AI video generation, editing, compositing and final sound design.
+
+The objective was to create a cohesive animated production with consistent characters, environments, storytelling and audiovisual identity.
+
+### 2. Concept Development and Creative Direction
+
+The initial stage involved establishing the creative identity of BAD MARY, its universe, tone, characters and narrative structure.
+
+We wanted to create a world that felt simultaneously familiar and strange: a supernatural setting populated by eccentric personalities, bizarre creatures and absurd situations. The comedy needed to appeal to younger audiences while retaining enough wit and unconventional humour to entertain older viewers.
+
+The visual direction evolved towards a simplified 1990s Cartoon Network aesthetic, incorporating exaggerated anatomy, expressive faces, bold outlines and distinctive character silhouettes.
+
+We established a consistent visual language across the production, ensuring that characters, props and environments belonged to the same fictional universe.
+
+This creative direction became the foundation for all subsequent conceptual artwork, character references, storyboards and AI-generated animation.
+
+### 3. Character Conceptualisation and Visual Development
+
+One of the most important aspects of the project was developing a recognisable ensemble of characters.
+
+The principal characters were Mr Fix and Bad Mary. Their visual identities, personalities, expressions and interactions were developed as the central foundation of the show.
+
+The supporting cast included:
+
+- **John Hakeem:** A distinctive two-headed character whose physical design and performance required particular attention. His scenes incorporated two microphones, one for each head, establishing a recognisable visual gag and performance identity.
+- **Barfly (BARF):** An eccentric character who became an important part of the ensemble and the Spirit Voids Bar environment.
+- **Arthur:** The deceased Barfly, adding another layer to the show's supernatural humour.
+- **Kit Kat:** The narrator, developed as a male character.
+- **Pimple and Dimple:** Two mischievous imps who became part of the supporting ensemble.
+
+Character development involved more than generating attractive concept illustrations. We worked on establishing recognisable proportions, facial characteristics, costume details, poses and expressions that could survive translation into AI-generated video.
+
+We repeatedly refined character compositions and corrected continuity problems. This included replacing incorrect characters in ensemble shots, correcting character appearances, adjusting positions and ensuring that the final group compositions contained only the intended cast.
+
+The process established a visual reference library that could be reused throughout production to improve consistency.
+
+### 4. Environment and World Building
+
+Alongside the characters, we developed the show's fictional locations.
+
+The principal environments included:
+
+- **Doomstool Demonade Stand:** A distinctive setting that contributed to the show's visual identity and provided an important environmental focal point.
+- **Spirit Voids Bar:** A supernatural bar populated by the show's eccentric inhabitants, providing opportunities for dialogue, character interactions and ensemble compositions.
+- **Hallowed Caves:** An important environment in the show's supernatural landscape, developed with atmospheric lighting and distinctive visual characteristics.
+- **Castle of Gehinnom:** An additional location, including interior environments and desk compositions.
+
+Environment development involved creating visual references, establishing the layout of important locations, developing props and ensuring that the environments remained recognisable between shots.
+
+We also developed individual background elements and environmental assets that could be incorporated into different compositions.
+
+The intention was to create a coherent world rather than a collection of unrelated AI-generated backgrounds.
+
+### 5. Scriptwriting and Story Development
+
+Once the creative foundation was established, we moved into narrative development and screenplay writing.
+
+The storytelling approach was structured around a three-act comedy format, with a total runtime of approximately seven minutes.
+
+The writing process involved developing character motivations, dialogue, comic situations, scene transitions and the relationship between the principal characters and the supporting cast.
+
+Particular attention was paid to dialogue delivery and character personality. The dialogue needed to feel individual to each character rather than sounding like generic narration.
+
+We also developed musical sequences as integral parts of the storytelling rather than treating songs as unrelated additions.
+
+The screenplay was translated into individual scenes and sequences, identifying the characters required, locations, dialogue, visual actions and important narrative moments.
+
+This provided the production framework for subsequent storyboarding and AI video generation.
+
+### 6. Storyboarding and Shot Development
+
+The screenplay was then converted into visual sequences.
+
+We developed storyboard compositions to establish camera positions, character blocking, scene geography, framing and visual continuity.
+
+This stage was particularly important because AI video generation requires more precise direction than simply describing a scene.
+
+Individual shots were broken down into manageable sequences, with attention to:
+
+- Establishing shots and environmental introductions.
+- Character close-ups and reaction shots.
+- Medium shots for dialogue and interactions.
+- Wide compositions for ensemble performances.
+- Character entrances, exits and transitions.
+- Camera movement and scene progression.
+
+We developed detailed shot prompts and reference sheets to guide the generation process.
+
+The storyboards also helped identify missing compositions, incorrect character placements and continuity issues before moving into final video generation.
+
+### 7. AI Animation Production – Minimax Seedance
+
+The animation stage was built around Minimax Seedance.
+
+Seedance became the primary video-generation engine used to translate our conceptual artwork, storyboards and shot descriptions into animated sequences.
+
+The workflow involved preparing character and environment references, establishing the intended first frame, defining character positions and describing the action taking place within each shot.
+
+Rather than relying on generic prompts, we developed structured generation instructions incorporating:
+
+- Global visual style.
+- Scene descriptions.
+- Character identification and appearance.
+- Environment descriptions.
+- Initial frame and character blocking.
+- Individual shot breakdowns.
+- Camera movement and framing.
+- Lighting and atmosphere.
+- Physical movement and animation behaviour.
+- Audio and dialogue requirements where applicable.
+
+We generated individual sequences and evaluated their results against the intended storyboard.
+
+A significant part of the production involved iterative refinement. AI-generated video can introduce inconsistencies in character appearance, proportions, positioning and movement. We therefore reviewed the generated material and adjusted prompts and reference inputs wherever necessary.
+
+Particular attention was given to maintaining character identity across consecutive shots, preserving environmental continuity and ensuring that the resulting animation supported the original screenplay.
+
+We also used individual generated shots to construct longer sequences, allowing greater control over pacing and editorial continuity.
+
+### 8. Music Production – Suno
+
+Music was another major component of BAD MARY.
+
+Rather than relying exclusively on conventional background music, we incorporated original songs into the production, using Suno as the primary AI music-generation platform.
+
+The songs were developed around the show's themes, characters and narrative atmosphere.
+
+The principal musical identity included the BAD MARY theme song, **"Down Here in Hell"**, which established the series' musical introduction.
+
+We also developed additional musical sequences, including:
+
+- **"The Power" (White Willow):** A theatrical musical number incorporating a Broadway-style performance approach. The visual treatment was designed to complement the song's dramatic and satirical character.
+- **"Part of Me":** Another original musical component developed as part of the wider creative universe.
+
+The music-generation process involved working with musical direction, genre, mood, vocal character, instrumentation and arrangement.
+
+We explored how the musical material could be translated into visual performances, using Seedance to create sequences that complemented the rhythm, mood and dramatic progression of the songs.
+
+This combination of AI-generated music and AI-generated animation allowed us to develop musical storytelling without the conventional requirements of a full recording and animation production setup.
+
+### 9. Dialogue and Audio Development
+
+Dialogue was an equally important part of the production.
+
+We used Minimax H3 for dialogue-related generation, developing character performances that could support the show's comedic timing and personalities.
+
+The dialogue and musical material were treated as separate production elements that would ultimately be integrated into the final edit.
+
+This provided greater control over dialogue placement, scene timing, transitions and sound levels.
+
+The objective was to ensure that the characters remained understandable and that the comedy was driven by the relationship between dialogue, visual performance and timing.
+
+### 10. Editing and Post-Production – Adobe Premiere Pro
+
+Once the individual animated sequences and audio elements were generated, the production moved into editorial assembly.
+
+Adobe Premiere Pro was used as the principal editing environment.
+
+The generated clips were organised and assembled according to the screenplay and storyboard. We established the final sequence structure, selected the strongest generated takes and refined the timing of individual shots.
+
+This involved:
+
+- Assembling the animated scenes in narrative order.
+- Refining cuts and transitions.
+- Synchronising dialogue with character performances.
+- Integrating original songs.
+- Adjusting musical timing and scene duration.
+- Balancing dialogue, music and sound effects.
+- Refining pacing and comedic timing.
+- Building the final episode timeline.
+
+Particular attention was given to the musical sequences, where visual edits needed to complement the rhythm and structure of the songs.
+
+Premiere Pro also provided the environment for final audio assembly, including dialogue, music, ambience and sound effects.
+
+The objective was to make the production feel like a unified animated episode rather than a sequence of independently generated AI clips.
+
+### 11. Compositing and Motion Graphics – Adobe After Effects
+
+Adobe After Effects formed an additional part of the post-production pipeline.
+
+It was used for visual refinement, compositing and motion-graphics-related work.
+
+The compositing stage provided opportunities to improve the presentation of individual shots and integrate visual elements into the final production.
+
+This included working on visual transitions, layered elements, titles, graphic treatments and additional finishing work wherever required.
+
+After Effects complemented Premiere Pro by providing a dedicated environment for effects-based visual adjustments and compositing.
+
+Together, the applications provided the final editorial and visual finishing pipeline.
+
+### 12. Final Production and Outcome
+
+BAD MARY represents a complete AI-assisted animated production, taking an original creative concept through to a finished seven-minute animated work.
+
+The production brought together multiple disciplines:
+
+- Original concept and intellectual property development.
+- Character conceptualisation and visual design.
+- Environment and prop development.
+- Screenplay and dialogue writing.
+- Storyboarding and shot composition.
+- AI-assisted animation using Minimax Seedance.
+- Dialogue development using Minimax H3.
+- Original music generation using Suno.
+- Video editing and sound assembly in Adobe Premiere Pro.
+- Compositing and visual finishing in Adobe After Effects.
+
+The most significant achievement was establishing a repeatable creative workflow that connected all these disciplines.
+
+Instead of treating generative AI as a standalone content-generation tool, we used it as part of a structured filmmaking process, retaining creative control over the characters, narrative, visual direction, music and final editorial decisions.
+
+**BAD MARY demonstrates how a small creative team can develop an original animated property using an integrated AI filmmaking pipeline, moving from initial conceptualisation to a completed animated production.**

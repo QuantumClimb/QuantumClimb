@@ -1,0 +1,9 @@
+**MR. PRESIDENT** is an original three-minute animated science-fiction music video developed through an end-to-end AI-assisted filmmaking workflow. Set on Planet Omega, the story follows Cinderblox and his army of Matchboxes as they defend Matchbox City against an invading army of RoboHogs and a colossal RoboMonkey. When the heroes face defeat, Cinderblox invokes the spirits of the Rock Gods (WAKEPOINT), who grant him the power to turn the tide of battle.
+
+Development involved original concept creation, world-building, narrative development, character conceptualisation, visual design and environment design. Original character reference sheets were created for Cinderblox, the Matchboxes, the Angels, RoboHogs, RoboMonkey and the five Rock Gods. Location development established the distinctive futuristic architecture of Matchbox City, with its pink and purple structures, circuitry-inspired landscapes and celestial summoning site.
+
+The narrative was structured into seven acts, comprising an opening journey from space to Planet Omega, the invasion, the battle, the arrival of the Angels, the emergence of RoboMonkey, the invocation of the Rock Gods and the final victory, followed by a celestial epilogue. Detailed six-panel storyboards established shot composition, character continuity and visual direction for generative video production.
+
+Minimax Seedance was used to generate cinematic video sequences, combining AI-generated animation, character performances, action, destruction and dramatic environments.
+
+Human-led post-production included editorial assembly, sequencing, compositing, transitions, sound design, music synchronisation, visual refinement and final finishing. The project demonstrates an end-to-end AI-assisted filmmaking pipeline, combining original storytelling, creative direction, visual development and professional human-led post-production with generative video technologies.

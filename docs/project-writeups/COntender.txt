@@ -1,0 +1,15 @@
+THE CONTENDER is an original three-minute cinematic boxing music video developed through an AI-assisted filmmaking workflow. The project explores resilience, determination and the enduring spirit of the underdog, built around the premise that the battle begins again and again, but we will always be the Contender.
+
+Development involved original concept creation, narrative development, character conceptualisation, visual design and environment design. Six principal characters were created, including Jack Carter, the underdog protagonist, Viktor Kane, his formidable opponent, the referee and supporting characters. Character reference sheets established consistent appearances, costumes and visual identities.
+
+The production incorporated the design of a realistic championship boxing arena, including promotional signage, fighter banners, ring branding and event graphics featuring WAKEPOINT, the band. A three-act narrative was developed and structured into six 30-second sequences for generative video production.
+
+Minimax Seedance and Magi were used to generate cinematic video sequences, combining AI-generated performances, realistic boxing action, dramatic lighting and atmospheric environments.
+
+**Human-led post-production and finishing** formed a substantial part of the creative process. Generated footage was reviewed, curated and assembled into a coherent narrative, with careful attention to continuity, performance, pacing and synchronisation with the original music. Compositing involved integrating individual generated sequences, refining transitions, blending visual elements and maintaining consistency across shots and environments.
+
+The finishing process included extensive colour grading and image treatment to establish a distinctive cinematic identity. This involved controlled desaturation, tonal balancing, contrast shaping, highlight and shadow refinement, lighting consistency and the application of faded film characteristics. Film grain, texture, subtle vignetting and distressed visual treatments were incorporated to create an organic, atmospheric film aesthetic rather than the overly polished appearance often associated with AI-generated imagery.
+
+Additional finishing work included title and credit design, graphic integration, visual cleanup, transition refinement, shot-to-shot colour matching and overall image consistency. Sound design, audio balancing, music synchronisation and final editorial refinement completed the production.
+
+THE CONTENDER demonstrates an end-to-end AI-assisted filmmaking pipeline, combining original human-led storytelling, creative direction, production design, hands-on compositing, editorial craftsmanship and professional finishing with generative video technologies.

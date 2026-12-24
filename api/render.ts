@@ -1,0 +1,233 @@
+// Crawler-facing HTML for every public page. vercel.json routes known search / AI / social crawlers here;
+// people (and any other client) get the normal single-page app. Content comes from the same database as the site,
+// so admin edits show up within minutes and nothing has to be rebuilt.
+import {
+  OTHER_PAGES, KEY_TO_PATH, SERVICES, ORG_DESCRIPTION, abs, arr, esc, fetchRows, htmlPage, htmlResponse, link, list,
+  paragraphs, productPath, youTubeId, type PageInput, type Row,
+} from "./_lib";
+
+export const config = { runtime: "edge" };
+
+const notFound = () =>
+  htmlResponse(
+    htmlPage({ title: "Page not found | Quantum Climb", description: "This page does not exist.", path: "/", heading: "Page not found", body: `<p>${link("/", "Return to the home page")}.</p>`, noindex: true }),
+    404,
+  );
+
+const pairs = (rows: Row[], a: string, b: string) => rows.filter((r) => r?.[a] && r?.[b]).map((r) => `<strong>${esc(r[a])}</strong>: ${esc(r[b])}`);
+
+function productPage(p: Row, path: string): PageInput {
+  const features = arr<Row>(p.features).filter((f) => f?.title).map((f) => `<strong>${esc(f.title)}</strong>${f.text ? `: ${esc(f.text)}` : ""}`);
+  const links: string[] = [];
+  if (p.demo_url) links.push(link(p.demo_url, p.demo_label || "Demo"));
+  if (p.docs_url) links.push(link(p.docs_url, "Documentation"));
+  const body = [
+    p.headline ? `<p><strong>${esc(p.headline)}</strong></p>` : "",
+    p.tagline ? `<p>${esc(p.tagline)}</p>` : "",
+    paragraphs(p.description),
+    features.length ? `<h2>Features</h2>${list(features)}` : "",
+    arr(p.tags).length ? `<p>${arr<string>(p.tags).map(esc).join(" · ")}</p>` : "",
+    pairs(arr<Row>(p.facts), "label", "value").length ? `<h2>Details</h2>${list(pairs(arr<Row>(p.facts), "label", "value"))}` : "",
+    p.price_label ? `<p>Price: ${esc(p.price_label)}</p>` : "",
+    p.status && p.status !== "available" ? `<p>Status: ${esc(p.status)}</p>` : "",
+    links.length ? list(links) : "",
+    `<p>${link("/products", "All products")}</p>`,
+  ].join("\n");
+  return {
+    title: `${p.name} | Quantum Climb Products`,
+    description: p.seo_description || p.tagline || ORG_DESCRIPTION,
+    path,
+    heading: p.name,
+    body,
+    image: p.image || undefined,
+    ogType: "product",
+    jsonLd: [{
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: p.name,
+      description: p.seo_description || p.tagline || undefined,
+      image: p.image ? abs(p.image) : undefined,
+      url: abs(path),
+      category: p.category || undefined,
+      brand: { "@type": "Brand", name: "Quantum Climb" },
+    }],
+  };
+}
+
+function caseStudyPage(c: Row): PageInput {
+  const path = `/work/${c.slug}`;
+  const body = [
+    c.tagline ? `<p><strong>${esc(c.tagline)}</strong></p>` : "",
+    [c.client, c.sector, c.year].filter(Boolean).length ? `<p>${[c.client, c.sector, c.year].filter(Boolean).map(esc).join(" · ")}</p>` : "",
+    arr(c.services).length ? `<p>Services: ${arr<string>(c.services).map(esc).join(", ")}</p>` : "",
+    arr(c.overview).length ? `<h2>Overview</h2>${paragraphs(c.overview)}` : "",
+    arr(c.challenge).length ? `<h2>The challenge</h2>${paragraphs(c.challenge)}` : "",
+    arr(c.solution).length ? `<h2>The solution</h2>${paragraphs(c.solution)}` : "",
+    pairs(arr<Row>(c.capabilities), "title", "text").length ? `<h2>What we built</h2>${list(pairs(arr<Row>(c.capabilities), "title", "text"))}` : "",
+    pairs(arr<Row>(c.results), "value", "label").length ? `<h2>Results</h2>${list(pairs(arr<Row>(c.results), "value", "label"))}` : "",
+    arr(c.stack).length ? `<p>Technology: ${arr<string>(c.stack).map(esc).join(", ")}</p>` : "",
+    c.quote ? `<blockquote>${esc(c.quote)}${c.quote_author ? `<footer>${esc(c.quote_author)}${c.quote_role ? `, ${esc(c.quote_role)}` : ""}</footer>` : ""}</blockquote>` : "",
+    c.live_url ? `<p>${link(c.live_url, "Visit the live site")}</p>` : "",
+    `<p>${link("/services/web-dev", "CMS, Data & Security services")}</p>`,
+  ].join("\n");
+  return {
+    title: `${c.title} | Case Study | Quantum Climb`,
+    description: c.seo_description || c.tagline || ORG_DESCRIPTION,
+    path,
+    heading: c.title,
+    body,
+    image: c.hero_image || undefined,
+    ogType: "article",
+    jsonLd: [{
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: c.title,
+      description: c.seo_description || c.tagline || undefined,
+      image: c.hero_image ? abs(c.hero_image) : undefined,
+      url: abs(path),
+      dateModified: c.updated_at || undefined,
+      author: { "@type": "Organization", name: "Quantum Climb" },
+      publisher: { "@type": "Organization", name: "Quantum Climb" },
+    }],
+  };
+}
+
+function filmPage(f: Row): PageInput {
+  const path = `/projects/${f.slug}`;
+  const id = youTubeId(f.video_url);
+  const thumb = f.hero_image || (id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : undefined);
+  const steps = arr<Row>(f.process).filter((s) => s?.title).map((s) => `<strong>${esc(s.title)}</strong>${s.text ? `: ${esc(s.text)}` : ""}`);
+  const body = [
+    f.tagline ? `<p><strong>${esc(f.tagline)}</strong></p>` : "",
+    arr(f.meta).length ? `<p>${arr<string>(f.meta).map(esc).join(" · ")}</p>` : "",
+    f.logline ? `<p>${esc(f.logline)}</p>` : "",
+    paragraphs(f.synopsis),
+    steps.length ? `<h2>How we made it</h2>${list(steps)}` : "",
+    arr(f.tools).length ? `<p>Tools: ${arr<string>(f.tools).map(esc).join(", ")}</p>` : "",
+    pairs(arr<Row>(f.facts), "label", "value").length ? `<h2>Key facts</h2>${list(pairs(arr<Row>(f.facts), "label", "value"))}` : "",
+    pairs(arr<Row>(f.credits), "role", "name").length ? `<h2>Credits</h2>${list(pairs(arr<Row>(f.credits), "role", "name"))}` : "",
+    id ? `<p>${link(`https://www.youtube.com/watch?v=${id}`, "Watch the film on YouTube")}</p>` : "",
+    `<p>${link("/services/ai-video", "AI Video production services")}</p>`,
+  ].join("\n");
+  return {
+    title: `${f.title} | AI Film by Quantum Climb`,
+    description: f.seo_description || f.tagline || ORG_DESCRIPTION,
+    path,
+    heading: f.title,
+    body,
+    image: thumb,
+    ogType: "video.other",
+    jsonLd: [{
+      "@context": "https://schema.org",
+      "@type": "VideoObject",
+      name: f.title,
+      description: f.seo_description || f.logline || f.tagline || undefined,
+      thumbnailUrl: thumb ? [abs(thumb)] : undefined,
+      embedUrl: id ? `https://www.youtube.com/embed/${id}` : undefined,
+      contentUrl: id ? `https://www.youtube.com/watch?v=${id}` : undefined,
+      url: abs(path),
+      uploadDate: f.created_at || undefined,
+      creator: { "@type": "Organization", name: "Quantum Climb" },
+    }],
+  };
+}
+
+async function home(): Promise<PageInput> {
+  const [products, studies, films] = await Promise.all([fetchRows("products"), fetchRows("case_studies"), fetchRows("ai_projects")]);
+  const body = [
+    `<p>${esc(ORG_DESCRIPTION)}</p>`,
+    `<h2>Services</h2>${list(SERVICES.map((s) => `${link(s.path, s.heading)}: ${esc(s.description)}`))}`,
+    products.length ? `<h2>Products</h2>${list(products.map((p) => `${link(productPath(p), p.name)}: ${esc(p.tagline)}`))}` : "",
+    studies.length ? `<h2>Case studies</h2>${list(studies.map((c) => `${link(`/work/${c.slug}`, c.title)}: ${esc(c.tagline)}`))}` : "",
+    films.length ? `<h2>AI film projects</h2>${list(films.map((f) => `${link(`/projects/${f.slug}`, f.title)}: ${esc(f.tagline)}`))}` : "",
+  ].join("\n");
+  return {
+    title: "Quantum Climb | AI-Powered Digital Products, Media & Experiences",
+    description: "We build AI-powered digital products, media, and experiences. Evolving workflows, synthesizing voices, and programming systems for global leaders.",
+    path: "/",
+    heading: "Quantum Climb",
+    body,
+  };
+}
+
+async function resolve(path: string): Promise<PageInput | null> {
+  if (path === "/") return home();
+
+  const service = SERVICES.find((s) => s.path === path);
+  if (service) {
+    const extra: string[] = [];
+    if (service.key === "web-dev") {
+      const studies = await fetchRows("case_studies");
+      if (studies.length) extra.push(`<h2>Case studies</h2>${list(studies.map((c) => `${link(`/work/${c.slug}`, c.title)}: ${esc(c.tagline)}`))}`);
+    }
+    if (service.key === "ai-video") {
+      const films = await fetchRows("ai_projects");
+      if (films.length) extra.push(`<h2>Films</h2>${list(films.map((f) => `${link(`/projects/${f.slug}`, f.title)}: ${esc(f.tagline)}`))}`);
+    }
+    return {
+      title: service.title,
+      description: service.description,
+      path,
+      heading: service.heading,
+      body: [`<p>${esc(service.description)}</p>`, list((service.points ?? []).map(esc)), service.tags ? `<p>${service.tags.map(esc).join(" · ")}</p>` : "", ...extra, `<p>${link("/contact", "Start a project")}</p>`].join("\n"),
+      jsonLd: [{ "@context": "https://schema.org", "@type": "Service", name: service.heading, description: service.description, provider: { "@type": "Organization", name: "Quantum Climb" }, url: abs(path) }],
+    };
+  }
+
+  if (path === "/services") {
+    return { title: "Services | Quantum Climb", description: ORG_DESCRIPTION, path, heading: "Services", body: list(SERVICES.map((s) => `${link(s.path, s.heading)}: ${esc(s.description)}`)) };
+  }
+
+  if (path === "/products") {
+    const products = await fetchRows("products");
+    const page = OTHER_PAGES.find((p) => p.path === "/products")!;
+    return { title: page.title, description: page.description, path, heading: "Products", body: list(products.map((p) => `${link(productPath(p), p.name)}: ${esc(p.tagline)}`)) };
+  }
+
+  if (path === "/contact") {
+    const page = OTHER_PAGES.find((p) => p.path === "/contact")!;
+    return { title: page.title, description: page.description, path, heading: page.heading, body: `<p>${esc(page.description)}</p>` };
+  }
+
+  // Standard and hand-built product pages.
+  const productSlug = /^\/products\/([^/]+)$/.exec(path)?.[1];
+  if (productSlug || path === "/audio-plugins") {
+    const products = await fetchRows("products");
+    const found = products.find((p) => productPath(p) === path) || products.find((p) => p.slug === productSlug);
+    return found ? productPage(found, productPath(found)) : null;
+  }
+
+  const studySlug = /^\/work\/([^/]+)$/.exec(path)?.[1];
+  if (studySlug) {
+    const found = (await fetchRows("case_studies", `&slug=eq.${encodeURIComponent(studySlug)}`))[0];
+    return found ? caseStudyPage(found) : null;
+  }
+
+  const filmSlug = /^\/projects\/([^/]+)$/.exec(path)?.[1];
+  if (filmSlug) {
+    const found = (await fetchRows("ai_projects", `&slug=eq.${encodeURIComponent(filmSlug)}`))[0];
+    return found ? filmPage(found) : null;
+  }
+
+  // Remaining pages (legal, portfolio, demo form...): nothing useful to index.
+  return null;
+}
+
+export default async function handler(request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  let path = (url.searchParams.get("p") || "/").replace(/\/+$/, "") || "/";
+  if (!path.startsWith("/")) path = `/${path}`;
+
+  // The app also uses ?page=<key> for most pages; map it to the clean path.
+  const key = url.searchParams.get("page");
+  if (key && KEY_TO_PATH[key]) path = KEY_TO_PATH[key];
+  if (key === "admin" || path === "/admin") {
+    return htmlResponse(htmlPage({ title: "Quantum Climb", description: ORG_DESCRIPTION, path: "/", heading: "Quantum Climb", body: "", noindex: true }));
+  }
+
+  // Product pages with their own route inside the app.
+  if (path === "/products/q-fnb/demo") path = "/products/q-fnb";
+
+  const page = await resolve(path);
+  return page ? htmlResponse(htmlPage(page)) : notFound();
+}
