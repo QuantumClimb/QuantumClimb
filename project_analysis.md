@@ -1,6 +1,30 @@
 # Quantum Climb - Project Analysis & Status
 
-Technical analysis and current status of the **Quantum Climb** website (quantum-climb.com). Last updated: 2026-12-24.
+Technical analysis and current status of the **Quantum Climb** website (quantum-climb.com). Last updated: 2026-12-26.
+
+---
+
+## Status Report (2026-12-26)
+
+The site was repositioned and trimmed. Everything below is committed on `main`, pushed and deployed.
+
+### Done
+- **Three services, in this order:** AI Video, AI Dubbing & Localization, Security, CMS & App Development. We no longer sell website building; the pitch is "You built your site. But is it safe?". Healthcare, Social Media and Audio Software were deleted and their old URLs redirect to `/services`.
+- **Home page** is now the featured carousel, three service cards, one call to action and the footer. The contact form and WhatsApp button list only the three services.
+- **Our Work** replaces Products (URL still `/products`): websites first, then apps. **Hidden** until switched on.
+- **Admin "Visibility" tab:** show or hide Our Work and each service (table `site_visibility`).
+- **Admin "Text & Images" tab:** edit the service cards (with optional pictures), call to action and footer; replace 15 pictures on the AI Video and Security pages (table `site_content`, files in Supabase Storage).
+
+### Verification
+- Type check and build pass. Crawler endpoints were tested against the live database, and the live redirects and `llms.txt` were checked.
+- **Claude has not seen any of these changes in a browser.**
+
+### Database state (checked 2026-12-26)
+- Both new migrations are applied. `site_visibility`: only `work` is off.
+- `site_content` is **empty**: no text has been edited and the pictures have **not yet been moved** to Supabase, so the site shows the built-in text and files.
+
+### Next session
+Plan in `NEXT_STEPS.md`: make the site more attractive, improve the flow, and add an intro video for each section.
 
 ---
 

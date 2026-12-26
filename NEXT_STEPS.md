@@ -1,6 +1,6 @@
 # Next Steps (handoff for a new chat)
 
-Written 2026-12-26. Read this first. `project_analysis.md` has older history; its status report of 2026-12-24 predates the restructure below. Repo: `K:\H DRIVE\Quantum Climb\APPS\Quantum Projects\Qlimb`, branch `main`, remote `origin` (QuantumClimb/QuantumClimb). Live: https://www.quantum-climb.com (Vercel auto-deploys from `main`; the apex redirects to `www`).
+Written 2026-12-26. Read this first. The top status report in `project_analysis.md` summarises the 2026-12-26 session. Repo: `K:\H DRIVE\Quantum Climb\APPS\Quantum Projects\Qlimb`, branch `main`, remote `origin` (QuantumClimb/QuantumClimb). Live: https://www.quantum-climb.com (Vercel auto-deploys from `main`; the apex redirects to `www`).
 
 ## Positioning (decided 2026-12-26)
 Three services only, in this order: **AI Video**, **AI Dubbing & Localization**, **Security, CMS & App Development**. We no longer sell website building, which is a saturated field. The pitch: *"You built your site. But is it safe? Is it compliant?"* plus adding the database, sign-in providers and a CMS that most people can't set up themselves. Healthcare, Social Media and Audio Software were deleted. The owner wants the site minimal.
@@ -23,6 +23,18 @@ Vite + React 19 + TypeScript + Tailwind 4 SPA, state-based routing in `src/App.t
 
 The 2026-12-26 changes passed the type check and build, but Claude has **not** seen them in a browser (the Chrome extension was not connected).
 
+## Next session: attractiveness, flow and intro videos
+The owner is still thinking this through. Start by discussing and agreeing a plan; don't build first.
+
+1. **Attractiveness:** review the whole site visually, desktop and mobile. Connect the Chrome extension first, since none of the recent work has been seen in a browser.
+2. **Flow:** how a visitor moves from the home page to a service to the contact form. Keep the site minimal.
+3. **An intro video for each section.**
+
+To agree with the owner:
+- What counts as a "section": the three service pages only, or also the home page and Our Work?
+- Who makes the videos, how long they are, and whether they play automatically (muted) or on click.
+- Hosting: YouTube (already used for showcase films) or Supabase Storage (bucket `portfolio-videos` exists). Either way, make the video replaceable from admin, probably as a new field in `site_content`.
+
 ## Front page CMS
 **Stage 1, built:** admin tab "Front Page" edits the services heading and three cards (title, text, optional image), the call to action and the footer tagline and offices. Table `site_content` (one row per section, jsonb), `src/lib/siteContent.ts` (defaults + merge), `src/sections/AdminFrontPage.tsx`. Images upload to Supabase Storage; the row holds the URL. The owner must run `supabase/migrations/20261226130000_site_content.sql`. The carousel stays in the "Featured" tab. Card text also feeds the Services page and crawler lists.
 
@@ -31,6 +43,7 @@ The 2026-12-26 changes passed the type check and build, but Claude has **not** s
 **Still local:** Services page, Q F&B, Q Transition, Our Work hero, logo. `agency/`, `healthcare/` and `social/` in `public/images` are unused and can be deleted.
 
 ## Waiting on the owner
+- Click "Move pictures to Supabase" in admin, tab "Text & Images" (not done as of 2026-12-26).
 - Browser-check the live site after the 2026-12-26 push: home, Security & CMS, contact form, admin "Visibility" tab, desktop and mobile.
 - **First case study** (suggested: our own Supabase CMS). Facts only from the owner; results, client names and quotes must be real and approved.
 - Product demo URLs, PayPal links and prices, before turning Our Work on.
@@ -53,4 +66,4 @@ The 2026-12-26 changes passed the type check and build, but Claude has **not** s
 - Pushing to `main` deploys to production. Ask before pushing.
 
 ## Suggested first message in the new chat
-> Read `NEXT_STEPS.md`. Plan the front page CMS.
+> Read `NEXT_STEPS.md`. Let's plan the look, flow and intro videos.
