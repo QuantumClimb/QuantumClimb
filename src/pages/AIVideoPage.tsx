@@ -16,6 +16,7 @@ import { extractYouTubeVideoId, type SiteVideo } from "../lib/supabase";
 import { useSelectedVideo } from "../lib/useSelectedVideo";
 import { aiProjectPath, findAIProjectForVideo, type AIProject } from "../lib/aiProjects";
 import { useVisibility } from "../lib/visibility";
+import { useSiteContent } from "../lib/siteContent";
 
 const FALLBACK_AI_VIDEOS: SiteVideo[] = [
   {
@@ -152,6 +153,7 @@ type AIVideoPageProps = Readonly<{
 }>;
 
 export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavigatePage }: AIVideoPageProps) {
+  const images = useSiteContent().content["page.images"];
   const { visibility } = useVisibility();
   const aiVideos = siteVideos.filter((v) => v.section === "ai_video");
   const displayVideos = aiVideos.length > 0 ? aiVideos : FALLBACK_AI_VIDEOS;
@@ -191,7 +193,7 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
           <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/35 to-black z-10"></div>
           <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black z-10"></div>
           <img 
-            src="/images/aivideo/create%20the%20impossible.png" 
+            src={images["ai-video.hero"]} 
             alt="Cinematic generative visual creation" 
             className="w-full h-full object-cover opacity-35 brightness-125 animate-ken-burns"
             referrerPolicy="no-referrer"
@@ -402,49 +404,49 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
               {[
                 { 
                   title: "I NEED A COMMERCIAL", 
-                  img: "/images/aivideo/product%20commercial.png", 
+                  img: images["ai-video.commercial"], 
                   desc: "Launch a product, tell a brand story or build a campaign film without the limitations of a conventional production.", 
                   cta: "CREATE A COMMERCIAL →" 
                 },
                 { 
                   title: "I NEED A BRAND FILM", 
-                  img: "/images/aivideo/brand%20film.png", 
+                  img: images["ai-video.brand-film"], 
                   desc: "Turn your company, product or idea into a cinematic story built around identity, emotion and impact.", 
                   cta: "CREATE A BRAND FILM →" 
                 },
                 { 
                   title: "I NEED A MUSIC VIDEO", 
-                  img: "/images/aivideo/music%20video.png", 
+                  img: images["ai-video.music-video"], 
                   desc: "Build an entire visual world around a song, from live performance concepts to cinematic and surreal storytelling.", 
                   cta: "CREATE A MUSIC VIDEO →" 
                 },
                 { 
                   title: "I NEED A PRODUCT FILM", 
-                  img: "/images/aivideo/cinematoc%20product.png", 
+                  img: images["ai-video.product-film"], 
                   desc: "Transform a product into a cinematic visual experience for launches, advertising, websites and presentations.", 
                   cta: "SHOWCASE MY PRODUCT →" 
                 },
                 { 
                   title: "I NEED FASHION / LIFESTYLE CONTENT", 
-                  img: "/images/aivideo/fashion%20show_lifestyle.png", 
+                  img: images["ai-video.fashion"], 
                   desc: "Create fashion films, runway concepts and lifestyle campaigns inside visual worlds unrestricted by conventional locations.", 
                   cta: "CREATE MY CAMPAIGN →" 
                 },
                 { 
                   title: "I NEED CAMPAIGN CONTENT", 
-                  img: "/images/aivideo/global%20campaign.png", 
+                  img: images["ai-video.campaign"], 
                   desc: "Turn one creative direction into films, social content, vertical edits and campaign variations.", 
                   cta: "BUILD MY CAMPAIGN →" 
                 },
                 { 
                   title: "I NEED A CONCEPT FILM", 
-                  img: "/images/aivideo/generative%20cinema.png", 
+                  img: images["ai-video.cinema"], 
                   desc: "Visualize an environment, story, campaign or world before it exists in reality.", 
                   cta: "VISUALIZE MY IDEA →" 
                 },
                 { 
                   title: "I HAVE AN IDEA", 
-                  img: "/images/aivideo/create%20the%20impossible.png", 
+                  img: images["ai-video.hero"], 
                   desc: "A script. A photograph. A sketch. A storyboard. Or simply something you can already see in your head.", 
                   cta: "TELL US THE IDEA →" 
                 }
@@ -492,7 +494,7 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
             {/* Visual panel */}
             <div className="border border-white/10 bg-zinc-950 overflow-hidden relative aspect-[4/3] w-full">
               <img 
-                src="/images/aivideo/generative%20cinema.png" 
+                src={images["ai-video.cinema"]} 
                 alt="Generative cinematic landscape creation" 
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"
@@ -563,7 +565,7 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
             {/* Visual Panel */}
             <div className="border border-white/10 bg-zinc-950 overflow-hidden relative aspect-[4/3] w-full">
               <img 
-                src="/images/aivideo/global%20campaign.png" 
+                src={images["ai-video.campaign"]} 
                 alt="Multi-channel global campaigns asset visual" 
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"
@@ -582,7 +584,7 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
             {/* Visual Panel */}
             <div className="border border-white/10 bg-zinc-950 overflow-hidden relative aspect-[4/3] w-full">
               <img 
-                src="/images/aivideo/post%20production.png" 
+                src={images["ai-video.post"]} 
                 alt="Cinematic post-production workflow editing" 
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"
@@ -630,13 +632,13 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {[
-                { title: "BRANDS & ADVERTISING", img: "/images/aivideo/product%20commercial.png", desc: "Commercials, product films and campaigns." },
-                { title: "AUTOMOTIVE", img: "/images/aivideo/automative%20%20film.png", desc: "Vehicle campaigns, launches and cinematic product storytelling." }, // double space!
-                { title: "MUSIC & ENTERTAINMENT", img: "/images/aivideo/music%20video.png", desc: "Music videos, artist films and visualizers." },
-                { title: "FASHION & LIFESTYLE", img: "/images/aivideo/fashion%20show_lifestyle.png", desc: "Fashion films, runway experiences and lifestyle content." },
-                { title: "FILM & MEDIA", img: "/images/aivideo/generative%20cinema.png", desc: "Concept films, visual development and cinematic experimentation." },
-                { title: "BRAND / CORPORATE", img: "/images/aivideo/brand%20film.png", desc: "Brand stories, company films and visual communications." },
-                { title: "GLOBAL CAMPAIGNS", img: "/images/aivideo/global%20campaign.png", desc: "Connected campaigns designed across multiple screens." }
+                { title: "BRANDS & ADVERTISING", img: images["ai-video.commercial"], desc: "Commercials, product films and campaigns." },
+                { title: "AUTOMOTIVE", img: images["ai-video.automotive"], desc: "Vehicle campaigns, launches and cinematic product storytelling." }, // double space!
+                { title: "MUSIC & ENTERTAINMENT", img: images["ai-video.music-video"], desc: "Music videos, artist films and visualizers." },
+                { title: "FASHION & LIFESTYLE", img: images["ai-video.fashion"], desc: "Fashion films, runway experiences and lifestyle content." },
+                { title: "FILM & MEDIA", img: images["ai-video.cinema"], desc: "Concept films, visual development and cinematic experimentation." },
+                { title: "BRAND / CORPORATE", img: images["ai-video.brand-film"], desc: "Brand stories, company films and visual communications." },
+                { title: "GLOBAL CAMPAIGNS", img: images["ai-video.campaign"], desc: "Connected campaigns designed across multiple screens." }
               ].map((ind, i) => (
                 <div key={i} className="border border-white/10 bg-zinc-950/40 overflow-hidden relative group flex flex-col justify-between">
                   <div className="aspect-[16/9] w-full bg-zinc-900 overflow-hidden relative">
@@ -687,7 +689,7 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
             {/* Visual Panel */}
             <div className="border border-white/10 bg-zinc-950 overflow-hidden relative aspect-[4/3] w-full">
               <img 
-                src="/images/aivideo/post%20production.png" 
+                src={images["ai-video.post"]} 
                 alt="Sound engineering post-production finish" 
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"
@@ -727,7 +729,7 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
         <div className="absolute inset-0 z-0">
           <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/45 to-black z-10"></div>
           <img 
-            src="/images/aivideo/final%20cta.png" 
+            src={images["ai-video.cta"]} 
             alt="Final visual production cta backdrop" 
             className="w-full h-full object-cover opacity-35 brightness-125 animate-ken-burns"
             referrerPolicy="no-referrer"

@@ -924,7 +924,7 @@ export function AdminDashboardSection({
                     : "border-transparent text-zinc-400 hover:text-white"
                 }`}
               >
-                Front Page
+                Text & Images
               </button>
             </div>
 

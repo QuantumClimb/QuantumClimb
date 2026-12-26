@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import { SERVICES, type ServiceId } from "./services";
+import { DEFAULT_PAGE_IMAGES, type ImageSlot } from "./pageImages";
 
 /** Editable front page content, stored in the `site_content` table (one row per section). */
 
@@ -11,12 +12,14 @@ export type SiteContent = {
   "home.services": { eyebrow: string; title: string; cards: Record<ServiceId, ServiceCard> };
   "home.cta": { eyebrow: string; title: string; accent: string; text: string; button: string };
   footer: { tagline: string; offices: Office[] };
+  "page.images": Record<ImageSlot, string>;
 };
 
 export type ContentKey = keyof SiteContent;
 
 /** Shown until the database answers, and for any section that has never been saved. */
 export const DEFAULT_CONTENT: SiteContent = {
+  "page.images": DEFAULT_PAGE_IMAGES,
   "home.services": {
     eyebrow: "SERVICES",
     title: "What we do.",
@@ -55,6 +58,7 @@ export function toSiteContent(rows: { key: string; value: unknown }[]): SiteCont
     "home.services": { ...defaults, ...saved["home.services"], cards },
     "home.cta": { ...DEFAULT_CONTENT["home.cta"], ...saved["home.cta"] },
     footer: { ...DEFAULT_CONTENT.footer, ...saved.footer },
+    "page.images": { ...DEFAULT_PAGE_IMAGES, ...saved["page.images"] },
   };
 }
 

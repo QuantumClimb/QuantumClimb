@@ -3,6 +3,7 @@ import { Upload } from "lucide-react";
 import { useSiteContent, type ContentKey, type SiteContent } from "../lib/siteContent";
 import { SERVICES } from "../lib/services";
 import { inputClass, labelClass, smallButton } from "./AdminProjects";
+import { PageImagesEditor } from "./AdminPageImages";
 
 type Props = Readonly<{ onUploadImage: (file: File, onProgress?: (progress: number) => void) => Promise<string> }>;
 
@@ -149,13 +150,14 @@ export function FrontPageAdminTab({ onUploadImage }: Props) {
   return (
     <div className="space-y-6">
       <p className="text-sm text-zinc-400">
-        Text and images on the home page and footer. The top carousel is edited in the Featured tab.{" "}
+        Home page and footer text, plus the pictures on service pages. The top carousel is edited in the Featured tab.{" "}
         <a href="/" target="_blank" rel="noreferrer" className="text-purple-400 hover:text-purple-300">Open the home page</a>
       </p>
       {message ? <p role="status" className="sticky top-24 z-10 border border-purple-500/40 bg-black px-4 py-2 text-sm text-white">{message}</p> : null}
       <ServicesEditor key={JSON.stringify(content["home.services"])} saved={content["home.services"]} busy={busy} onSave={(value) => save("home.services", value)} onUploadImage={onUploadImage} />
       <CtaEditor key={JSON.stringify(content["home.cta"])} saved={content["home.cta"]} busy={busy} onSave={(value) => save("home.cta", value)} />
       <FooterEditor key={JSON.stringify(content.footer)} saved={content.footer} busy={busy} onSave={(value) => save("footer", value)} />
+      <PageImagesEditor onUploadImage={onUploadImage} />
     </div>
   );
 }

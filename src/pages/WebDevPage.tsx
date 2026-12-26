@@ -3,6 +3,7 @@ import { TechCanvas } from "../components/TechCanvas";
 import { Reveal } from "../components/Reveal";
 import type { CaseStudy } from "../lib/caseStudies";
 import { useVisibility } from "../lib/visibility";
+import { useSiteContent } from "../lib/siteContent";
 
 type WebDevPageProps = Readonly<{
   onOpenContactModal: () => void;
@@ -12,6 +13,7 @@ type WebDevPageProps = Readonly<{
 }>;
 
 export function WebDevPage({ onOpenContactModal, onNavigateWork, caseStudies = [], onOpenCaseStudy }: WebDevPageProps) {
+  const images = useSiteContent().content["page.images"];
   const { visibility } = useVisibility();
   const liveStudies = useMemo(() => caseStudies.filter((study) => study.enabled), [caseStudies]);
 
@@ -25,7 +27,7 @@ export function WebDevPage({ onOpenContactModal, onNavigateWork, caseStudies = [
           <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/35 to-black z-10"></div>
           <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black z-10"></div>
           <img 
-            src="/images/Build%20a%20Website%20CTA..png" 
+            src={images["web-dev.hero"]} 
             alt="Web development hero background" 
             className="w-full h-full object-cover opacity-35 brightness-125 animate-ken-burns"
             referrerPolicy="no-referrer"
@@ -85,7 +87,7 @@ export function WebDevPage({ onOpenContactModal, onNavigateWork, caseStudies = [
             {/* Visual Panel */}
             <div className="border border-white/10 bg-zinc-950 overflow-hidden relative aspect-[4/3] w-full">
               <img 
-                src="/images/webdev/what%20we%20build.png" 
+                src={images["web-dev.capabilities"]} 
                 alt="Capabilities visual artwork" 
                 className="w-full h-full object-cover" 
                 referrerPolicy="no-referrer"
@@ -200,7 +202,7 @@ export function WebDevPage({ onOpenContactModal, onNavigateWork, caseStudies = [
             {/* Visual Panel */}
             <div className="border border-white/10 bg-zinc-950 overflow-hidden relative aspect-[4/3] w-full">
               <img 
-                src="/images/webdev/not%20just%20a%20website.png" 
+                src={images["web-dev.philosophy"]} 
                 alt="Designed engineered evolving physical system" 
                 className="w-full h-full object-cover" 
                 referrerPolicy="no-referrer"
@@ -217,7 +219,7 @@ export function WebDevPage({ onOpenContactModal, onNavigateWork, caseStudies = [
         <div className="absolute inset-0 z-0">
           <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/45 to-black z-10"></div>
           <img 
-            src="/images/webdev/lets%20build%20it.png" 
+            src={images["web-dev.cta"]} 
             alt="Generative modular construction CTA backdrop" 
             className="w-full h-full object-cover opacity-35 brightness-125 animate-ken-burns"
             referrerPolicy="no-referrer"

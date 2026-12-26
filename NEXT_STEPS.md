@@ -26,7 +26,9 @@ The 2026-12-26 changes passed the type check and build, but Claude has **not** s
 ## Front page CMS
 **Stage 1, built:** admin tab "Front Page" edits the services heading and three cards (title, text, optional image), the call to action and the footer tagline and offices. Table `site_content` (one row per section, jsonb), `src/lib/siteContent.ts` (defaults + merge), `src/sections/AdminFrontPage.tsx`. Images upload to Supabase Storage; the row holds the URL. The owner must run `supabase/migrations/20261226130000_site_content.sql`. The carousel stays in the "Featured" tab. Card text also feeds the Services page and crawler lists.
 
-**Stage 2, not started:** move the images on other pages into Supabase, one page at a time, starting with AI Video and Security & CMS. `public/images` is about 80 MB. `agency/`, `healthcare/` and `social/` are unused and can be deleted.
+**Stage 2, AI Video and Security pages built:** 15 picture slots in `src/lib/pageImages.ts`, edited in the admin "Text & Images" tab, stored under the `page.images` row. The owner clicks "Move pictures to Supabase" (converts to WebP). The built-in files stay as fallbacks; delete them only after changing the defaults.
+
+**Still local:** Services page, Q F&B, Q Transition, Our Work hero, logo. `agency/`, `healthcare/` and `social/` in `public/images` are unused and can be deleted.
 
 ## Waiting on the owner
 - Browser-check the live site after the 2026-12-26 push: home, Security & CMS, contact form, admin "Visibility" tab, desktop and mobile.
