@@ -68,7 +68,7 @@ function caseStudyPage(c: Row): PageInput {
     arr(c.stack).length ? `<p>Technology: ${arr<string>(c.stack).map(esc).join(", ")}</p>` : "",
     c.quote ? `<blockquote>${esc(c.quote)}${c.quote_author ? `<footer>${esc(c.quote_author)}${c.quote_role ? `, ${esc(c.quote_role)}` : ""}</footer>` : ""}</blockquote>` : "",
     c.live_url ? `<p>${link(c.live_url, "Visit the live site")}</p>` : "",
-    `<p>${link("/services/web-dev", "Security & CMS services")}</p>`,
+    `<p>${link("/services/web-dev", "Security, CMS & App Development services")}</p>`,
   ].join("\n");
   return {
     title: `${c.title} | Case Study | Quantum Climb`,

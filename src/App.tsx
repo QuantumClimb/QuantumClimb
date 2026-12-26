@@ -50,6 +50,10 @@ import {
   cacheVisibility, pageVisibilityKey, readCachedVisibility, toVisibility, DEFAULT_VISIBILITY, VisibilityContext,
   type Visibility, type VisibilityKey,
 } from "./lib/visibility";
+import {
+  cacheContent, readCachedContent, DEFAULT_CONTENT, SiteContentContext, toSiteContent,
+  type ContentKey, type SiteContent,
+} from "./lib/siteContent";
 
 type PageView = "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "case-study" | "web-dev" | "audio-plugins" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
 
@@ -186,6 +190,32 @@ export default function App() {
     return "Saved.";
   };
 
+  const [content, setContent] = useState<SiteContent>(() => readCachedContent() ?? DEFAULT_CONTENT);
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase
+      .from("site_content")
+      .select("key, value")
+      .then(({ data, error }) => {
+        // A missing table or a network error leaves the cached or default text in place.
+        if (error || !data) return;
+        const next = toSiteContent(data);
+        setContent(next);
+        cacheContent(next);
+      });
+  }, []);
+
+  const saveContent = async <K extends ContentKey>(key: K, value: SiteContent[K]) => {
+    if (!supabase) throw new Error("Supabase is not configured.");
+    const { error } = await supabase.from("site_content").upsert({ key, value, updated_at: new Date().toISOString() });
+    if (error) throw new Error(`Could not save: ${error.message}`);
+    const next = { ...content, [key]: value };
+    setContent(next);
+    cacheContent(next);
+    return "Saved.";
+  };
+
   // Visitors who open a hidden page see the home page. Admins can preview it.
   const pageKey = pageVisibilityKey(currentPage);
   const isPageHidden = Boolean(pageKey && !visibility[pageKey]);
@@ -211,8 +241,8 @@ export default function App() {
     let description = "We build AI-powered digital products, media, and experiences. Evolving workflows, synthesizing voices, and programming systems for global leaders.";
 
     if (shownPage === "services") {
-      title = "Services | Security & CMS, AI Video, AI Dubbing | Quantum Climb";
-      description = "Quantum Climb services: security and CMS for existing sites and apps, AI video production, and AI dubbing and localization.";
+      title = "Services | AI Video, AI Dubbing, Security, CMS & Apps | Quantum Climb";
+      description = "Quantum Climb services: AI video production, AI dubbing and localization, and security, CMS and app development.";
     } else if (shownPage === "products") {
       title = "Quantum Climb Products | Creative Technology & Digital Products";
       description = "Explore proprietary Quantum Climb products spanning hospitality technology, AI audio and creative digital systems.";
@@ -245,8 +275,8 @@ export default function App() {
         description = project.seoDescription;
       }
     } else if (shownPage === "web-dev") {
-      title = "Website Security, Compliance & CMS | Quantum Climb";
-      description = "Security and content management for websites and apps you have already built: security reviews, database and sign-in setup, compliance readiness and admin dashboards.";
+      title = "Website Security, CMS & App Development | Quantum Climb";
+      description = "Security and content management for websites and apps you have already built: security reviews, database and sign-in setup, compliance readiness, admin dashboards and app development.";
     } else if (shownPage === "audio-plugins") {
       title = "Q HUMAN - Vocal Humanization VST3 | Quantum Climb";
     }
@@ -1298,7 +1328,9 @@ Operation Details: ${data.message || "None provided"}`,
 
   return (
     <VisibilityContext.Provider value={{ visibility, setVisible }}>
-      <AppShell {...shellProps} />
+      <SiteContentContext.Provider value={{ content, saveContent }}>
+        <AppShell {...shellProps} />
+      </SiteContentContext.Provider>
     </VisibilityContext.Provider>
   );
 }

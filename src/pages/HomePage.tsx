@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { SectionHeader } from "../components/SectionHeader";
 import { SERVICES, type ServiceId } from "../lib/services";
 import { pageVisibilityKey, useVisibility } from "../lib/visibility";
+import { useSiteContent } from "../lib/siteContent";
 
 type HomePageProps = Readonly<{
   onOpenContactModal: () => void;
@@ -31,6 +32,9 @@ export function HomePage({
   // Featured pointers joined with the real showcase videos / websites; defaults keep the hero filled.
   const resolved = resolveFeaturedSlides(featuredItems, siteVideos, portfolioItems);
   const { visibility } = useVisibility();
+  const { content } = useSiteContent();
+  const services = content["home.services"];
+  const cta = content["home.cta"];
   const isShown = (page: string) => {
     const key = pageVisibilityKey(page);
     return !key || visibility[key];
@@ -55,16 +59,23 @@ export function HomePage({
       {/* 2. SERVICES (id is used by the Contact page) */}
       <section id="what-can-we-build" className="py-16 md:py-24 bg-zinc-950 border-b border-white/5">
         <div className="container mx-auto px-6">
-          <SectionHeader eyebrow="SERVICES" title="What we do." centered={false} />
+          <SectionHeader eyebrow={services.eyebrow} title={services.title} centered={false} />
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
-            {SERVICES.filter((service) => isShown(service.id)).map(({ id, title, description, Icon }, index) => (
+            {SERVICES.filter((service) => isShown(service.id)).map(({ id, Icon }, index) => {
+              const { title, description, image } = services.cards[id];
+              return (
               <Reveal key={id} type="fade-up" delay={0.05 * index} className="h-full">
                 <button
                   type="button"
                   onClick={serviceActions[id]}
                   className="group w-full h-full flex flex-col items-start text-left bg-black border border-white/10 hover:border-purple-600/50 transition-colors duration-300 p-8 cursor-pointer"
                 >
+                  {image ? (
+                    <span className="block -mx-8 -mt-8 mb-8 self-stretch aspect-video overflow-hidden border-b border-white/5">
+                      <img src={image} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                    </span>
+                  ) : null}
                   <span className="w-10 h-10 rounded-full bg-zinc-900 border border-white/5 flex items-center justify-center mb-6">
                     <Icon className="w-5 h-5 text-purple-400" />
                   </span>
@@ -77,7 +88,8 @@ export function HomePage({
                   </span>
                 </button>
               </Reveal>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -93,19 +105,19 @@ export function HomePage({
         <div className="container mx-auto px-6 relative z-10 text-center">
           <Reveal type="mask" className="mb-4">
             <span className="inline-block px-3 py-1 bg-purple-600/10 border border-purple-600/20 text-purple-400 text-[10px] font-mono uppercase tracking-[0.3em] font-bold">
-              HAVE A PROJECT IN MIND?
+              {cta.eyebrow}
             </span>
           </Reveal>
           
           <Reveal type="mask" className="mb-6">
             <h2 className="text-4xl sm:text-5xl md:text-7xl font-medium tracking-tighter text-white leading-tight uppercase">
-              Let's <span className="text-zinc-500 italic font-serif">build it.</span>
+              {cta.title} <span className="text-zinc-500 italic font-serif">{cta.accent}</span>
             </h2>
           </Reveal>
           
           <Reveal type="fade-up" delay={0.2} className="mb-10">
             <p className="text-lg text-zinc-400 max-w-2xl mx-auto font-light leading-relaxed">
-              Already built your site? We'll check that it's safe and compliant. Need video or dubbing? Tell us what you're trying to create.
+              {cta.text}
             </p>
           </Reveal>
           
@@ -114,7 +126,7 @@ export function HomePage({
               onClick={onOpenContactModal}
               className="px-12 py-5 bg-white text-black font-bold tracking-tight hover:bg-purple-600 hover:text-white transition-all duration-300 uppercase text-xs flex items-center justify-center gap-2 border border-white mx-auto cursor-pointer"
             >
-              START A PROJECT <ArrowRight className="w-4 h-4" />
+              {cta.button} <ArrowRight className="w-4 h-4" />
             </button>
           </Reveal>
         </div>

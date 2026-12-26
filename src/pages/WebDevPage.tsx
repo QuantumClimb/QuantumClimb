@@ -39,7 +39,7 @@ export function WebDevPage({ onOpenContactModal, onNavigateWork, caseStudies = [
           <div className="max-w-4xl mx-auto space-y-8">
             <Reveal type="mask" className="flex justify-center">
               <span className="inline-block px-3 py-1 bg-purple-600/10 border border-purple-600/20 text-purple-400 text-[10px] font-mono uppercase tracking-[0.3em] font-bold">
-                SECURITY / COMPLIANCE / CMS
+                SECURITY / CMS / APP DEVELOPMENT
               </span>
             </Reveal>
 
@@ -52,7 +52,7 @@ export function WebDevPage({ onOpenContactModal, onNavigateWork, caseStudies = [
 
             <Reveal type="fade-up" delay={0.2}>
               <p className="text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed font-light">
-                Building a website is the easy part now. Is it compliant? Are your visitors' details protected? We check it, fix it, add the database and sign-in providers, and give you a CMS to run it.
+                Building a website is the easy part now. Is it compliant? Are your visitors' details protected? We check it, fix it, add the database and sign-in providers, give you a CMS to run it and develop the app to go with it.
               </p>
             </Reveal>
             
@@ -106,6 +106,7 @@ export function WebDevPage({ onOpenContactModal, onNavigateWork, caseStudies = [
                   { title: "SIGN-IN PROVIDERS", desc: "Email, Google and other logins set up properly, with roles so people only see what they should." },
                   { title: "DATABASE SETUP", desc: "A structured, backed-up database connected to your site, protected by row-level security." },
                   { title: "CONTENT MANAGEMENT", desc: "An admin panel so you can edit pages, products and media without touching code." },
+                  { title: "APP DEVELOPMENT", desc: "Web and mobile apps built on the same secure database, sign-in and admin foundations." },
                   { title: "MANAGED & MONITORED", desc: "Ongoing updates, backups and reviews so the platform stays fast and secure after launch." }
                 ].map((spec, i) => (
                   <div key={i} className="space-y-1">

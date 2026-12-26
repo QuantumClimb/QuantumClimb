@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Reveal } from "../components/Reveal";
 import { SectionHeader } from "../components/SectionHeader";
+import { useSiteContent } from "../lib/siteContent";
 
 type ContactActionProps = Readonly<{
   onContactClick: () => void;
@@ -85,6 +86,7 @@ export function FinalCTA({ onContactClick }: Readonly<ContactActionProps>) {
 }
 
 export function Footer({ onAdminClick, onPrivacyClick, onTermsClick, onCookiesClick }: { onAdminClick: () => void; onPrivacyClick: () => void; onTermsClick: () => void; onCookiesClick: () => void }) {
+  const { tagline, offices } = useSiteContent().content.footer;
   return (
     <footer className="py-24 bg-[var(--bg-secondary)] border-t border-[var(--border-primary)] transition-colors">
       <div className="container mx-auto px-6">
@@ -92,7 +94,7 @@ export function Footer({ onAdminClick, onPrivacyClick, onTermsClick, onCookiesCl
           <div>
             <div className="text-2xl font-bold tracking-tighter text-[var(--text-primary)] mb-8">QUANTUM CLIMB</div>
             <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-10">
-              Security and CMS for your website, plus AI video and AI dubbing.
+              {tagline}
             </p>
             <div className="flex gap-6">
               <span className="text-[var(--text-muted)] transition-colors">X</span>
@@ -100,24 +102,17 @@ export function Footer({ onAdminClick, onPrivacyClick, onTermsClick, onCookiesCl
               <a href="https://www.instagram.com/quantum.climb?igsh=MTNpbmV5OWJrdG84dQ==" target="_blank" rel="noreferrer" className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">Instagram</a>
             </div>
           </div>
-          <div>
-            <h4 className="text-[var(--text-primary)] font-semibold mb-8">India Office</h4>
-            <ul className="space-y-4 text-xs text-[var(--text-secondary)] leading-relaxed">
-              <li>DLF Garden City</li>
-              <li className="text-purple-600 font-semibold">+91 98840 50857</li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="text-[var(--text-primary)] font-semibold mb-8">Malaysia Office</h4>
-            <ul className="space-y-2 text-xs text-[var(--text-secondary)] leading-relaxed">
-              <li className="font-semibold text-[var(--text-primary)]">RHYTHM HARMONY EMPIRE</li>
-              <li className="text-[10px] font-mono font-bold text-[var(--text-muted)]">REG NO. 202603217521 (AS0520165-V)</li>
-              <li>A-3-10, Koi Kinrara Suites,</li>
-              <li>Jalan Pippit, Puchong Jaya,</li>
-              <li>47100 Puchong, Selangor</li>
-              <li className="text-purple-600 font-semibold pt-1">+60 11-6424 2145</li>
-            </ul>
-          </div>
+          {offices.map((office) => (
+            <div key={office.heading}>
+              <h4 className="text-[var(--text-primary)] font-semibold mb-8">{office.heading}</h4>
+              <ul className="space-y-2 text-xs text-[var(--text-secondary)] leading-relaxed">
+                {office.company ? <li className="font-semibold text-[var(--text-primary)]">{office.company}</li> : null}
+                {office.registration ? <li className="text-[10px] font-mono font-bold text-[var(--text-muted)]">{office.registration}</li> : null}
+                {office.address.filter(Boolean).map((line) => <li key={line}>{line}</li>)}
+                {office.phone ? <li className="text-purple-600 font-semibold pt-1">{office.phone}</li> : null}
+              </ul>
+            </div>
+          ))}
         </div>
         <div className="flex flex-col md:flex-row justify-between items-center pt-10 border-t border-[var(--border-primary)] text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-[0.3em]">
           <div>© 2026 QUANTUM CLIMB INC. ALL RIGHTS RESERVED.</div>

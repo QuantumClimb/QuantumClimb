@@ -4,7 +4,7 @@
 export const SITE = (process.env.SITE_URL || "https://www.quantum-climb.com").replace(/\/+$/, "");
 export const ORG_NAME = "Quantum Climb";
 export const ORG_DESCRIPTION =
-  "Quantum Climb secures and manages websites and apps (security reviews, database and sign-in setup, compliance readiness, CMS), and produces AI video and AI dubbing.";
+  "Quantum Climb produces AI video and AI dubbing, and provides security, CMS and app development: security reviews, database and sign-in setup, and compliance readiness.";
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
 const SUPABASE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || "";
@@ -46,6 +46,20 @@ export async function fetchVisibility(): Promise<Visibility> {
   return result;
 }
 
+/** Service cards as edited in the admin "Front Page" tab. */
+async function fetchServiceCards(): Promise<Row> {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return {};
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/site_content?select=value&key=eq.home.services`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+    });
+    const rows = res.ok ? await res.json() : [];
+    return rows?.[0]?.value?.cards ?? {};
+  } catch {
+    return {};
+  }
+}
+
 /** Published websites shown on the Our Work page. */
 export async function fetchWebsites(): Promise<Row[]> {
   if (!SUPABASE_URL || !SUPABASE_KEY) return [];
@@ -62,10 +76,17 @@ export async function fetchWebsites(): Promise<Row[]> {
 
 /** Everything a visitor can currently see; hidden sections come back empty. */
 export async function publicContent() {
-  const [visibility, products, studies, films] = await Promise.all([fetchVisibility(), fetchRows("products"), fetchRows("case_studies"), fetchRows("ai_projects")]);
+  const [visibility, cards, products, studies, films] = await Promise.all([
+    fetchVisibility(), fetchServiceCards(), fetchRows("products"), fetchRows("case_studies"), fetchRows("ai_projects"),
+  ]);
   return {
     visibility,
-    services: SERVICES.filter((s) => visibility[s.key as keyof Visibility]),
+    services: SERVICES.filter((s) => visibility[s.key as keyof Visibility]).map((s) => {
+      const card = cards[s.key];
+      // Card titles are shown in capitals, so only a real rewording replaces the heading.
+      const renamed = card?.title && card.title.toUpperCase() !== s.heading.toUpperCase();
+      return { ...s, heading: renamed ? card.title : s.heading, description: card?.description || s.description };
+    }),
     otherPages: OTHER_PAGES.filter((p) => p.key !== "products" || visibility.work),
     products: visibility.work ? products : [],
     studies: visibility["web-dev"] ? studies : [],
@@ -98,13 +119,6 @@ export type StaticPage = {
 
 export const SERVICES: StaticPage[] = [
   {
-    path: "/services/ai-dubbing", key: "ai-dubbing",
-    title: "AI Dubbing & Voice Localization | Quantum Climb",
-    description: "Multilingual dubbing, voice localization and audio post-production for global content.",
-    heading: "AI Dubbing & Localization",
-    tags: ["Voice Cloning", "Lip-Sync Alignment", "Studio Post-Production", "Multilingual Delivery"],
-  },
-  {
     path: "/services/ai-video", key: "ai-video",
     title: "AI Video Production | Quantum Climb",
     description: "AI-powered video production, branded content, campaigns and visual experiences.",
@@ -112,17 +126,25 @@ export const SERVICES: StaticPage[] = [
     tags: ["Cinematic Generation", "Branded Campaigns", "Concept Films", "Visual Synthesis"],
   },
   {
+    path: "/services/ai-dubbing", key: "ai-dubbing",
+    title: "AI Dubbing & Voice Localization | Quantum Climb",
+    description: "Multilingual dubbing, voice localization and audio post-production for global content.",
+    heading: "AI Dubbing & Localization",
+    tags: ["Voice Cloning", "Lip-Sync Alignment", "Studio Post-Production", "Multilingual Delivery"],
+  },
+  {
     path: "/services/web-dev", key: "web-dev",
-    title: "Website Security, Compliance & CMS | Quantum Climb",
-    description: "Security and content management for websites and apps you have already built: security reviews, database and sign-in setup, compliance readiness and admin dashboards.",
-    heading: "Security & CMS",
-    tags: ["Security Reviews", "Database Setup", "Sign-in Providers", "CMS"],
+    title: "Website Security, CMS & App Development | Quantum Climb",
+    description: "Security and content management for websites and apps you have already built: security reviews, database and sign-in setup, compliance readiness, admin dashboards and app development.",
+    heading: "Security, CMS & App Development",
+    tags: ["Security Reviews", "Database Setup", "Sign-in Providers", "CMS", "App Development"],
     points: [
       "Security review: find and fix exposed keys, open data, weak access rules and unprotected forms.",
       "Compliance readiness: privacy policy, cookie consent and data handling reviewed against the rules that apply to you.",
       "Sign-in providers: email, Google and other logins set up with roles and permissions.",
       "Database setup: a structured, backed-up database protected by row-level security.",
       "Content management: an admin panel to edit pages, products and media without touching code.",
+      "App development: web and mobile apps built on the same secure database, sign-in and admin foundations.",
       "Managed and monitored: ongoing updates, backups and reviews after launch.",
     ],
   },

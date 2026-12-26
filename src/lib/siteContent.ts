@@ -1,0 +1,92 @@
+import { createContext, useContext } from "react";
+import { SERVICES, type ServiceId } from "./services";
+
+/** Editable front page content, stored in the `site_content` table (one row per section). */
+
+export type ServiceCard = { title: string; description: string; image: string };
+
+export type Office = { heading: string; company: string; registration: string; address: string[]; phone: string };
+
+export type SiteContent = {
+  "home.services": { eyebrow: string; title: string; cards: Record<ServiceId, ServiceCard> };
+  "home.cta": { eyebrow: string; title: string; accent: string; text: string; button: string };
+  footer: { tagline: string; offices: Office[] };
+};
+
+export type ContentKey = keyof SiteContent;
+
+/** Shown until the database answers, and for any section that has never been saved. */
+export const DEFAULT_CONTENT: SiteContent = {
+  "home.services": {
+    eyebrow: "SERVICES",
+    title: "What we do.",
+    cards: Object.fromEntries(SERVICES.map((s) => [s.id, { title: s.title, description: s.description, image: "" }])) as Record<ServiceId, ServiceCard>,
+  },
+  "home.cta": {
+    eyebrow: "HAVE A PROJECT IN MIND?",
+    title: "Let's",
+    accent: "build it.",
+    text: "Need video or dubbing? Tell us what you're trying to create. Already built your site? We'll check that it's safe and compliant.",
+    button: "START A PROJECT",
+  },
+  footer: {
+    tagline: "AI video, AI dubbing, and security, CMS and app development.",
+    offices: [
+      { heading: "India Office", company: "", registration: "", address: ["DLF Garden City"], phone: "+91 98840 50857" },
+      {
+        heading: "Malaysia Office",
+        company: "RHYTHM HARMONY EMPIRE",
+        registration: "REG NO. 202603217521 (AS0520165-V)",
+        address: ["A-3-10, Koi Kinrara Suites,", "Jalan Pippit, Puchong Jaya,", "47100 Puchong, Selangor"],
+        phone: "+60 11-6424 2145",
+      },
+    ],
+  },
+};
+
+/** Lays saved rows over the defaults, so a missing field never blanks the page. */
+export function toSiteContent(rows: { key: string; value: unknown }[]): SiteContent {
+  const saved = Object.fromEntries(rows.map((row) => [row.key, row.value])) as Partial<SiteContent>;
+  const defaults = DEFAULT_CONTENT["home.services"];
+  const cards = Object.fromEntries(
+    SERVICES.map((s) => [s.id, { ...defaults.cards[s.id], ...saved["home.services"]?.cards?.[s.id] }]),
+  ) as Record<ServiceId, ServiceCard>;
+  return {
+    "home.services": { ...defaults, ...saved["home.services"], cards },
+    "home.cta": { ...DEFAULT_CONTENT["home.cta"], ...saved["home.cta"] },
+    footer: { ...DEFAULT_CONTENT.footer, ...saved.footer },
+  };
+}
+
+const STORAGE_KEY = "qc-content";
+
+export function readCachedContent(): SiteContent | null {
+  try {
+    const raw = globalThis.localStorage?.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return toSiteContent(Object.entries(JSON.parse(raw)).map(([key, value]) => ({ key, value })));
+  } catch {
+    return null;
+  }
+}
+
+export function cacheContent(value: SiteContent) {
+  try {
+    globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(value));
+  } catch {
+    // Private browsing: the defaults are used until the database answers.
+  }
+}
+
+type SiteContentContextValue = {
+  content: SiteContent;
+  /** Admin only. Resolves with a message to show. */
+  saveContent: <K extends ContentKey>(key: K, value: SiteContent[K]) => Promise<string>;
+};
+
+export const SiteContentContext = createContext<SiteContentContextValue>({
+  content: DEFAULT_CONTENT,
+  saveContent: async () => "",
+});
+
+export const useSiteContent = () => useContext(SiteContentContext);

@@ -4,6 +4,7 @@ import { FinalCTA } from "../sections/ClosureSections";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { SERVICES, type ServiceId } from "../lib/services";
 import { useVisibility, type VisibilityKey } from "../lib/visibility";
+import { useSiteContent } from "../lib/siteContent";
 
 type ServicesPageProps = Readonly<{
   onOpenContactModal: () => void;
@@ -18,21 +19,15 @@ export function ServicesPage({
   onNavigateAIVideo,
   onNavigateWebDev,
 }: ServicesPageProps) {
+  const { content } = useSiteContent();
   const shared = (id: ServiceId) => {
-    const { title, description, Icon } = SERVICES.find((service) => service.id === id)!;
+    const { Icon } = SERVICES.find((service) => service.id === id)!;
+    const { title, description } = content["home.services"].cards[id];
     return { id, title, description, icon: <Icon className="w-5 h-5 text-purple-400" /> };
   };
 
   const { visibility } = useVisibility();
   const services = [
-    {
-      ...shared("web-dev"),
-      category: "SITE SECURITY & CONTENT MANAGEMENT",
-      action: onNavigateWebDev,
-      buttonText: "EXPLORE SECURITY & CMS",
-      image: "/images/Build a Website CTA..png",
-      tags: ["Security Reviews", "Database Setup", "Sign-in Providers", "CMS"]
-    },
     {
       ...shared("ai-video"),
       category: "GENERATIVE VIDEO & VISUAL MEDIA",
@@ -48,6 +43,14 @@ export function ServicesPage({
       buttonText: "EXPLORE AI DUBBING",
       image: "/images/AI Dubbing -Voice.png",
       tags: ["Voice Cloning", "Lip-Sync Alignment", "Studio Post-Production", "Multilingual Delivery"]
+    },
+    {
+      ...shared("web-dev"),
+      category: "SITE SECURITY & CONTENT MANAGEMENT",
+      action: onNavigateWebDev,
+      buttonText: "EXPLORE SECURITY, CMS & APPS",
+      image: "/images/Build a Website CTA..png",
+      tags: ["Security Reviews", "Database Setup", "Sign-in Providers", "CMS", "App Development"]
     },
   ];
 
@@ -100,7 +103,7 @@ export function ServicesPage({
 
           <Reveal type="fade-up" delay={0.2}>
             <p className="text-lg sm:text-xl text-zinc-300 max-w-2xl leading-relaxed mb-6 font-light drop-shadow-sm">
-              Security and CMS for the sites you have already built, AI video production, and AI dubbing and voice localization.
+              AI video production, AI dubbing and voice localization, and security, CMS and app development.
             </p>
             <div className="text-xs font-mono text-zinc-400 uppercase tracking-widest">
               End-to-End Creative Technology & Engineering

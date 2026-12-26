@@ -214,9 +214,9 @@ export function AppShell({
   // Single source for the Services menu — rendered by both the desktop dropdown
   // and the mobile accordion so the two lists cannot drift apart.
   const serviceNavItems = [
-    { id: "web-dev", label: "Security & CMS", detail: "Secure, compliant, manageable sites", isActive: isWebDevPage, onSelect: onNavigateWebDev },
     { id: "ai-video", label: "AI Video", detail: "Cinematic & branded media", isActive: isAIVideoPage, onSelect: onNavigateAIVideo },
     { id: "ai-dubbing", label: "AI Dubbing & Localization", detail: "Voice synthesis & translation", isActive: isAIDubbingPage, onSelect: onNavigateAIDubbing },
+    { id: "web-dev", label: "Security, CMS & App Dev", detail: "Secure sites, content systems & apps", isActive: isWebDevPage, onSelect: onNavigateWebDev },
   ].filter((item) => visibility[pageVisibilityKey(item.id)!]);
 
   return (

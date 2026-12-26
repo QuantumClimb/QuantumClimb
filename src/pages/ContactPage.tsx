@@ -88,13 +88,6 @@ const COUNTRY_CODES = [
 // Config for visual service cards
 const SERVICES_CONFIG = [
   {
-    id: "web",
-    visibilityKey: "web-dev" as VisibilityKey,
-    label: "Security & CMS",
-    desc: "You built your site; we make it safe. Security and compliance reviews, database and sign-in provider setup, and a CMS to manage your content.",
-    icon: <ShieldCheck className="w-5 h-5 text-purple-400" />,
-  },
-  {
     id: "video",
     visibilityKey: "ai-video" as VisibilityKey,
     label: "AI Video Production",
@@ -107,7 +100,15 @@ const SERVICES_CONFIG = [
     label: "AI Dubbing & Localization",
     desc: "Transform films, videos and digital content for global audiences with AI-powered multilingual dubbing, voice localization, lip-sync and professional audio finishing.",
     icon: <Globe className="w-5 h-5 text-purple-400" />,
-  }
+  },
+  {
+    id: "web",
+    visibilityKey: "web-dev" as VisibilityKey,
+    label: "Security, CMS & App Development",
+    desc: "You built your site; we make it safe. Security and compliance reviews, database and sign-in provider setup, a CMS to manage your content, and app development.",
+    icon: <ShieldCheck className="w-5 h-5 text-purple-400" />,
+  },
+
 ];
 
 export function ContactPage({ onOpenContactModal, onNavigateHome, onNavigatePortfolio, onSubmitInquiry, initialServices }: ContactPageProps) {
@@ -339,7 +340,7 @@ export function ContactPage({ onOpenContactModal, onNavigateHome, onNavigatePort
 
   const getServiceName = (key: string) => {
     switch (key) {
-      case "web": return "Security & CMS";
+      case "web": return "Security, CMS & App Development";
       case "video": return "AI Video Production";
       case "dubbing": return "AI Dubbing & Localization";
       default: return key;
@@ -792,7 +793,7 @@ export function ContactPage({ onOpenContactModal, onNavigateHome, onNavigatePort
         {selectedServices.includes("web") && (
           <div className="border border-white/10 bg-zinc-950/20 p-8 space-y-6">
             <h3 className="text-lg font-medium text-purple-400 uppercase tracking-wider border-b border-white/5 pb-3">
-              Security & CMS
+              Security, CMS & App Development
             </h3>
 
             <div className="grid md:grid-cols-2 gap-6">
@@ -810,6 +811,7 @@ export function ContactPage({ onOpenContactModal, onNavigateHome, onNavigatePort
                   <option value="Sign-in / Login Providers">Sign-in / Login Providers</option>
                   <option value="CMS / Admin Panel">CMS / Admin Panel</option>
                   <option value="Migration to a CMS">Migration to a CMS</option>
+                  <option value="App Development">App Development</option>
                   <option value="Ongoing Maintenance">Ongoing Maintenance</option>
                   <option value="Not Sure">Not Sure</option>
                   <option value="Other">Other</option>

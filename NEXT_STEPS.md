@@ -3,7 +3,7 @@
 Written 2026-12-26. Read this first. `project_analysis.md` has older history; its status report of 2026-12-24 predates the restructure below. Repo: `K:\H DRIVE\Quantum Climb\APPS\Quantum Projects\Qlimb`, branch `main`, remote `origin` (QuantumClimb/QuantumClimb). Live: https://www.quantum-climb.com (Vercel auto-deploys from `main`; the apex redirects to `www`).
 
 ## Positioning (decided 2026-12-26)
-Three services only: **Security & CMS**, **AI Video**, **AI Dubbing & Localization**. We no longer sell website building, which is a saturated field. The pitch: *"You built your site. But is it safe? Is it compliant?"* plus adding the database, sign-in providers and a CMS that most people can't set up themselves. Healthcare, Social Media and Audio Software were deleted. The owner wants the site minimal.
+Three services only, in this order: **AI Video**, **AI Dubbing & Localization**, **Security, CMS & App Development**. We no longer sell website building, which is a saturated field. The pitch: *"You built your site. But is it safe? Is it compliant?"* plus adding the database, sign-in providers and a CMS that most people can't set up themselves. Healthcare, Social Media and Audio Software were deleted. The owner wants the site minimal.
 
 Compliance wording is "review" and "readiness", never a guarantee or certification.
 
@@ -23,20 +23,10 @@ Vite + React 19 + TypeScript + Tailwind 4 SPA, state-based routing in `src/App.t
 
 The 2026-12-26 changes passed the type check and build, but Claude has **not** seen them in a browser (the Chrome extension was not connected).
 
-## Next task: CMS for the front page
-Goal (owner): change the front page's **text and images** from the admin, with images stored in Supabase instead of in the repo.
+## Front page CMS
+**Stage 1, built:** admin tab "Front Page" edits the services heading and three cards (title, text, optional image), the call to action and the footer tagline and offices. Table `site_content` (one row per section, jsonb), `src/lib/siteContent.ts` (defaults + merge), `src/sections/AdminFrontPage.tsx`. Images upload to Supabase Storage; the row holds the URL. The owner must run `supabase/migrations/20261226130000_site_content.sql`. The carousel stays in the "Featured" tab. Card text also feeds the Services page and crawler lists.
 
-Suggested design, not yet agreed:
-- Image files go in **Supabase Storage** (bucket `portfolio-images` already exists and the admin already uploads to it); the database stores their URLs. Don't store image bytes in table rows.
-- One `site_content` table keyed by section (for example `home.services_heading`, `home.cta`, `services.web-dev`) with the same RLS pattern as `site_visibility`. Built-in defaults in code so the page never renders empty.
-- Admin tab "Front Page": edit text, upload or replace images, preview.
-- The carousel already has its own admin tab ("Featured"); reuse it rather than duplicating it.
-- Feed the same content to the crawler pages (`api/render.ts`) so search engines don't show old text.
-
-Scope to confirm with the owner:
-- Front page text today: services heading and cards, call-to-action block, footer text and office addresses. The service cards have no images.
-- The front page itself uses almost no local images (logo, plus fallback carousel slides that use remote URLs). The "all images in the database" goal therefore mostly concerns **other pages**: `public/images` is about 80 MB across 72 files (AI Video, Q F&B, Q Transition, Security & CMS, Services, Our Work). Decide whether to do the front page only first, then move page by page.
-- Some files in `public/images` are now unused (`agency/`, `healthcare/`, `social/`) and can be deleted.
+**Stage 2, not started:** move the images on other pages into Supabase, one page at a time, starting with AI Video and Security & CMS. `public/images` is about 80 MB. `agency/`, `healthcare/` and `social/` are unused and can be deleted.
 
 ## Waiting on the owner
 - Browser-check the live site after the 2026-12-26 push: home, Security & CMS, contact form, admin "Visibility" tab, desktop and mobile.

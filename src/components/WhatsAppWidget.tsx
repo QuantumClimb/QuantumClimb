@@ -15,9 +15,9 @@ const WhatsAppIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
 );
 
 const SERVICES = [
-  { id: "01", key: "web-dev" as const, name: "Security & CMS", icon: ShieldCheck },
-  { id: "02", key: "ai-video" as const, name: "AI Video Production", icon: Video },
-  { id: "03", key: "ai-dubbing" as const, name: "AI Dubbing & Localization", icon: Languages },
+  { id: "01", key: "ai-video" as const, name: "AI Video Production", icon: Video },
+  { id: "02", key: "ai-dubbing" as const, name: "AI Dubbing & Localization", icon: Languages },
+  { id: "03", key: "web-dev" as const, name: "Security, CMS & App Development", icon: ShieldCheck },
 ] as const;
 
 export function WhatsAppWidget() {

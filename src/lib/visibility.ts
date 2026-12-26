@@ -3,9 +3,9 @@ import { createContext, useContext } from "react";
 /** Parts of the site an admin can switch off. Stored in the `site_visibility` table. */
 export const VISIBILITY_ITEMS = [
   { key: "work", label: "Our Work", note: "Your websites and apps, including the Q product pages and the portfolio.", preview: "/?page=products" },
-  { key: "web-dev", label: "Security & CMS", note: "The service page and case studies.", preview: "/services/web-dev" },
   { key: "ai-video", label: "AI Video", note: "The service page and film project pages.", preview: "/services/ai-video" },
   { key: "ai-dubbing", label: "AI Dubbing & Localization", note: "The service page.", preview: "/services/ai-dubbing" },
+  { key: "web-dev", label: "Security, CMS & App Dev", note: "The service page and case studies.", preview: "/services/web-dev" },
 ] as const;
 
 export type VisibilityKey = (typeof VISIBILITY_ITEMS)[number]["key"];

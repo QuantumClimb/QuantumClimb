@@ -27,6 +27,7 @@ import type { Product } from "../lib/products";
 import type { AIProject } from "../lib/aiProjects";
 import { findFeaturedSource, getSourceBadge, getSourceImages, getSourceTitle } from "../lib/featured";
 import { VisibilityAdminTab } from "./AdminVisibility";
+import { FrontPageAdminTab } from "./AdminFrontPage";
 
 type AdminDashboardProps = Readonly<{
   isConfigured: boolean;
@@ -315,7 +316,7 @@ export function AdminDashboardSection({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState<EditablePortfolioItem>(emptyForm);
   const [siteVideoForm, setSiteVideoForm] = useState<EditableSiteVideo>(emptySiteVideo);
-  const [activeTab, setActiveTab] = useState<"featured" | "film-showcase" | "project-pages" | "case-studies" | "dubbing-showcase" | "websites" | "products" | "visibility">("featured");
+  const [activeTab, setActiveTab] = useState<"featured" | "film-showcase" | "project-pages" | "case-studies" | "dubbing-showcase" | "websites" | "products" | "visibility" | "front-page">("featured");
   // Unsaved logline / image edits in the Featured tab, keyed by featured item id.
   const [featuredDrafts, setFeaturedDrafts] = useState<Record<string, { blurb: string; image_url: string }>>({});
   const [featuredUploadTarget, setFeaturedUploadTarget] = useState<string | null>(null);
@@ -915,9 +916,23 @@ export function AdminDashboardSection({
               >
                 Visibility
               </button>
+              <button
+                onClick={() => setActiveTab("front-page")}
+                className={`px-6 py-3 text-sm font-semibold tracking-wider uppercase border-b-2 transition-colors whitespace-nowrap ${
+                  activeTab === "front-page"
+                    ? "border-purple-500 text-white font-bold bg-white/5"
+                    : "border-transparent text-zinc-400 hover:text-white"
+                }`}
+              >
+                Front Page
+              </button>
             </div>
 
             {activeTab === "visibility" && <VisibilityAdminTab />}
+
+            {activeTab === "front-page" && (
+              <FrontPageAdminTab onUploadImage={(file, onProgress) => onUploadFile(file, "image", "thumbnail", onProgress)} />
+            )}
 
             {activeTab === "case-studies" && (
               <CaseStudiesAdminTab
