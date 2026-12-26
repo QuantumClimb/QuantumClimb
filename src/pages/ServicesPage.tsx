@@ -1,28 +1,15 @@
 import { Reveal } from "../components/Reveal";
 import { TechCanvas } from "../components/TechCanvas";
 import { FinalCTA } from "../sections/ClosureSections";
-import { HealthcareSignalVisual } from "../sections/healthcare/HealthcareSignalVisual";
-import { SocialSignalVisual } from "../sections/social-media/SocialSignalVisual";
-import { 
-  ArrowRight, 
-  Mic, 
-  Video, 
-  Code, 
-  Sliders, 
-  Sparkles,
-  ChevronRight,
-  HeartPulse,
-  Megaphone
-} from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
+import { SERVICES, type ServiceId } from "../lib/services";
+import { useVisibility, type VisibilityKey } from "../lib/visibility";
 
 type ServicesPageProps = Readonly<{
   onOpenContactModal: () => void;
   onNavigateAIDubbing: () => void;
   onNavigateAIVideo: () => void;
   onNavigateWebDev: () => void;
-  onNavigateAudioSoftware: () => void;
-  onNavigateHealthcare: () => void;
-  onNavigateSocialMedia: () => void;
 }>;
 
 export function ServicesPage({
@@ -30,84 +17,37 @@ export function ServicesPage({
   onNavigateAIDubbing,
   onNavigateAIVideo,
   onNavigateWebDev,
-  onNavigateAudioSoftware,
-  onNavigateHealthcare,
-  onNavigateSocialMedia,
 }: ServicesPageProps) {
+  const shared = (id: ServiceId) => {
+    const { title, description, Icon } = SERVICES.find((service) => service.id === id)!;
+    return { id, title, description, icon: <Icon className="w-5 h-5 text-purple-400" /> };
+  };
+
+  const { visibility } = useVisibility();
   const services = [
     {
-      id: "ai-dubbing",
-      number: "01",
-      title: "AI DUBBING & LOCALIZATION",
-      category: "VOICE SYNTHESIS & LOCALIZATION",
-      description: "Multilingual dubbing, voice localization and audio post-production for global content.",
-      icon: <Mic className="w-5 h-5 text-purple-400" />,
-      action: onNavigateAIDubbing,
-      buttonText: "EXPLORE AI DUBBING",
-      image: "/images/AI Dubbing -Voice.png",
-      tags: ["Voice Cloning", "Lip-Sync Alignment", "Studio Post-Production", "Multilingual Delivery"]
+      ...shared("web-dev"),
+      category: "SITE SECURITY & CONTENT MANAGEMENT",
+      action: onNavigateWebDev,
+      buttonText: "EXPLORE SECURITY & CMS",
+      image: "/images/Build a Website CTA..png",
+      tags: ["Security Reviews", "Database Setup", "Sign-in Providers", "CMS"]
     },
     {
-      id: "ai-video",
-      number: "02",
-      title: "AI VIDEO",
+      ...shared("ai-video"),
       category: "GENERATIVE VIDEO & VISUAL MEDIA",
-      description: "AI-powered video production, branded content, campaigns and visual experiences.",
-      icon: <Video className="w-5 h-5 text-purple-400" />,
       action: onNavigateAIVideo,
       buttonText: "EXPLORE AI VIDEO",
       image: "/images/AI VIDEO1.png",
       tags: ["Cinematic Generation", "Branded Campaigns", "Concept Films", "Visual Synthesis"]
     },
     {
-      id: "web-dev",
-      number: "03",
-      title: "CMS, DATA & SECURITY",
-      category: "CONTENT PLATFORMS & SECURE SYSTEMS",
-      description: "Content management systems, databases, admin dashboards and security, so your team controls its content and your data stays protected.",
-      icon: <Code className="w-5 h-5 text-purple-400" />,
-      action: onNavigateWebDev,
-      buttonText: "EXPLORE CMS, DATA & SECURITY",
-      image: "/images/Build a Website CTA..png",
-      tags: ["CMS Platforms", "Databases & APIs", "Access Control", "Security Reviews"]
-    },
-    {
-      id: "audio-software",
-      number: "04",
-      title: "AUDIO SOFTWARE & PLUGIN DEVELOPMENT",
-      category: "DSP & INTELLIGENT AUDIO SYSTEMS",
-      description: "Custom audio software, VST3 plugins, DSP systems and intelligent music technology.",
-      icon: <Sliders className="w-5 h-5 text-purple-400" />,
-      action: onNavigateAudioSoftware,
-      buttonText: "EXPLORE AUDIO SOFTWARE",
-      image: "/images/Audio plugins/qhuman_cover4.png",
-      tags: ["VST3 Architecture", "DSP Algorithms", "Vocal Humanization", "Music Intelligence"]
-    },
-    {
-      id: "healthcare",
-      number: "05",
-      title: "HEALTHCARE DIGITAL GROWTH",
-      category: "DOCTORS, CLINICS & MEDICAL PLATFORMS",
-      description: "Doctor branding, clinic websites, healthcare e-commerce, medical learning platforms and international patient engagement.",
-      icon: <HeartPulse className="w-5 h-5 text-purple-400" />,
-      action: onNavigateHealthcare,
-      buttonText: "EXPLORE HEALTHCARE DIGITAL GROWTH",
-      image: null,
-      visual: <HealthcareSignalVisual compact />,
-      tags: ["Doctor Branding", "Clinic Websites", "Medical LMS", "CRM & Automation"]
-    },
-    {
-      id: "social-media",
-      number: "06",
-      title: "SOCIAL MEDIA & DIGITAL MARKETING",
-      category: "BRAND, CONTENT & CAMPAIGNS",
-      description: "Strategic social media marketing, compelling content and targeted campaigns across LinkedIn, Instagram, TikTok and Facebook.",
-      icon: <Megaphone className="w-5 h-5 text-purple-400" />,
-      action: onNavigateSocialMedia,
-      buttonText: "EXPLORE SOCIAL MEDIA MARKETING",
-      image: null,
-      visual: <SocialSignalVisual compact />,
-      tags: ["Social Strategy", "Content & Reels", "Paid Campaigns", "Analytics"]
+      ...shared("ai-dubbing"),
+      category: "VOICE SYNTHESIS & LOCALIZATION",
+      action: onNavigateAIDubbing,
+      buttonText: "EXPLORE AI DUBBING",
+      image: "/images/AI Dubbing -Voice.png",
+      tags: ["Voice Cloning", "Lip-Sync Alignment", "Studio Post-Production", "Multilingual Delivery"]
     },
   ];
 
@@ -160,7 +100,7 @@ export function ServicesPage({
 
           <Reveal type="fade-up" delay={0.2}>
             <p className="text-lg sm:text-xl text-zinc-300 max-w-2xl leading-relaxed mb-6 font-light drop-shadow-sm">
-              Specialized services delivering AI dubbing and voice localization, AI video production, modern web architecture, custom audio software engineering, healthcare digital growth, and social media & digital marketing.
+              Security and CMS for the sites you have already built, AI video production, and AI dubbing and voice localization.
             </p>
             <div className="text-xs font-mono text-zinc-400 uppercase tracking-widest">
               End-to-End Creative Technology & Engineering
@@ -172,7 +112,7 @@ export function ServicesPage({
       {/* Services List / Gateway Cards */}
       <section className="px-6 sm:px-10 lg:px-12 py-16 sm:py-24 max-w-7xl mx-auto z-10 relative">
         <div className="flex flex-col gap-12 sm:gap-16">
-          {services.map((service, index) => (
+          {services.filter((service) => visibility[service.id as VisibilityKey]).map((service, index) => (
             <Reveal key={service.id} type="fade-up" delay={index * 0.1}>
               <div className="relative border border-white/10 bg-gradient-to-b from-zinc-950/80 to-black p-6 sm:p-10 lg:p-12 group hover:border-purple-500/40 transition-all duration-500 overflow-hidden">
                 {/* Subtle top accent bar */}
@@ -184,7 +124,7 @@ export function ServicesPage({
                     <div>
                       <div className="flex items-center gap-3 mb-4">
                         <span className="px-2.5 py-1 bg-purple-500/20 text-purple-300 font-mono text-xs font-semibold tracking-wider uppercase border border-purple-500/30">
-                          SERVICE {service.number}
+                          SERVICE {String(index + 1).padStart(2, "0")}
                         </span>
                         <span className="text-xs font-mono text-zinc-500 uppercase tracking-widest">
                           {service.category}
@@ -229,17 +169,11 @@ export function ServicesPage({
                       onClick={service.action}
                       className="relative border border-white/10 bg-zinc-950 overflow-hidden aspect-video sm:aspect-[4/3] flex items-center justify-center cursor-pointer group/img"
                     >
-                      {service.image ? (
-                        <img 
-                          src={service.image} 
-                          alt={service.title} 
-                          className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-700"
-                        />
-                      ) : (
-                        <div className="absolute inset-0 pb-12">
-                          {"visual" in service ? service.visual : null}
-                        </div>
-                      )}
+                      <img
+                        src={service.image}
+                        alt={service.title}
+                        className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-700"
+                      />
                       
                       <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between font-mono text-xs text-zinc-300">
                         <span className="px-2 py-0.5 bg-black/80 border border-white/10 flex items-center gap-1.5">

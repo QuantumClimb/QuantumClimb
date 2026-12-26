@@ -1,13 +1,13 @@
-import { SERVICES, SITE, ORG_NAME, ORG_DESCRIPTION, arr, fetchRows, productPath, youTubeId, type Row } from "./_lib";
+import { publicContent, SITE, ORG_NAME, ORG_DESCRIPTION, arr, productPath, youTubeId, type Row } from "./_lib";
 
 export const config = { runtime: "edge" };
 
 // Read-only JSON for agents and partners: everything public, nothing private.
 export default async function handler(): Promise<Response> {
-  const [products, studies, films] = await Promise.all([fetchRows("products"), fetchRows("case_studies"), fetchRows("ai_projects")]);
+  const { services, products, studies, films } = await publicContent();
   const body = {
     organization: { name: ORG_NAME, url: `${SITE}/`, description: ORG_DESCRIPTION, contact: `${SITE}/contact` },
-    services: SERVICES.map((s) => ({ name: s.heading, url: SITE + s.path, description: s.description, capabilities: s.tags ?? [], details: s.points ?? [] })),
+    services: services.map((s) => ({ name: s.heading, url: SITE + s.path, description: s.description, capabilities: s.tags ?? [], details: s.points ?? [] })),
     products: products.map((p: Row) => ({
       name: p.name, url: SITE + productPath(p), category: p.category, headline: p.headline, description: p.tagline,
       status: p.status, features: arr<Row>(p.features).map((f) => f.title), platforms: arr(p.tags),

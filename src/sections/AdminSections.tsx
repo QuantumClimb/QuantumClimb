@@ -26,6 +26,7 @@ import type { CaseStudy } from "../lib/caseStudies";
 import type { Product } from "../lib/products";
 import type { AIProject } from "../lib/aiProjects";
 import { findFeaturedSource, getSourceBadge, getSourceImages, getSourceTitle } from "../lib/featured";
+import { VisibilityAdminTab } from "./AdminVisibility";
 
 type AdminDashboardProps = Readonly<{
   isConfigured: boolean;
@@ -314,7 +315,7 @@ export function AdminDashboardSection({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState<EditablePortfolioItem>(emptyForm);
   const [siteVideoForm, setSiteVideoForm] = useState<EditableSiteVideo>(emptySiteVideo);
-  const [activeTab, setActiveTab] = useState<"featured" | "film-showcase" | "project-pages" | "case-studies" | "dubbing-showcase" | "websites" | "products">("featured");
+  const [activeTab, setActiveTab] = useState<"featured" | "film-showcase" | "project-pages" | "case-studies" | "dubbing-showcase" | "websites" | "products" | "visibility">("featured");
   // Unsaved logline / image edits in the Featured tab, keyed by featured item id.
   const [featuredDrafts, setFeaturedDrafts] = useState<Record<string, { blurb: string; image_url: string }>>({});
   const [featuredUploadTarget, setFeaturedUploadTarget] = useState<string | null>(null);
@@ -904,7 +905,19 @@ export function AdminDashboardSection({
               >
                 Products
               </button>
+              <button
+                onClick={() => setActiveTab("visibility")}
+                className={`px-6 py-3 text-sm font-semibold tracking-wider uppercase border-b-2 transition-colors whitespace-nowrap ${
+                  activeTab === "visibility"
+                    ? "border-purple-500 text-white font-bold bg-white/5"
+                    : "border-transparent text-zinc-400 hover:text-white"
+                }`}
+              >
+                Visibility
+              </button>
             </div>
+
+            {activeTab === "visibility" && <VisibilityAdminTab />}
 
             {activeTab === "case-studies" && (
               <CaseStudiesAdminTab

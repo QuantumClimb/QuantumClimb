@@ -15,6 +15,7 @@ import {
 import { extractYouTubeVideoId, type SiteVideo } from "../lib/supabase";
 import { useSelectedVideo } from "../lib/useSelectedVideo";
 import { aiProjectPath, findAIProjectForVideo, type AIProject } from "../lib/aiProjects";
+import { useVisibility } from "../lib/visibility";
 
 const FALLBACK_AI_VIDEOS: SiteVideo[] = [
   {
@@ -151,6 +152,7 @@ type AIVideoPageProps = Readonly<{
 }>;
 
 export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavigatePage }: AIVideoPageProps) {
+  const { visibility } = useVisibility();
   const aiVideos = siteVideos.filter((v) => v.section === "ai_video");
   const displayVideos = aiVideos.length > 0 ? aiVideos : FALLBACK_AI_VIDEOS;
   
@@ -697,6 +699,7 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
       </section>
 
       {/* 10 — CONNECT TO AI DUBBING */}
+      {visibility["ai-dubbing"] ? (
       <section className="py-16 md:py-24 border-b border-white/5 bg-zinc-950/10">
         <div className="container mx-auto px-6 text-center">
           <div className="max-w-2xl mx-auto space-y-6">
@@ -716,6 +719,7 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
           </div>
         </div>
       </section>
+      ) : null}
 
       {/* 11 — FINAL CTA */}
       <section className="py-16 md:py-32 bg-black relative overflow-hidden border-t border-white/5">

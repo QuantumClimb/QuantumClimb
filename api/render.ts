@@ -3,14 +3,14 @@
 // so admin edits show up within minutes and nothing has to be rebuilt.
 import {
   OTHER_PAGES, KEY_TO_PATH, SERVICES, ORG_DESCRIPTION, abs, arr, esc, fetchRows, htmlPage, htmlResponse, link, list,
-  paragraphs, productPath, youTubeId, type PageInput, type Row,
+  paragraphs, productPath, youTubeId, fetchVisibility, fetchWebsites, publicContent, type PageInput, type Row,
 } from "./_lib";
 
 export const config = { runtime: "edge" };
 
 const notFound = () =>
   htmlResponse(
-    htmlPage({ title: "Page not found | Quantum Climb", description: "This page does not exist.", path: "/", heading: "Page not found", body: `<p>${link("/", "Return to the home page")}.</p>`, noindex: true }),
+    htmlPage({ title: "Page not found | Quantum Climb", description: "This page does not exist.", path: "/", heading: "Page not found", body: `<p>${link("/", "Return to the home page")}.</p>`, noindex: true, hideWork: true }),
     404,
   );
 
@@ -31,7 +31,7 @@ function productPage(p: Row, path: string): PageInput {
     p.price_label ? `<p>Price: ${esc(p.price_label)}</p>` : "",
     p.status && p.status !== "available" ? `<p>Status: ${esc(p.status)}</p>` : "",
     links.length ? list(links) : "",
-    `<p>${link("/products", "All products")}</p>`,
+    `<p>${link("/products", "All our work")}</p>`,
   ].join("\n");
   return {
     title: `${p.name} | Quantum Climb Products`,
@@ -68,7 +68,7 @@ function caseStudyPage(c: Row): PageInput {
     arr(c.stack).length ? `<p>Technology: ${arr<string>(c.stack).map(esc).join(", ")}</p>` : "",
     c.quote ? `<blockquote>${esc(c.quote)}${c.quote_author ? `<footer>${esc(c.quote_author)}${c.quote_role ? `, ${esc(c.quote_role)}` : ""}</footer>` : ""}</blockquote>` : "",
     c.live_url ? `<p>${link(c.live_url, "Visit the live site")}</p>` : "",
-    `<p>${link("/services/web-dev", "CMS, Data & Security services")}</p>`,
+    `<p>${link("/services/web-dev", "Security & CMS services")}</p>`,
   ].join("\n");
   return {
     title: `${c.title} | Case Study | Quantum Climb`,
@@ -133,11 +133,11 @@ function filmPage(f: Row): PageInput {
 }
 
 async function home(): Promise<PageInput> {
-  const [products, studies, films] = await Promise.all([fetchRows("products"), fetchRows("case_studies"), fetchRows("ai_projects")]);
+  const { services, products, studies, films } = await publicContent();
   const body = [
     `<p>${esc(ORG_DESCRIPTION)}</p>`,
-    `<h2>Services</h2>${list(SERVICES.map((s) => `${link(s.path, s.heading)}: ${esc(s.description)}`))}`,
-    products.length ? `<h2>Products</h2>${list(products.map((p) => `${link(productPath(p), p.name)}: ${esc(p.tagline)}`))}` : "",
+    `<h2>Services</h2>${list(services.map((s) => `${link(s.path, s.heading)}: ${esc(s.description)}`))}`,
+    products.length ? `<h2>Apps</h2>${list(products.map((p) => `${link(productPath(p), p.name)}: ${esc(p.tagline)}`))}` : "",
     studies.length ? `<h2>Case studies</h2>${list(studies.map((c) => `${link(`/work/${c.slug}`, c.title)}: ${esc(c.tagline)}`))}` : "",
     films.length ? `<h2>AI film projects</h2>${list(films.map((f) => `${link(`/projects/${f.slug}`, f.title)}: ${esc(f.tagline)}`))}` : "",
   ].join("\n");
@@ -175,13 +175,17 @@ async function resolve(path: string): Promise<PageInput | null> {
   }
 
   if (path === "/services") {
-    return { title: "Services | Quantum Climb", description: ORG_DESCRIPTION, path, heading: "Services", body: list(SERVICES.map((s) => `${link(s.path, s.heading)}: ${esc(s.description)}`)) };
+    return { title: "Services | Quantum Climb", description: ORG_DESCRIPTION, path, heading: "Services", body: list((await publicContent()).services.map((s) => `${link(s.path, s.heading)}: ${esc(s.description)}`)) };
   }
 
   if (path === "/products") {
-    const products = await fetchRows("products");
+    const [products, websites] = await Promise.all([fetchRows("products"), fetchWebsites()]);
     const page = OTHER_PAGES.find((p) => p.path === "/products")!;
-    return { title: page.title, description: page.description, path, heading: "Products", body: list(products.map((p) => `${link(productPath(p), p.name)}: ${esc(p.tagline)}`)) };
+    const body = [
+      websites.length ? `<h2>Websites</h2>${list(websites.map((w) => `${w.external_url ? link(w.external_url, w.title) : esc(w.title)}: ${esc(w.description)}`))}` : "",
+      products.length ? `<h2>Apps</h2>${list(products.map((p) => `${link(productPath(p), p.name)}: ${esc(p.tagline)}`))}` : "",
+    ].join("\n");
+    return { title: page.title, description: page.description, path, heading: page.heading, body };
   }
 
   if (path === "/contact") {
@@ -213,6 +217,14 @@ async function resolve(path: string): Promise<PageInput | null> {
   return null;
 }
 
+/** Which visibility switch covers a public path. */
+const switchFor = (path: string) =>
+  path === "/audio-plugins" || path.startsWith("/products") ? "work"
+  : path === "/services/web-dev" || path.startsWith("/work/") ? "web-dev"
+  : path === "/services/ai-video" || path.startsWith("/projects/") ? "ai-video"
+  : path === "/services/ai-dubbing" ? "ai-dubbing"
+  : null;
+
 export default async function handler(request: Request): Promise<Response> {
   const url = new URL(request.url);
   let path = (url.searchParams.get("p") || "/").replace(/\/+$/, "") || "/";
@@ -228,6 +240,10 @@ export default async function handler(request: Request): Promise<Response> {
   // Product pages with their own route inside the app.
   if (path === "/products/q-fnb/demo") path = "/products/q-fnb";
 
+  const visibility = await fetchVisibility();
+  const section = switchFor(path);
+  if (section && !visibility[section]) return notFound();
+
   const page = await resolve(path);
-  return page ? htmlResponse(htmlPage(page)) : notFound();
+  return page ? htmlResponse(htmlPage({ ...page, hideWork: !visibility.work })) : notFound();
 }

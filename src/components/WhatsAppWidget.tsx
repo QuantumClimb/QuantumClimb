@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { X, Languages, Video, Code, Smartphone, Cpu, Sparkles, Check } from "lucide-react";
+import { X, Languages, Video, ShieldCheck, Check } from "lucide-react";
+import { useVisibility } from "../lib/visibility";
 
 const WhatsAppIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
   <svg
@@ -14,15 +15,13 @@ const WhatsAppIcon = ({ className = "w-6 h-6" }: { className?: string }) => (
 );
 
 const SERVICES = [
-  { id: "01", name: "AI Dubbing & Localization", icon: Languages },
-  { id: "02", name: "AI Video Production", icon: Video },
-  { id: "03", name: "CMS, Data & Security", icon: Code },
-  { id: "04", name: "Mobile App Development", icon: Smartphone },
-  { id: "05", name: "AI Automation & Agents", icon: Cpu },
-  { id: "06", name: "Creative & Custom Projects", icon: Sparkles },
+  { id: "01", key: "web-dev" as const, name: "Security & CMS", icon: ShieldCheck },
+  { id: "02", key: "ai-video" as const, name: "AI Video Production", icon: Video },
+  { id: "03", key: "ai-dubbing" as const, name: "AI Dubbing & Localization", icon: Languages },
 ] as const;
 
 export function WhatsAppWidget() {
+  const { visibility } = useVisibility();
   const [isOpen, setIsOpen] = useState(false);
   const [hasNotification, setHasNotification] = useState(true);
   const [showTooltip, setShowTooltip] = useState(false);
@@ -147,7 +146,7 @@ export function WhatsAppWidget() {
                   Select Project Services:
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                  {SERVICES.map((service) => {
+                  {SERVICES.filter((service) => visibility[service.key]).map((service) => {
                     const Icon = service.icon;
                     const isSelected = selectedServices.includes(service.name);
                     return (

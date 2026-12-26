@@ -92,7 +92,7 @@ export function Footer({ onAdminClick, onPrivacyClick, onTermsClick, onCookiesCl
           <div>
             <div className="text-2xl font-bold tracking-tighter text-[var(--text-primary)] mb-8">QUANTUM CLIMB</div>
             <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-10">
-              The enterprise standard for AI video localization and interactive conversational humans. Built for scale.
+              Security and CMS for your website, plus AI video and AI dubbing.
             </p>
             <div className="flex gap-6">
               <span className="text-[var(--text-muted)] transition-colors">X</span>

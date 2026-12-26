@@ -70,7 +70,7 @@ function getSourceTarget(source: FeaturedSource): Pick<FeaturedSlide, "page" | "
     return { page, params: { video: source.video.id } };
   }
   if (source.item.content_type === "website") {
-    return { page: "web-dev", params: { project: source.item.id } };
+    return { page: "products", params: { project: source.item.id } };
   }
   if (PRODUCT_CONTENT_TYPES.includes(source.item.content_type)) {
     return { page: "products" };
@@ -133,7 +133,7 @@ export const DEFAULT_FEATURED_SLIDES: FeaturedSlide[] = [
       "https://hsvizmguwuljmpgqszck.supabase.co/storage/v1/object/public/portfolio-images/b177327b-ad5e-47c1-8ec7-a5b96a04168a/1787219084388-alphaexecutive-cover.png",
     ],
     ctaLabel: "VIEW NOW",
-    page: "web-dev",
+    page: "products",
   },
 ];
 

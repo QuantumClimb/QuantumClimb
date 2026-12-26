@@ -46,14 +46,15 @@ import {
   type CaseStudy,
   type CaseStudyRow,
 } from "./lib/caseStudies";
+import {
+  cacheVisibility, pageVisibilityKey, readCachedVisibility, toVisibility, DEFAULT_VISIBILITY, VisibilityContext,
+  type Visibility, type VisibilityKey,
+} from "./lib/visibility";
 
-type PageView = "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "case-study" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
+type PageView = "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "case-study" | "web-dev" | "audio-plugins" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
 
 // Pages served on a clean public URL. Every other page keeps ?page= navigation.
-const CLEAN_PATHS: Partial<Record<PageView, string>> = {
-  healthcare: "/services/healthcare-digital-growth",
-  "social-media": "/services/social-media-marketing",
-};
+const CLEAN_PATHS: Partial<Record<PageView, string>> = {};
 
 function getCurrentPage(): PageView {
   if (globalThis.window === undefined) {
@@ -61,7 +62,7 @@ function getCurrentPage(): PageView {
   }
 
   const page = new URLSearchParams(globalThis.location.search).get("page");
-  if (["services", "ai-dubbing", "ai-video", "web-dev", "audio-software", "audio-plugins", "healthcare", "social-media", "products", "q-fnb", "q-fnb-demo", "q-transition", "portfolio", "admin", "privacy", "terms", "cookies", "contact"].includes(page ?? "")) {
+  if (["services", "ai-dubbing", "ai-video", "web-dev", "audio-plugins", "products", "q-fnb", "q-fnb-demo", "q-transition", "portfolio", "admin", "privacy", "terms", "cookies", "contact"].includes(page ?? "")) {
     return page as PageView;
   }
 
@@ -72,20 +73,8 @@ function getCurrentPage(): PageView {
   }
 
   const pathname = globalThis.location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
-  if (["services", "ai-dubbing", "ai-video", "web-dev", "audio-software", "audio-plugins", "products", "q-fnb", "q-fnb-demo", "q-transition", "portfolio", "admin", "privacy", "terms", "cookies", "contact"].includes(pathname)) {
+  if (["services", "ai-dubbing", "ai-video", "web-dev", "audio-plugins", "products", "q-fnb", "q-fnb-demo", "q-transition", "portfolio", "admin", "privacy", "terms", "cookies", "contact"].includes(pathname)) {
     return pathname as PageView;
-  }
-
-  if (pathname === "services/healthcare-digital-growth" || pathname === "healthcare-digital-growth" || pathname === "services/healthcare") {
-    return "healthcare";
-  }
-
-  if (pathname === "services/social-media-marketing" || pathname === "social-media-marketing" || pathname === "services/digital-marketing" || pathname === "services/social-media") {
-    return "social-media";
-  }
-
-  if (pathname === "services/audio-software" || pathname === "services/audio-plugins") {
-    return "audio-software";
   }
 
   if (pathname === "services/ai-dubbing") {
@@ -156,7 +145,7 @@ export default function App() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState<PageView>(getCurrentPage);
-  // Services to pre-select when a page opens Start a Project (e.g. from the healthcare page).
+  // Services to pre-select when a page opens Start a Project (from pages that pass a preset).
   const [contactPresetServices, setContactPresetServices] = useState<string[]>([]);
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -168,6 +157,39 @@ export default function App() {
   const [products, setProducts] = useState<Product[] | null>(hasSupabaseEnv ? null : DEFAULT_PRODUCTS);
   const [aiProjects, setAIProjects] = useState<AIProject[] | null>(hasSupabaseEnv ? null : DEFAULT_AI_PROJECTS);
   const [isPortfolioLoading, setIsPortfolioLoading] = useState(false);
+  const [visibility, setVisibility] = useState<Visibility>(() => readCachedVisibility() ?? DEFAULT_VISIBILITY);
+  const [isVisibilityLoaded, setIsVisibilityLoaded] = useState(!hasSupabaseEnv);
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase
+      .from("site_visibility")
+      .select("key, visible")
+      .then(({ data, error }) => {
+        // A missing table or a network error leaves the cached or default settings in place.
+        if (!error && data) {
+          const next = toVisibility(data);
+          setVisibility(next);
+          cacheVisibility(next);
+        }
+        setIsVisibilityLoaded(true);
+      });
+  }, []);
+
+  const setVisible = async (key: VisibilityKey, visible: boolean) => {
+    if (!supabase) throw new Error("Supabase is not configured.");
+    const { error } = await supabase.from("site_visibility").upsert({ key, visible, updated_at: new Date().toISOString() });
+    if (error) throw new Error(`Could not save: ${error.message}`);
+    const next = { ...visibility, [key]: visible };
+    setVisibility(next);
+    cacheVisibility(next);
+    return "Saved.";
+  };
+
+  // Visitors who open a hidden page see the home page. Admins can preview it.
+  const pageKey = pageVisibilityKey(currentPage);
+  const isPageHidden = Boolean(pageKey && !visibility[pageKey]);
+  const shownPage: PageView = isPageHidden && !isAdmin ? "home" : currentPage;
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(globalThis.scrollY > 50);
@@ -188,54 +210,45 @@ export default function App() {
     let title = "Quantum Climb | AI-Powered Digital Products, Media & Experiences";
     let description = "We build AI-powered digital products, media, and experiences. Evolving workflows, synthesizing voices, and programming systems for global leaders.";
 
-    if (currentPage === "services") {
-      title = "Services | AI Dubbing, AI Video, Web & Audio Software | Quantum Climb";
-      description = "Explore specialized Quantum Climb services across AI dubbing & voice localization, AI video production, CMS, database & security platforms, audio software & plugin development, healthcare digital growth, and social media & digital marketing.";
-    } else if (currentPage === "audio-software") {
-      title = "Audio Software & Plugin Development | Quantum Climb";
-      description = "We build intelligent audio tools: professional audio software, VST3 plugins, DSP systems, and standalone audio applications by Quantum Climb.";
-    } else if (currentPage === "products") {
+    if (shownPage === "services") {
+      title = "Services | Security & CMS, AI Video, AI Dubbing | Quantum Climb";
+      description = "Quantum Climb services: security and CMS for existing sites and apps, AI video production, and AI dubbing and localization.";
+    } else if (shownPage === "products") {
       title = "Quantum Climb Products | Creative Technology & Digital Products";
       description = "Explore proprietary Quantum Climb products spanning hospitality technology, AI audio and creative digital systems.";
-    } else if (currentPage === "case-study") {
+    } else if (shownPage === "case-study") {
       const study = getCaseStudy(getCaseStudySlugFromLocation(), caseStudies ?? []);
       if (study) {
         title = `${study.title} | Case Study | Quantum Climb`;
         description = study.seoDescription || study.tagline || description;
       }
-    } else if (currentPage === "product") {
+    } else if (shownPage === "product") {
       const product = getProduct(getProductSlugFromLocation(), products ?? []);
       if (product) {
         title = `${product.name} | Quantum Climb Products`;
         description = product.seoDescription || product.tagline || description;
       }
-    } else if (currentPage === "q-fnb") {
+    } else if (shownPage === "q-fnb") {
       title = "Q F&B | Restaurant Operations & Guest Growth by Quantum Climb";
       description = "Q F&B brings restaurant reservations, guest relationships, offers and business insights into one connected hospitality platform.";
-    } else if (currentPage === "q-fnb-demo") {
+    } else if (shownPage === "q-fnb-demo") {
       title = "Q F&B Private Demo Request | Quantum Climb";
       description = "Request a private demonstration of Q F&B tailored around your restaurant, lounge, bar, or hospitality group.";
-    } else if (currentPage === "ai-dubbing") {
+    } else if (shownPage === "ai-dubbing") {
       title = "AI Dubbing & Voice Synthesis | Quantum Climb";
-    } else if (currentPage === "ai-video") {
+    } else if (shownPage === "ai-video") {
       title = "AI Generated Video & Production | Quantum Climb";
-    } else if (currentPage === "ai-project") {
+    } else if (shownPage === "ai-project") {
       const project = getAIProject(getAIProjectSlugFromLocation(), aiProjects ?? []);
       if (project) {
         title = `${project.title} | AI Film by Quantum Climb`;
         description = project.seoDescription;
       }
-    } else if (currentPage === "web-dev") {
-      title = "CMS, Database & Security Platforms | Quantum Climb";
-      description = "Quantum Climb designs and builds content management systems, databases, admin dashboards and secure platforms, so your team controls its content and your data stays protected.";
-    } else if (currentPage === "audio-plugins") {
+    } else if (shownPage === "web-dev") {
+      title = "Website Security, Compliance & CMS | Quantum Climb";
+      description = "Security and content management for websites and apps you have already built: security reviews, database and sign-in setup, compliance readiness and admin dashboards.";
+    } else if (shownPage === "audio-plugins") {
       title = "Q HUMAN - Vocal Humanization VST3 | Quantum Climb";
-    } else if (currentPage === "social-media") {
-      title = "Social Media & Digital Marketing | LinkedIn, Instagram, TikTok & Facebook | Quantum Climb";
-      description = "Strategic social media marketing, content, AI-powered video and paid campaigns across LinkedIn, Instagram, TikTok and Facebook — strengthen your brand presence and grow your business with Quantum Climb.";
-    } else if (currentPage === "healthcare") {
-      title = "Healthcare Digital Growth | Doctor Branding, Clinic Websites & Medical LMS | Quantum Climb";
-      description = "Quantum Climb helps doctors, clinics, healthcare entrepreneurs and product businesses grow digitally — doctor branding, clinic websites, healthcare e-commerce, medical learning platforms, international patient engagement, AI video and CRM automation.";
     }
 
     document.title = title;
@@ -243,7 +256,7 @@ export default function App() {
     if (metaDesc) {
       metaDesc.setAttribute("content", description);
     }
-  }, [currentPage, aiProjects, products, caseStudies]);
+  }, [shownPage, aiProjects, products, caseStudies]);
 
   const refreshPortfolioItems = async (activeSession: Session | null = session) => {
     if (!supabase) {
@@ -1219,8 +1232,11 @@ Operation Details: ${data.message || "None provided"}`,
     }
   };
 
-  return AppShell({
-    currentPage,
+  const shellProps = {
+    currentPage: shownPage,
+    // A hidden page stays blank until the latest settings arrive.
+    isPageLoading: isPageHidden && !isVisibilityLoaded,
+    isPreviewingHidden: isPageHidden && isAdmin,
     isScrolled,
     isContactModalOpen,
     isAdmin,
@@ -1244,10 +1260,7 @@ Operation Details: ${data.message || "None provided"}`,
     onNavigateAIDubbing: () => navigateToPage("ai-dubbing"),
     onNavigateAIVideo: () => navigateToPage("ai-video"),
     onNavigateWebDev: () => navigateToPage("web-dev"),
-    onNavigateAudioSoftware: () => navigateToPage("audio-software"),
     onNavigateAudioPlugins: () => navigateToPage("audio-plugins"),
-    onNavigateHealthcare: () => navigateToPage("healthcare"),
-    onNavigateSocialMedia: () => navigateToPage("social-media"),
     onNavigateProducts: () => navigateToPage("products"),
     onNavigateQFnB: () => navigateToPage("q-fnb"),
     onNavigateQFnBDemo: () => navigateToPage("q-fnb-demo"),
@@ -1281,5 +1294,11 @@ Operation Details: ${data.message || "None provided"}`,
     onUploadSiteVideo: uploadSiteVideo,
     onSubmitInquiry: submitProjectInquiry,
     onSubmitQFnBDemoRequest: submitQFnBDemoRequest,
-  });
+  };
+
+  return (
+    <VisibilityContext.Provider value={{ visibility, setVisible }}>
+      <AppShell {...shellProps} />
+    </VisibilityContext.Provider>
+  );
 }

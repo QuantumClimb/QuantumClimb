@@ -1,4 +1,16 @@
 {
+  "redirects": [
+    { "source": "/services/healthcare-digital-growth", "destination": "/services", "permanent": true },
+    { "source": "/healthcare-digital-growth", "destination": "/services", "permanent": true },
+    { "source": "/services/healthcare", "destination": "/services", "permanent": true },
+    { "source": "/services/social-media-marketing", "destination": "/services", "permanent": true },
+    { "source": "/social-media-marketing", "destination": "/services", "permanent": true },
+    { "source": "/services/digital-marketing", "destination": "/services", "permanent": true },
+    { "source": "/services/social-media", "destination": "/services", "permanent": true },
+    { "source": "/services/audio-software", "destination": "/services", "permanent": true },
+    { "source": "/services/audio-plugins", "destination": "/services", "permanent": true },
+    { "source": "/audio-software", "destination": "/services", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/llms.txt", "destination": "/api/llms" },

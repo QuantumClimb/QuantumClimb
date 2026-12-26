@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { FinalCTA } from "../sections/ClosureSections";
 import { ProductActions } from "../components/ProductActions";
 import { PRODUCT_STATUS_LABELS, type Product } from "../lib/products";
+import type { ReactNode } from "react";
 
 type ProductsPageProps = Readonly<{
   /** null while loading. Only enabled products are shown. */
@@ -13,6 +14,8 @@ type ProductsPageProps = Readonly<{
   onNavigateQFnB: () => void;
   onNavigateAudioPlugins: () => void;
   onNavigateQTransition: () => void;
+  /** The websites section, shown above the apps. */
+  websites?: ReactNode;
 }>;
 
 export function ProductsPage({
@@ -22,6 +25,7 @@ export function ProductsPage({
   onNavigateQFnB,
   onNavigateAudioPlugins,
   onNavigateQTransition,
+  websites,
 }: ProductsPageProps) {
   const visible = (products ?? []).filter((product) => product.enabled);
 
@@ -58,22 +62,22 @@ export function ProductsPage({
           <Reveal type="fade-up">
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-black/60 border border-purple-500/30 backdrop-blur-md text-purple-400 text-xs font-mono tracking-widest uppercase mb-6">
               <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
-              QUANTUM CLIMB / PRODUCTS
+              QUANTUM CLIMB / OUR WORK
             </div>
           </Reveal>
 
           <Reveal type="fade-up" delay={0.1}>
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white uppercase max-w-4xl leading-[1.05] mb-8">
-              WE BUILD THE TOOLS <br />
+              SITES AND APPS <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-300 to-purple-400">
-                BEHIND THE EXPERIENCE.
+                WE HAVE BUILT.
               </span>
             </h1>
           </Reveal>
 
           <Reveal type="fade-up" delay={0.2}>
             <p className="text-lg sm:text-xl text-zinc-300 max-w-2xl leading-relaxed mb-6 font-light drop-shadow-sm">
-              Focused digital products created at the intersection of technology, creativity and real-world workflows.
+              Websites we have delivered and apps we are building.
             </p>
             <div className="text-xs font-mono text-zinc-400 uppercase tracking-widest">
               Built by Quantum Climb
@@ -81,6 +85,8 @@ export function ProductsPage({
           </Reveal>
         </div>
       </section>
+
+      {websites}
 
       <section className="px-6 sm:px-10 lg:px-12 py-16 sm:py-24 max-w-7xl mx-auto z-10 relative">
         {products === null ? (

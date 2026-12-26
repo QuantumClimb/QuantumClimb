@@ -7,15 +7,12 @@ import { WhatsAppWidget } from "./WhatsAppWidget";
 import { Footer } from "../sections/ClosureSections";
 import { HomePage } from "../pages/HomePage";
 import { ServicesPage } from "../pages/ServicesPage";
-import { AudioSoftwarePage } from "../pages/AudioSoftwarePage";
 import { AIDubbingPage } from "../pages/AIDubbingPage";
 import { AIVideoPage } from "../pages/AIVideoPage";
 import { AIProjectPage } from "../pages/AIProjectPage";
 import { getAIProject, getAIProjectSlugFromLocation } from "../lib/aiProjects";
 import { WebDevPage } from "../pages/WebDevPage";
 import { AudioPluginsPage } from "../pages/AudioPluginsPage";
-import { HealthcareDigitalGrowthPage } from "../pages/HealthcareDigitalGrowthPage";
-import { SocialMediaMarketingPage } from "../pages/SocialMediaMarketingPage";
 import { ProductsPage } from "../pages/ProductsPage";
 import { ProductPage } from "../pages/ProductPage";
 import { CaseStudyPage } from "../pages/CaseStudyPage";
@@ -45,12 +42,17 @@ import {
 } from "../sections/AdminSections";
 import type { FeaturedItem, PortfolioItem, SiteVideo } from "../lib/supabase";
 import type { AIProject } from "../lib/aiProjects";
+import { useVisibility } from "../lib/visibility";
+import { WebsiteShowcase } from "../sections/WebsiteShowcase";
+import { pageVisibilityKey } from "../lib/visibility";
 
 type AppShellProps = Readonly<{
-  currentPage: "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "case-study" | "web-dev" | "audio-software" | "audio-plugins" | "healthcare" | "social-media" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
+  currentPage: "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "case-study" | "web-dev" | "audio-plugins" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
   isScrolled: boolean;
   isContactModalOpen: boolean;
   isAdmin: boolean;
+  isPageLoading: boolean;
+  isPreviewingHidden: boolean;
   isSupabaseConfigured: boolean;
   isPortfolioLoading: boolean;
   portfolioItems: PortfolioItem[];
@@ -72,10 +74,7 @@ type AppShellProps = Readonly<{
   onNavigateAIDubbing: () => void;
   onNavigateAIVideo: () => void;
   onNavigateWebDev: () => void;
-  onNavigateAudioSoftware?: () => void;
   onNavigateAudioPlugins?: () => void;
-  onNavigateHealthcare?: () => void;
-  onNavigateSocialMedia?: () => void;
   onNavigateProducts?: () => void;
   onNavigateQFnB?: () => void;
   onNavigateQFnBDemo?: () => void;
@@ -123,6 +122,8 @@ export function AppShell({
   isScrolled,
   isContactModalOpen,
   isAdmin,
+  isPageLoading,
+  isPreviewingHidden,
   isSupabaseConfigured,
   isPortfolioLoading,
   portfolioItems,
@@ -143,10 +144,7 @@ export function AppShell({
   onNavigateAIDubbing,
   onNavigateAIVideo,
   onNavigateWebDev,
-  onNavigateAudioSoftware,
   onNavigateAudioPlugins,
-  onNavigateHealthcare,
-  onNavigateSocialMedia,
   onNavigateProducts,
   onNavigateQFnB,
   onNavigateQFnBDemo,
@@ -181,6 +179,7 @@ export function AppShell({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false);
   const [isMobileServicesOpen, setIsMobileServicesOpen] = useState(false);
+  const { visibility } = useVisibility();
 
   useEffect(() => {
     if (isMobileMenuOpen) {
@@ -196,15 +195,12 @@ export function AppShell({
   const isPortfolioPage = currentPage === "portfolio";
   const isAdminPage = currentPage === "admin";
   const isServicesPage = currentPage === "services";
-  const isAudioSoftwarePage = currentPage === "audio-software";
   const isAIDubbingPage = currentPage === "ai-dubbing";
   const aiProject = currentPage === "ai-project" ? getAIProject(getAIProjectSlugFromLocation(), aiProjects ?? []) : undefined;
   const isAIProjectPage = Boolean(aiProject);
   const isAIVideoPage = currentPage === "ai-video";
   const isWebDevPage = currentPage === "web-dev";
   const isAudioPluginsPage = currentPage === "audio-plugins";
-  const isHealthcarePage = currentPage === "healthcare";
-  const isSocialMediaPage = currentPage === "social-media";
   const product = currentPage === "product" ? getProduct(getProductSlugFromLocation(), products ?? []) : undefined;
   const caseStudy = currentPage === "case-study" ? getCaseStudy(getCaseStudySlugFromLocation(), caseStudies ?? []) : undefined;
   const isProductsPage = currentPage === "products" || currentPage === "product" || currentPage === "q-fnb" || currentPage === "q-fnb-demo" || currentPage === "q-transition";
@@ -213,18 +209,15 @@ export function AppShell({
   const isQTransitionPage = currentPage === "q-transition";
   const isContactPage = currentPage === "contact";
   const isLegalPage = ["privacy", "terms", "cookies"].includes(currentPage);
-  const isAnyServiceActive = isServicesPage || isAIDubbingPage || isAIVideoPage || isAIProjectPage || isWebDevPage || Boolean(caseStudy) || isAudioSoftwarePage || isHealthcarePage || isSocialMediaPage;
+  const isAnyServiceActive = isServicesPage || isAIDubbingPage || isAIVideoPage || isAIProjectPage || isWebDevPage || Boolean(caseStudy);
 
   // Single source for the Services menu — rendered by both the desktop dropdown
   // and the mobile accordion so the two lists cannot drift apart.
   const serviceNavItems = [
-    { id: "ai-dubbing", label: "AI Dubbing & Localization", detail: "Voice synthesis & translation", isActive: isAIDubbingPage, onSelect: onNavigateAIDubbing },
+    { id: "web-dev", label: "Security & CMS", detail: "Secure, compliant, manageable sites", isActive: isWebDevPage, onSelect: onNavigateWebDev },
     { id: "ai-video", label: "AI Video", detail: "Cinematic & branded media", isActive: isAIVideoPage, onSelect: onNavigateAIVideo },
-    { id: "web-dev", label: "CMS, Data & Security", detail: "Content platforms & secure systems", isActive: isWebDevPage, onSelect: onNavigateWebDev },
-    { id: "audio-software", label: "Audio Software & Plugin Dev", detail: "VST3 plugins, DSP & music tech", isActive: isAudioSoftwarePage, onSelect: () => onNavigateAudioSoftware?.() },
-    { id: "healthcare", label: "Healthcare Digital Growth", detail: "Doctors, clinics & medical platforms", isActive: isHealthcarePage, onSelect: () => onNavigateHealthcare?.() },
-    { id: "social-media", label: "Social Media & Digital Marketing", detail: "LinkedIn, Instagram, TikTok & Facebook", isActive: isSocialMediaPage, onSelect: () => onNavigateSocialMedia?.() },
-  ];
+    { id: "ai-dubbing", label: "AI Dubbing & Localization", detail: "Voice synthesis & translation", isActive: isAIDubbingPage, onSelect: onNavigateAIDubbing },
+  ].filter((item) => visibility[pageVisibilityKey(item.id)!]);
 
   return (
     <div className="min-h-screen bg-black text-zinc-300 selection:bg-purple-600 selection:text-white">
@@ -345,6 +338,7 @@ export function AppShell({
               </AnimatePresence>
             </div>
 
+            {visibility.work ? (
             <button 
               onClick={onNavigateProducts} 
               className={`px-2.5 sm:px-3 lg:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium tracking-wide uppercase cursor-pointer select-none inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap ${
@@ -353,8 +347,9 @@ export function AppShell({
                   : "text-white/55 hover:text-white"
               }`}
             >
-              Products
+              Our Work
             </button>
+            ) : null}
           </div>
 
           {/* Right Action CTA & Mobile Toggle */}
@@ -385,8 +380,16 @@ export function AppShell({
         </div>
       </nav>
 
+      {isPreviewingHidden ? (
+        <div role="status" className="fixed bottom-4 left-4 z-[60] px-4 py-2 bg-amber-300 text-black text-xs font-semibold uppercase tracking-wider">
+          Hidden from visitors
+        </div>
+      ) : null}
+
       <main className="relative z-10">
-        {isAdminPage ? (
+        {isPageLoading ? (
+          <div className="min-h-screen bg-black" aria-busy="true" />
+        ) : isAdminPage ? (
           <AdminDashboardSection
             isConfigured={isSupabaseConfigured}
             isLoading={isPortfolioLoading}
@@ -445,24 +448,6 @@ export function AppShell({
             onNavigateAIDubbing={onNavigateAIDubbing}
             onNavigateAIVideo={onNavigateAIVideo}
             onNavigateWebDev={onNavigateWebDev}
-            onNavigateAudioSoftware={() => onNavigateAudioSoftware?.()}
-            onNavigateHealthcare={() => onNavigateHealthcare?.()}
-            onNavigateSocialMedia={() => onNavigateSocialMedia?.()}
-          />
-        ) : isHealthcarePage ? (
-          <HealthcareDigitalGrowthPage
-            onOpenContactModal={() => (onNavigateContactWithServices ? onNavigateContactWithServices(["healthcare"]) : onNavigateContact())}
-          />
-        ) : isSocialMediaPage ? (
-          <SocialMediaMarketingPage
-            onOpenContactModal={() => (onNavigateContactWithServices ? onNavigateContactWithServices(["marketing"]) : onNavigateContact())}
-            onNavigateHealthcare={() => onNavigateHealthcare?.()}
-          />
-        ) : isAudioSoftwarePage ? (
-          <AudioSoftwarePage
-            onOpenContactModal={onNavigateContact}
-            onNavigateProducts={() => onNavigateProducts?.()}
-            onNavigateAudioPlugins={() => onNavigateAudioPlugins?.()}
           />
         ) : isAudioPluginsPage ? (
           <AudioPluginsPage onOpenContactModal={onNavigateContact} />
@@ -503,6 +488,14 @@ export function AppShell({
             onNavigateQFnB={() => onNavigateQFnB?.()}
             onNavigateAudioPlugins={() => onNavigateAudioPlugins?.()}
             onNavigateQTransition={() => onNavigateQTransition?.()}
+            websites={
+              <WebsiteShowcase
+                items={portfolioItems}
+                isLoading={isPortfolioLoading}
+                caseStudies={caseStudies ?? []}
+                onOpenCaseStudy={(slug) => onNavigatePage?.("case-study", { slug })}
+              />
+            }
           />
         ) : isAIDubbingPage ? (
           <AIDubbingPage 
@@ -519,8 +512,7 @@ export function AppShell({
         ) : isWebDevPage || currentPage === "case-study" ? (
           <WebDevPage 
             onOpenContactModal={onNavigateContact} 
-            items={portfolioItems}
-            isLoading={isPortfolioLoading}
+            onNavigateWork={onNavigateProducts}
             caseStudies={caseStudies ?? []}
             onOpenCaseStudy={(slug) => onNavigatePage?.("case-study", { slug })}
           />
@@ -530,8 +522,6 @@ export function AppShell({
             onNavigateAIDubbing={onNavigateAIDubbing} 
             onNavigateAIVideo={onNavigateAIVideo}
             onNavigateWebDev={onNavigateWebDev}
-            onNavigateSocialMedia={onNavigateSocialMedia}
-            onNavigateHealthcare={onNavigateHealthcare}
             featuredItems={featuredItems}
             siteVideos={siteVideos}
             portfolioItems={portfolioItems}
@@ -625,6 +615,7 @@ export function AppShell({
                 </AnimatePresence>
               </div>
 
+                {visibility.work ? (
               <button
                 onClick={() => {
                   onNavigateProducts?.();
@@ -632,8 +623,9 @@ export function AppShell({
                 }}
                 className={`text-left py-2 border-b border-white/5 hover:text-purple-400 transition-colors ${isProductsPage ? "text-purple-400 border-purple-500/20" : ""}`}
               >
-                Products
+                Our Work
               </button>
+                ) : null}
               
               <button
                 onClick={() => {

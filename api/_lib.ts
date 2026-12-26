@@ -4,7 +4,7 @@
 export const SITE = (process.env.SITE_URL || "https://www.quantum-climb.com").replace(/\/+$/, "");
 export const ORG_NAME = "Quantum Climb";
 export const ORG_DESCRIPTION =
-  "Quantum Climb builds AI-powered digital products, media and experiences: AI dubbing and localization, AI video production, CMS, database and security platforms, audio software and plugins, healthcare digital growth, and social media and digital marketing.";
+  "Quantum Climb secures and manages websites and apps (security reviews, database and sign-in setup, compliance readiness, CMS), and produces AI video and AI dubbing.";
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || "";
 const SUPABASE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || "";
@@ -25,6 +25,52 @@ export async function fetchRows(table: string, extra = ""): Promise<Row[]> {
   } catch {
     return [];
   }
+}
+
+// ---- Visibility switches (admin "Visibility" tab). Keep the defaults in step with src/lib/visibility.ts. -------------
+
+export type Visibility = Record<"work" | "web-dev" | "ai-video" | "ai-dubbing", boolean>;
+
+export async function fetchVisibility(): Promise<Visibility> {
+  const result: Visibility = { work: false, "web-dev": true, "ai-video": true, "ai-dubbing": true };
+  if (!SUPABASE_URL || !SUPABASE_KEY) return result;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/site_visibility?select=key,visible`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+    });
+    const rows = res.ok ? await res.json() : [];
+    for (const row of Array.isArray(rows) ? rows : []) if (row.key in result) result[row.key as keyof Visibility] = Boolean(row.visible);
+  } catch {
+    // Keep the defaults.
+  }
+  return result;
+}
+
+/** Published websites shown on the Our Work page. */
+export async function fetchWebsites(): Promise<Row[]> {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return [];
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/portfolio_items?select=title,description,external_url&content_type=eq.website&is_published=eq.true&order=sort_order.asc`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+    });
+    const data = res.ok ? await res.json() : [];
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Everything a visitor can currently see; hidden sections come back empty. */
+export async function publicContent() {
+  const [visibility, products, studies, films] = await Promise.all([fetchVisibility(), fetchRows("products"), fetchRows("case_studies"), fetchRows("ai_projects")]);
+  return {
+    visibility,
+    services: SERVICES.filter((s) => visibility[s.key as keyof Visibility]),
+    otherPages: OTHER_PAGES.filter((p) => p.key !== "products" || visibility.work),
+    products: visibility.work ? products : [],
+    studies: visibility["web-dev"] ? studies : [],
+    films: visibility["ai-video"] ? films : [],
+  };
 }
 
 export const esc = (value: unknown) =>
@@ -67,45 +113,24 @@ export const SERVICES: StaticPage[] = [
   },
   {
     path: "/services/web-dev", key: "web-dev",
-    title: "CMS, Database & Security Platforms | Quantum Climb",
-    description: "Content management systems, databases, admin dashboards and security, so your team controls its content and your data stays protected.",
-    heading: "CMS, Data & Security",
-    tags: ["CMS Platforms", "Databases & APIs", "Access Control", "Security Reviews"],
+    title: "Website Security, Compliance & CMS | Quantum Climb",
+    description: "Security and content management for websites and apps you have already built: security reviews, database and sign-in setup, compliance readiness and admin dashboards.",
+    heading: "Security & CMS",
+    tags: ["Security Reviews", "Database Setup", "Sign-in Providers", "CMS"],
     points: [
-      "Content management: admin dashboards that let your team edit pages, products and media without touching code.",
-      "Databases and APIs: structured, backed-up data models with clean APIs for your site, apps and tools.",
-      "Security and access control: authentication, roles and row-level security so people only see and change what they should.",
-      "Admin and workflow platforms: internal systems built around how your business actually runs.",
-      "Migration and integration: move off fragile setups and connect payments, email, CRMs and other systems safely.",
-      "Managed and monitored: ongoing updates, backups and reviews so the platform stays fast and secure after launch.",
+      "Security review: find and fix exposed keys, open data, weak access rules and unprotected forms.",
+      "Compliance readiness: privacy policy, cookie consent and data handling reviewed against the rules that apply to you.",
+      "Sign-in providers: email, Google and other logins set up with roles and permissions.",
+      "Database setup: a structured, backed-up database protected by row-level security.",
+      "Content management: an admin panel to edit pages, products and media without touching code.",
+      "Managed and monitored: ongoing updates, backups and reviews after launch.",
     ],
-  },
-  {
-    path: "/services/audio-software", key: "audio-software",
-    title: "Audio Software & Plugin Development | Quantum Climb",
-    description: "Custom audio software, VST3 plugins, DSP systems and intelligent music technology.",
-    heading: "Audio Software & Plugin Development",
-    tags: ["VST3 Architecture", "DSP Algorithms", "Vocal Humanization", "Music Intelligence"],
-  },
-  {
-    path: "/services/healthcare-digital-growth", key: "healthcare",
-    title: "Healthcare Digital Growth | Doctor Branding, Clinic Websites & Medical LMS | Quantum Climb",
-    description: "Doctor branding, clinic websites, healthcare e-commerce, medical learning platforms and international patient engagement.",
-    heading: "Healthcare Digital Growth",
-    tags: ["Doctor Branding", "Clinic Websites", "Medical LMS", "CRM & Automation"],
-  },
-  {
-    path: "/services/social-media-marketing", key: "social-media",
-    title: "Social Media & Digital Marketing | Quantum Climb",
-    description: "Strategic social media marketing, compelling content and targeted campaigns across LinkedIn, Instagram, TikTok and Facebook.",
-    heading: "Social Media & Digital Marketing",
-    tags: ["Social Strategy", "Content & Reels", "Paid Campaigns", "Analytics"],
   },
 ];
 
 export const OTHER_PAGES: StaticPage[] = [
   { path: "/services", key: "services", title: "Services | Quantum Climb", description: ORG_DESCRIPTION, heading: "Services" },
-  { path: "/products", key: "products", title: "Products | Quantum Climb", description: "Proprietary Quantum Climb products spanning hospitality technology, AI audio and creative digital systems.", heading: "Products" },
+  { path: "/products", key: "products", title: "Our Work | Quantum Climb", description: "Websites Quantum Climb has delivered and apps it is building.", heading: "Our Work" },
   { path: "/contact", key: "contact", title: "Contact | Quantum Climb", description: "Tell us about your project. Quantum Climb will get back to you.", heading: "Contact Quantum Climb" },
 ];
 
@@ -140,12 +165,12 @@ export const organizationLd = {
   description: ORG_DESCRIPTION,
   knowsAbout: [
     "AI dubbing", "voice cloning", "media localization", "AI video production", "generative AI filmmaking",
-    "content management systems", "databases", "web security", "VST3 audio plugins", "healthcare digital marketing",
+    "website security", "data protection compliance", "authentication", "databases", "content management systems",
   ],
 };
 
 const NAV: [string, string][] = [
-  ["/", "Home"], ["/services", "Services"], ["/products", "Products"], ["/contact", "Contact"],
+  ["/", "Home"], ["/services", "Services"], ["/products", "Our Work"], ["/contact", "Contact"],
 ];
 
 export type PageInput = {
@@ -158,6 +183,8 @@ export type PageInput = {
   ogType?: string;
   jsonLd?: object[];
   noindex?: boolean;
+  /** Set when the Our Work section is switched off, to drop it from the menu. */
+  hideWork?: boolean;
 };
 
 export function htmlPage(p: PageInput): string {
@@ -188,7 +215,7 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : ""}
 ${ld}
 </head>
 <body>
-<header><nav aria-label="Main">${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join(" | ")}</nav></header>
+<header><nav aria-label="Main">${NAV.filter(([href]) => !(p.hideWork && href === "/products")).map(([href, label]) => `<a href="${href}">${label}</a>`).join(" | ")}</nav></header>
 <main>
 <h1>${esc(p.heading)}</h1>
 ${p.body}

@@ -1,13 +1,13 @@
-import { SERVICES, OTHER_PAGES, SITE, esc, fetchRows, productPath, type Row } from "./_lib";
+import { publicContent, SITE, esc, productPath, type Row } from "./_lib";
 
 export const config = { runtime: "edge" };
 
 export default async function handler(): Promise<Response> {
-  const [products, studies, films] = await Promise.all([fetchRows("products"), fetchRows("case_studies"), fetchRows("ai_projects")]);
+  const { services, products, studies, films, otherPages } = await publicContent();
   const entries: { path: string; lastmod?: string }[] = [
     { path: "/" },
-    ...SERVICES.map((s) => ({ path: s.path })),
-    ...OTHER_PAGES.map((p) => ({ path: p.path })),
+    ...services.map((s) => ({ path: s.path })),
+    ...otherPages.map((p) => ({ path: p.path })),
     ...products.map((p: Row) => ({ path: productPath(p), lastmod: p.updated_at })),
     ...studies.map((c: Row) => ({ path: `/work/${c.slug}`, lastmod: c.updated_at })),
     ...films.map((f: Row) => ({ path: `/projects/${f.slug}`, lastmod: f.updated_at })),

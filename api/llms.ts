@@ -1,9 +1,9 @@
-import { SERVICES, SITE, ORG_DESCRIPTION, fetchRows, productPath } from "./_lib";
+import { publicContent, SITE, ORG_DESCRIPTION, productPath } from "./_lib";
 
 export const config = { runtime: "edge" };
 
 export default async function handler(): Promise<Response> {
-  const [products, studies, films] = await Promise.all([fetchRows("products"), fetchRows("case_studies"), fetchRows("ai_projects")]);
+  const { services, products, studies, films } = await publicContent();
   const line = (path: string, name: string, desc?: string) => `- [${name}](${SITE}${path})${desc ? `: ${desc}` : ""}`;
   const out = [
     "# Quantum Climb",
@@ -11,8 +11,8 @@ export default async function handler(): Promise<Response> {
     `> ${ORG_DESCRIPTION}`,
     "",
     "## Services",
-    ...SERVICES.map((s) => line(s.path, s.heading, s.description)),
-    ...(products.length ? ["", "## Products", ...products.map((p) => line(productPath(p), p.name, p.tagline))] : []),
+    ...services.map((s) => line(s.path, s.heading, s.description)),
+    ...(products.length ? ["", "## Our Work", ...products.map((p) => line(productPath(p), p.name, p.tagline))] : []),
     ...(studies.length ? ["", "## Case studies", ...studies.map((c) => line(`/work/${c.slug}`, c.title, c.tagline))] : []),
     ...(films.length ? ["", "## AI film projects", ...films.map((f) => line(`/projects/${f.slug}`, f.title, f.tagline))] : []),
     "",

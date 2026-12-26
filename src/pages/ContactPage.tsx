@@ -6,26 +6,22 @@ import {
   Check, 
   Globe, 
   Video, 
-  Code, 
-  Smartphone, 
-  Workflow, 
-  Sparkles, 
   Upload, 
   X, 
   MessageSquare, 
   Users, 
   PhoneCall, 
   Layers,
-  HeartPulse,
-  Megaphone
+  ShieldCheck
 } from "lucide-react";
+import { useVisibility, type VisibilityKey } from "../lib/visibility";
 
 type ContactPageProps = Readonly<{
   onOpenContactModal: () => void;
   onNavigateHome: () => void;
   onNavigatePortfolio: () => void;
   onSubmitInquiry: (data: InquirySubmissionData) => Promise<void>;
-  /** Service ids to pre-select in step 1 (e.g. ["healthcare"]). */
+  /** Service ids to pre-select in step 1 (e.g. ["web"]). */
   initialServices?: string[];
 }>;
 
@@ -92,56 +88,30 @@ const COUNTRY_CODES = [
 // Config for visual service cards
 const SERVICES_CONFIG = [
   {
-    id: "dubbing",
-    label: "01. AI Dubbing & Localization",
-    desc: "Transform films, videos and digital content for global audiences with AI-powered multilingual dubbing, voice localization, lip-sync and professional audio finishing.",
-    icon: <Globe className="w-5 h-5 text-purple-400" />,
+    id: "web",
+    visibilityKey: "web-dev" as VisibilityKey,
+    label: "Security & CMS",
+    desc: "You built your site; we make it safe. Security and compliance reviews, database and sign-in provider setup, and a CMS to manage your content.",
+    icon: <ShieldCheck className="w-5 h-5 text-purple-400" />,
   },
   {
     id: "video",
-    label: "02. AI Video Production",
+    visibilityKey: "ai-video" as VisibilityKey,
+    label: "AI Video Production",
     desc: "Create cinematic AI-generated videos, advertising content, social campaigns, concept films and branded visual experiences using next-generation generative video technology.",
     icon: <Video className="w-5 h-5 text-purple-400" />,
   },
   {
-    id: "web",
-    label: "03. CMS, Data & Security",
-    desc: "Content management systems, databases, admin dashboards, authentication and access control, plus security reviews and migrations for existing sites and platforms.",
-    icon: <Code className="w-5 h-5 text-purple-400" />,
-  },
-  {
-    id: "mobile",
-    label: "04. Mobile App Development",
-    desc: "Custom iOS, Android and cross-platform applications built around intuitive user experiences, scalable architecture and intelligent functionality.",
-    icon: <Smartphone className="w-5 h-5 text-purple-400" />,
-  },
-  {
-    id: "automation",
-    label: "05. AI Automation & Agents",
-    desc: "Intelligent AI agents, business automation, workflow systems and custom AI solutions designed to reduce repetitive work and improve operational efficiency.",
-    icon: <Workflow className="w-5 h-5 text-purple-400" />,
-  },
-  {
-    id: "healthcare",
-    label: "06. Healthcare Digital Growth",
-    desc: "Doctor and specialist branding, clinic websites, healthcare e-commerce, medical learning platforms, international patient engagement and connected CRM and automation.",
-    icon: <HeartPulse className="w-5 h-5 text-purple-400" />,
-  },
-  {
-    id: "marketing",
-    label: "07. Social Media & Digital Marketing",
-    desc: "Social media strategy, content, short-form and AI-powered video, paid campaigns and account management across LinkedIn, Instagram, TikTok and Facebook.",
-    icon: <Megaphone className="w-5 h-5 text-purple-400" />,
-  },
-  {
-    id: "creative",
-    label: "08. Creative & Custom Projects",
-    desc: "Have something unconventional in mind? Tell us about your idea and our team will explore the right combination of creative, technical and AI capabilities.",
-    icon: <Sparkles className="w-5 h-5 text-purple-400" />,
+    id: "dubbing",
+    visibilityKey: "ai-dubbing" as VisibilityKey,
+    label: "AI Dubbing & Localization",
+    desc: "Transform films, videos and digital content for global audiences with AI-powered multilingual dubbing, voice localization, lip-sync and professional audio finishing.",
+    icon: <Globe className="w-5 h-5 text-purple-400" />,
   }
 ];
 
 export function ContactPage({ onOpenContactModal, onNavigateHome, onNavigatePortfolio, onSubmitInquiry, initialServices }: ContactPageProps) {
+  const { visibility } = useVisibility();
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -184,33 +154,7 @@ export function ContactPage({ onOpenContactModal, onNavigateHome, onNavigatePort
       need: "",
       haveWebsite: "",
       currentUrl: "",
-      pageCount: "",
       featuresRequired: [] as string[]
-    },
-    mobile: {
-      platforms: [] as string[],
-      appType: "",
-      stage: "",
-      adminDashboardRequired: ""
-    },
-    automation: {
-      areas: [] as string[],
-      currentSystems: "",
-      goals: ""
-    },
-    healthcare: {
-      organisationType: "",
-      areas: [] as string[],
-      currentWebsite: "",
-      targetMarkets: ""
-    },
-    marketing: {
-      platforms: [] as string[],
-      services: [] as string[],
-      currentHandles: ""
-    },
-    creative: {
-      idea: ""
     }
   });
 
@@ -395,14 +339,9 @@ export function ContactPage({ onOpenContactModal, onNavigateHome, onNavigatePort
 
   const getServiceName = (key: string) => {
     switch (key) {
-      case "dubbing": return "AI Dubbing & Localization";
+      case "web": return "Security & CMS";
       case "video": return "AI Video Production";
-      case "web": return "CMS, Data & Security";
-      case "mobile": return "Mobile App Development";
-      case "automation": return "AI Automation & Agents";
-      case "healthcare": return "Healthcare Digital Growth";
-      case "marketing": return "Social Media & Digital Marketing";
-      case "creative": return "Creative & Custom Project";
+      case "dubbing": return "AI Dubbing & Localization";
       default: return key;
     }
   };
@@ -427,7 +366,7 @@ export function ContactPage({ onOpenContactModal, onNavigateHome, onNavigatePort
       )}
 
       <div className="grid gap-4">
-        {SERVICES_CONFIG.map(svc => {
+        {SERVICES_CONFIG.filter((svc) => visibility[svc.visibilityKey]).map(svc => {
           const isSelected = selectedServices.includes(svc.id);
           return (
             <button
@@ -849,11 +788,11 @@ export function ContactPage({ onOpenContactModal, onNavigateHome, onNavigatePort
           </div>
         )}
 
-        {/* Dynamic Section: Web Development */}
+        {/* Dynamic Section: Security & CMS */}
         {selectedServices.includes("web") && (
           <div className="border border-white/10 bg-zinc-950/20 p-8 space-y-6">
             <h3 className="text-lg font-medium text-purple-400 uppercase tracking-wider border-b border-white/5 pb-3">
-              03. CMS, Data & Security
+              Security & CMS
             </h3>
 
             <div className="grid md:grid-cols-2 gap-6">
@@ -865,18 +804,14 @@ export function ContactPage({ onOpenContactModal, onNavigateHome, onNavigatePort
                   className="w-full border border-white/10 bg-black text-white text-sm px-4 py-3 focus:outline-none cursor-pointer"
                 >
                   <option value="">Select Option</option>
-                  <option value="New CMS / Admin Platform">New CMS / Admin Platform</option>
-                  <option value="Database Design">Database Design</option>
                   <option value="Security Review">Security Review</option>
+                  <option value="Compliance Check">Compliance Check</option>
+                  <option value="Database Setup">Database Setup</option>
+                  <option value="Sign-in / Login Providers">Sign-in / Login Providers</option>
+                  <option value="CMS / Admin Panel">CMS / Admin Panel</option>
                   <option value="Migration to a CMS">Migration to a CMS</option>
-                  <option value="New Website">New Website (with CMS)</option>
-                  <option value="Website Redesign">Website Redesign</option>
-                  <option value="Corporate Website">Corporate Website</option>
-                  <option value="Landing Page">Landing Page</option>
-                  <option value="E-Commerce">E-Commerce</option>
-                  <option value="Web Application">Web Application</option>
-                  <option value="Client Portal">Client Portal</option>
-                  <option value="AI-Powered Website">AI-Powered Website</option>
+                  <option value="Ongoing Maintenance">Ongoing Maintenance</option>
+                  <option value="Not Sure">Not Sure</option>
                   <option value="Other">Other</option>
                 </select>
               </div>
@@ -913,31 +848,13 @@ export function ContactPage({ onOpenContactModal, onNavigateHome, onNavigatePort
               </div>
             )}
 
-            <div className="space-y-2">
-              <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">Approximately how many pages do you need?</label>
-              <select
-                value={requirements.web.pageCount}
-                onChange={e => updateServiceRequirement("web", "pageCount", e.target.value)}
-                className="w-full border border-white/10 bg-black text-white text-sm px-4 py-3 focus:outline-none cursor-pointer"
-              >
-                <option value="">Select Option</option>
-                <option value="1 Page">1 Page</option>
-                <option value="2 to 5 Pages">2 to 5 Pages</option>
-                <option value="6 to 10 Pages">6 to 10 Pages</option>
-                <option value="10 to 20 Pages">10 to 20 Pages</option>
-                <option value="20+ Pages">20+ Pages</option>
-                <option value="Not Sure">Not Sure</option>
-              </select>
-            </div>
-
             <div className="space-y-3">
-              <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">Features Required</label>
+              <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">What should we look at?</label>
               <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
                 {[
-                  "CMS", "Contact Forms", "Booking System", "Payment Gateway", "User Login", 
-                  "Customer Dashboard", "AI Chatbot", "AI Agent", "WhatsApp Integration", 
-                  "CRM Integration", "Analytics", "Multilingual Website", "E-Commerce", 
-                  "API Integration"
+                  "CMS", "Database", "User Sign-in", "Google / Social Login", "Roles & Permissions",
+                  "Data Protection & Privacy", "Cookie Consent", "Backups", "Payment Security",
+                  "Contact Form Protection", "API Security", "Monitoring"
                 ].map(feat => {
                   const isChecked = requirements.web.featuresRequired.includes(feat);
                   return (
@@ -962,313 +879,6 @@ export function ContactPage({ onOpenContactModal, onNavigateHome, onNavigatePort
           </div>
         )}
 
-        {/* Dynamic Section: Mobile App Development */}
-        {selectedServices.includes("mobile") && (
-          <div className="border border-white/10 bg-zinc-950/20 p-8 space-y-6">
-            <h3 className="text-lg font-medium text-purple-400 uppercase tracking-wider border-b border-white/5 pb-3">
-              04. Mobile App Development
-            </h3>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="space-y-3">
-                <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">What platform do you need?</label>
-                <div className="grid grid-cols-2 gap-3">
-                  {["iOS", "Android", "Both", "Web + Mobile", "Not Sure"].map(plat => {
-                    const isChecked = requirements.mobile.platforms.includes(plat);
-                    return (
-                      <label key={plat} className={`flex items-center gap-2 border p-3 text-xs select-none cursor-pointer transition-colors ${
-                        isChecked ? "border-purple-600 bg-purple-500/5 text-white" : "border-white/10 bg-black text-zinc-400"
-                      }`}>
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => toggleRequirementArrayItem("mobile", "platforms", plat)}
-                          className="hidden"
-                        />
-                        <span className={`w-3.5 h-3.5 border flex items-center justify-center ${isChecked ? "border-purple-500 bg-purple-600" : "border-white/20"}`}>
-                          {isChecked && <Check className="w-2.5 h-2.5 text-white" />}
-                        </span>
-                        {plat}
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">What type of application?</label>
-                <select
-                  value={requirements.mobile.appType}
-                  onChange={e => updateServiceRequirement("mobile", "appType", e.target.value)}
-                  className="w-full border border-white/10 bg-black text-white text-sm px-4 py-3 focus:outline-none cursor-pointer"
-                >
-                  <option value="">Select Option</option>
-                  <option value="Business App">Business App</option>
-                  <option value="Consumer App">Consumer App</option>
-                  <option value="Marketplace">Marketplace</option>
-                  <option value="Booking App">Booking App</option>
-                  <option value="E-Commerce">E-Commerce</option>
-                  <option value="Social Platform">Social Platform</option>
-                  <option value="Internal Business Tool">Internal Business Tool</option>
-                  <option value="AI Application">AI Application</option>
-                  <option value="Media / Entertainment">Media / Entertainment</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">Current project stage</label>
-                <select
-                  value={requirements.mobile.stage}
-                  onChange={e => updateServiceRequirement("mobile", "stage", e.target.value)}
-                  className="w-full border border-white/10 bg-black text-white text-sm px-4 py-3 focus:outline-none cursor-pointer"
-                >
-                  <option value="">Select Option</option>
-                  <option value="Idea">Idea</option>
-                  <option value="Wireframe">Wireframe</option>
-                  <option value="UI/UX Designed">UI/UX Designed</option>
-                  <option value="Prototype">Prototype</option>
-                  <option value="Existing Application">Existing Application</option>
-                  <option value="Need Complete Development">Need Complete Development</option>
-                </select>
-              </div>
-
-              <div className="space-y-2">
-                <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">Do you require an admin dashboard?</label>
-                <select
-                  value={requirements.mobile.adminDashboardRequired}
-                  onChange={e => updateServiceRequirement("mobile", "adminDashboardRequired", e.target.value)}
-                  className="w-full border border-white/10 bg-black text-white text-sm px-4 py-3 focus:outline-none cursor-pointer"
-                >
-                  <option value="">Select Option</option>
-                  <option value="Yes">Yes</option>
-                  <option value="No">No</option>
-                  <option value="Not Sure">Not Sure</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Dynamic Section: AI Automation & Agents */}
-        {selectedServices.includes("automation") && (
-          <div className="border border-white/10 bg-zinc-950/20 p-8 space-y-6">
-            <h3 className="text-lg font-medium text-purple-400 uppercase tracking-wider border-b border-white/5 pb-3">
-              05. AI Automation & Agents
-            </h3>
-
-            <div className="space-y-3">
-              <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">What would you like to automate? (Select Multiple)</label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {[
-                  "Sales", "Lead Generation", "Customer Support", "Marketing", "Email", 
-                  "CRM", "Administration", "Reporting", "Content Production", 
-                  "Internal Operations", "Data Processing"
-                ].map(area => {
-                  const isChecked = requirements.automation.areas.includes(area);
-                  return (
-                    <label key={area} className={`flex items-center gap-2 border p-3 text-xs select-none cursor-pointer transition-colors ${
-                      isChecked ? "border-purple-600 bg-purple-500/5 text-white" : "border-white/10 bg-black text-zinc-400"
-                    }`}>
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => toggleRequirementArrayItem("automation", "areas", area)}
-                        className="hidden"
-                      />
-                      <span className={`w-3.5 h-3.5 border flex items-center justify-center ${isChecked ? "border-purple-500 bg-purple-600" : "border-white/20"}`}>
-                        {isChecked && <Check className="w-2.5 h-2.5 text-white" />}
-                      </span>
-                      {area}
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">What systems are you currently using?</label>
-              <textarea
-                value={requirements.automation.currentSystems}
-                onChange={e => updateServiceRequirement("automation", "currentSystems", e.target.value)}
-                placeholder="CRM, WhatsApp, Google Workspace, Microsoft 365, Slack, internal systems, etc."
-                rows={3}
-                className="w-full border border-white/10 bg-black px-4 py-3 text-white text-sm focus:border-purple-500 focus:outline-none"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">What would you like the AI system to achieve?</label>
-              <textarea
-                value={requirements.automation.goals}
-                onChange={e => updateServiceRequirement("automation", "goals", e.target.value)}
-                placeholder="Describe your operational goals, KPIs, or bottleneck processes you wish to automate."
-                rows={4}
-                className="w-full border border-white/10 bg-black px-4 py-3 text-white text-sm focus:border-purple-500 focus:outline-none"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Dynamic Section: Healthcare Digital Growth */}
-        {selectedServices.includes("healthcare") && (
-          <div className="border border-white/10 bg-zinc-950/20 p-8 space-y-6">
-            <h3 className="text-lg font-medium text-purple-400 uppercase tracking-wider border-b border-white/5 pb-3">
-              06. Healthcare Digital Growth
-            </h3>
-
-            <div className="space-y-2">
-              <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">Which best describes you?</label>
-              <select
-                value={requirements.healthcare.organisationType}
-                onChange={e => updateServiceRequirement("healthcare", "organisationType", e.target.value)}
-                className="w-full border border-white/10 bg-black text-white text-sm px-4 py-3 focus:outline-none cursor-pointer"
-              >
-                <option value="">Select Option</option>
-                <option value="Independent Doctor / Specialist">Independent Doctor / Specialist</option>
-                <option value="Clinic / Speciality Centre">Clinic / Speciality Centre</option>
-                <option value="Healthcare Entrepreneur">Healthcare Entrepreneur</option>
-                <option value="Doctor-Founded Product Brand">Doctor-Founded Product Brand</option>
-                <option value="Healthcare Manufacturer">Healthcare Manufacturer</option>
-                <option value="Medical Education Organisation">Medical Education Organisation</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-
-            <div className="space-y-3">
-              <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">Areas of interest (Select Multiple)</label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {[
-                  "Doctor & Specialist Branding", "Clinic & Speciality Centre Growth",
-                  "Healthcare Products & Commerce", "Medical Education / LMS",
-                  "International Patient Engagement", "AI Healthcare Content & Marketing",
-                  "Healthcare Technology & Integrations"
-                ].map(area => {
-                  const isChecked = requirements.healthcare.areas.includes(area);
-                  return (
-                    <label key={area} className={`flex items-center gap-2 border p-3 text-xs select-none cursor-pointer transition-colors ${
-                      isChecked ? "border-purple-600 bg-purple-500/5 text-white" : "border-white/10 bg-black text-zinc-400"
-                    }`}>
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => toggleRequirementArrayItem("healthcare", "areas", area)}
-                        className="hidden"
-                      />
-                      <span className={`w-3.5 h-3.5 shrink-0 border flex items-center justify-center ${isChecked ? "border-purple-500 bg-purple-600" : "border-white/20"}`}>
-                        {isChecked && <Check className="w-2.5 h-2.5 text-white" />}
-                      </span>
-                      {area}
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">Current website (if any)</label>
-                <input
-                  type="text"
-                  value={requirements.healthcare.currentWebsite}
-                  onChange={e => updateServiceRequirement("healthcare", "currentWebsite", e.target.value)}
-                  placeholder="https://"
-                  className="w-full border border-white/10 bg-black px-4 py-3 text-white text-sm focus:border-purple-500 focus:outline-none"
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">Target countries / languages</label>
-                <input
-                  type="text"
-                  value={requirements.healthcare.targetMarkets}
-                  onChange={e => updateServiceRequirement("healthcare", "targetMarkets", e.target.value)}
-                  placeholder="e.g. Malaysia, India, Middle East · English, Arabic"
-                  className="w-full border border-white/10 bg-black px-4 py-3 text-white text-sm focus:border-purple-500 focus:outline-none"
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Dynamic Section: Social Media & Digital Marketing */}
-        {selectedServices.includes("marketing") && (
-          <div className="border border-white/10 bg-zinc-950/20 p-8 space-y-6">
-            <h3 className="text-lg font-medium text-purple-400 uppercase tracking-wider border-b border-white/5 pb-3">
-              07. Social Media & Digital Marketing
-            </h3>
-
-            {[
-              { field: "platforms", label: "Which platforms? (Select Multiple)", options: ["LinkedIn", "Instagram", "TikTok", "Facebook", "Not sure yet"] },
-              {
-                field: "services",
-                label: "What do you need? (Select Multiple)",
-                options: [
-                  "Strategy & Positioning", "Account Setup & Optimisation", "Content Calendar", "Graphic Design",
-                  "Reels / Short-Form Video", "AI Video & Localisation", "Copywriting & Captions",
-                  "Account Management", "Paid Advertising", "Lead Generation", "Analytics & Reporting"
-                ]
-              },
-            ].map(({ field, label, options }) => (
-              <div key={field} className="space-y-3">
-                <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">{label}</label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {options.map(option => {
-                    const isChecked = (requirements.marketing[field] as string[]).includes(option);
-                    return (
-                      <label key={option} className={`flex items-center gap-2 border p-3 text-xs select-none cursor-pointer transition-colors ${
-                        isChecked ? "border-purple-600 bg-purple-500/5 text-white" : "border-white/10 bg-black text-zinc-400"
-                      }`}>
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => toggleRequirementArrayItem("marketing", field, option)}
-                          className="hidden"
-                        />
-                        <span className={`w-3.5 h-3.5 shrink-0 border flex items-center justify-center ${isChecked ? "border-purple-500 bg-purple-600" : "border-white/20"}`}>
-                          {isChecked && <Check className="w-2.5 h-2.5 text-white" />}
-                        </span>
-                        {option}
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-
-            <div className="space-y-2">
-              <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">Current social media accounts (if any)</label>
-              <input
-                type="text"
-                value={requirements.marketing.currentHandles}
-                onChange={e => updateServiceRequirement("marketing", "currentHandles", e.target.value)}
-                placeholder="Links or handles, e.g. instagram.com/yourbrand"
-                className="w-full border border-white/10 bg-black px-4 py-3 text-white text-sm focus:border-purple-500 focus:outline-none"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Dynamic Section: Creative & Custom Projects */}
-        {selectedServices.includes("creative") && (
-          <div className="border border-white/10 bg-zinc-950/20 p-8 space-y-6">
-            <h3 className="text-lg font-medium text-purple-400 uppercase tracking-wider border-b border-white/5 pb-3">
-              08. Creative & Custom Projects
-            </h3>
-
-            <div className="space-y-2">
-              <label className="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">Tell us what you want to create</label>
-              <textarea
-                value={requirements.creative.idea}
-                onChange={e => updateServiceRequirement("creative", "idea", e.target.value)}
-                placeholder="Describe your idea, challenge or vision. If the technical solution is not clear yet, simply tell us what you want to achieve."
-                rows={6}
-                className="w-full border border-white/10 bg-black px-4 py-3 text-white text-sm focus:border-purple-500 focus:outline-none"
-              />
-            </div>
-          </div>
-        )}
 
         <div className="flex justify-between items-center pt-8 border-t border-white/5">
           <button
