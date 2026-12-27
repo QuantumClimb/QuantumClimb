@@ -13,21 +13,24 @@ type FeaturedCarouselProps = Readonly<{
 function SlideImage({ item, eager }: Readonly<{ item: FeaturedSlide; eager: boolean }>) {
   const candidates = item.images;
   const [attempt, setAttempt] = useState(0);
-  const src = candidates[attempt];
+  const src = candidates[attempt] ?? item.mobileImage;
 
   if (!src) {
     return null;
   }
 
   return (
-    <img
-      src={src}
-      alt=""
-      className="h-full w-full object-cover brightness-110"
-      referrerPolicy="no-referrer"
-      loading={eager ? "eager" : "lazy"}
-      onError={() => setAttempt((value) => value + 1)}
-    />
+    <picture>
+      {item.mobileImage ? <source media="(max-width: 767px)" srcSet={item.mobileImage} /> : null}
+      <img
+        src={src}
+        alt=""
+        className="h-full w-full object-cover brightness-110"
+        referrerPolicy="no-referrer"
+        loading={eager ? "eager" : "lazy"}
+        onError={() => setAttempt((value) => value + 1)}
+      />
+    </picture>
   );
 }
 
@@ -81,7 +84,8 @@ export function FeaturedCarousel({ items, onSelect }: FeaturedCarouselProps) {
       ))}
 
       {/* Legibility gradients */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black via-black/60 to-black/10" />
+      {/* A banner made for phones only needs the bottom shade behind the text there. */}
+      <div className={`absolute inset-0 bg-gradient-to-r from-black via-black/60 to-black/10 ${items[current]?.mobileImage ? "hidden md:block" : ""}`} />
       <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/50" />
 
       {/* Slide copy */}

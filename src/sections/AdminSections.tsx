@@ -25,7 +25,8 @@ import { CaseStudiesAdminTab } from "./AdminCaseStudies";
 import type { CaseStudy } from "../lib/caseStudies";
 import type { Product } from "../lib/products";
 import type { AIProject } from "../lib/aiProjects";
-import { findFeaturedSource, getSourceBadge, getSourceImages, getSourceTitle } from "../lib/featured";
+import { MobileBannerField } from "./AdminMobileBanner";
+import { DEFAULT_FEATURED_SLIDES, findFeaturedSource, getSourceBadge, getSourceImages, getSourceTitle } from "../lib/featured";
 import { VisibilityAdminTab } from "./AdminVisibility";
 import { FrontPageAdminTab } from "./AdminFrontPage";
 
@@ -1156,6 +1157,12 @@ export function AdminDashboardSection({
                   {sortedFeatured.length === 0 ? (
                     <div className="border border-dashed border-white/10 p-5 text-sm text-zinc-500">
                       Nothing featured yet. The home page shows built-in defaults until you feature something.
+                      {DEFAULT_FEATURED_SLIDES.map((slide) => (
+                        <div key={slide.key} className="mt-4 space-y-2">
+                          <p className="text-white">{slide.title}</p>
+                          <MobileBannerField slideKey={slide.key} onUploadImage={(file) => onUploadFile(file, "image", "thumbnail")} />
+                        </div>
+                      ))}
                     </div>
                   ) : (
                     sortedFeatured.map((item, index) => {
@@ -1212,6 +1219,8 @@ export function AdminDashboardSection({
                                 </button>
                               </div>
                             </div>
+
+                            <MobileBannerField slideKey={item.id} onUploadImage={(file) => onUploadFile(file, "image", "thumbnail")} />
 
                             <div className="flex flex-wrap gap-2">
                               <button

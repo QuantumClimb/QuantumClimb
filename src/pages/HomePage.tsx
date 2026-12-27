@@ -39,7 +39,8 @@ export function HomePage({
     const key = pageVisibilityKey(page);
     return !key || visibility[key];
   };
-  const slides = (resolved.length > 0 ? resolved : DEFAULT_FEATURED_SLIDES).filter((slide) => isShown(slide.page));
+  const slides = (resolved.length > 0 ? resolved : DEFAULT_FEATURED_SLIDES).filter((slide) => isShown(slide.page))
+    .map((slide) => ({ ...slide, mobileImage: content["home.mobileBanners"][slide.key] }));
 
   const openFeatured = (slide: FeaturedSlide) => {
     onNavigatePage?.(slide.page, slide.params);

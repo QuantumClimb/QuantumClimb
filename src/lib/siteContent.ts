@@ -16,6 +16,8 @@ export type SiteContent = {
   "home.cta": { eyebrow: string; title: string; accent: string; text: string; button: string };
   footer: { tagline: string; offices: Office[] };
   "page.images": Record<ImageSlot, string>;
+  /** Phone-only picture per home page slide, keyed by slide key. */
+  "home.mobileBanners": Record<string, string>;
   /** YouTube link per service page; empty means no video. */
   "page.videos": Record<ServiceId, string>;
 };
@@ -42,6 +44,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     },
   },
   "page.images": DEFAULT_PAGE_IMAGES,
+  "home.mobileBanners": {},
   "page.videos": { "ai-video": "", "ai-dubbing": "", "web-dev": "" },
   "home.services": {
     eyebrow: "SERVICES",
@@ -86,6 +89,7 @@ export function toSiteContent(rows: { key: string; value: unknown }[]): SiteCont
     "home.cta": { ...DEFAULT_CONTENT["home.cta"], ...saved["home.cta"] },
     footer: { ...DEFAULT_CONTENT.footer, ...saved.footer },
     "page.images": { ...DEFAULT_PAGE_IMAGES, ...saved["page.images"] },
+    "home.mobileBanners": { ...saved["home.mobileBanners"] },
     "page.videos": { ...DEFAULT_CONTENT["page.videos"], ...saved["page.videos"] },
   };
 }

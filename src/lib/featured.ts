@@ -8,6 +8,8 @@ export type FeaturedSlide = {
   blurb: string;
   /** Image candidates, best first (custom slide image, item thumbnail, YouTube thumbnails). */
   images: string[];
+  /** Tall picture used on phones instead, when one was uploaded. */
+  mobileImage?: string;
   ctaLabel: string;
   /** Page to open, plus query params that select the exact item there. */
   page: string;
