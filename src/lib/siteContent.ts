@@ -8,7 +8,10 @@ export type ServiceCard = { title: string; description: string; image: string };
 
 export type Office = { heading: string; company: string; registration: string; address: string[]; phone: string };
 
+export type PageHero = { title: string; accent: string; text: string };
+
 export type SiteContent = {
+  "page.heroes": Record<ServiceId, PageHero>;
   "home.services": { eyebrow: string; title: string; cards: Record<ServiceId, ServiceCard> };
   "home.cta": { eyebrow: string; title: string; accent: string; text: string; button: string };
   footer: { tagline: string; offices: Office[] };
@@ -21,6 +24,23 @@ export type ContentKey = keyof SiteContent;
 
 /** Shown until the database answers, and for any section that has never been saved. */
 export const DEFAULT_CONTENT: SiteContent = {
+  "page.heroes": {
+    "ai-video": {
+      title: "What do you want to",
+      accent: "create?",
+      text: "Bring us an idea, campaign, product, song or story. Quantum Climb transforms it into cinematic visual content through creative direction, generative production and professional post-production.",
+    },
+    "ai-dubbing": {
+      title: "Unlock",
+      accent: "the world.",
+      text: "High-quality AI dubbing, voice cloning, lip-sync and multilingual adaptation for global media.",
+    },
+    "web-dev": {
+      title: "You built your site.",
+      accent: "But is it safe?",
+      text: "Building a website is the easy part now. Is it compliant? Are your visitors' details protected? We check it, fix it, add the database and sign-in providers, give you a CMS to run it and develop the app to go with it.",
+    },
+  },
   "page.images": DEFAULT_PAGE_IMAGES,
   "page.videos": { "ai-video": "", "ai-dubbing": "", "web-dev": "" },
   "home.services": {
@@ -57,7 +77,11 @@ export function toSiteContent(rows: { key: string; value: unknown }[]): SiteCont
   const cards = Object.fromEntries(
     SERVICES.map((s) => [s.id, { ...defaults.cards[s.id], ...saved["home.services"]?.cards?.[s.id] }]),
   ) as Record<ServiceId, ServiceCard>;
+  const heroes = Object.fromEntries(
+    SERVICES.map((s) => [s.id, { ...DEFAULT_CONTENT["page.heroes"][s.id], ...saved["page.heroes"]?.[s.id] }]),
+  ) as Record<ServiceId, PageHero>;
   return {
+    "page.heroes": heroes,
     "home.services": { ...defaults, ...saved["home.services"], cards },
     "home.cta": { ...DEFAULT_CONTENT["home.cta"], ...saved["home.cta"] },
     footer: { ...DEFAULT_CONTENT.footer, ...saved.footer },

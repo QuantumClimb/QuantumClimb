@@ -2,85 +2,23 @@ import { useMemo } from "react";
 import { TechCanvas } from "../components/TechCanvas";
 import { Reveal } from "../components/Reveal";
 import type { CaseStudy } from "../lib/caseStudies";
-import { useVisibility } from "../lib/visibility";
 import { useSiteContent } from "../lib/siteContent";
-import { IntroVideo } from "../components/IntroVideo";
+import { ServiceHero } from "../components/ServiceHero";
 
 type WebDevPageProps = Readonly<{
   onOpenContactModal: () => void;
-  onNavigateWork?: () => void;
   caseStudies?: CaseStudy[];
   onOpenCaseStudy?: (slug: string) => void;
 }>;
 
-export function WebDevPage({ onOpenContactModal, onNavigateWork, caseStudies = [], onOpenCaseStudy }: WebDevPageProps) {
+export function WebDevPage({ onOpenContactModal, caseStudies = [], onOpenCaseStudy }: WebDevPageProps) {
   const images = useSiteContent().content["page.images"];
-  const { visibility } = useVisibility();
   const liveStudies = useMemo(() => caseStudies.filter((study) => study.enabled), [caseStudies]);
 
   return (
     <div className="relative overflow-x-hidden bg-[var(--bg-primary)] text-zinc-300">
       
-      {/* 01 — HERO */}
-      <section data-theme="dark" className="relative min-h-[85vh] flex items-center justify-center overflow-hidden border-b border-white/5 bg-black pt-28 md:pt-0">
-        {/* Full-width Background Image */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/35 to-black z-10"></div>
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black z-10"></div>
-          <img 
-            src={images["web-dev.hero"]} 
-            alt="Web development hero background" 
-            className="w-full h-full object-cover opacity-35 brightness-125 animate-ken-burns"
-            referrerPolicy="no-referrer"
-          />
-          {/* Grid overlay */}
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:40px_40px] z-10 opacity-30"></div>
-          <TechCanvas />
-        </div>
-
-        <div className="container mx-auto px-6 relative z-20 text-center">
-          <div className="max-w-4xl mx-auto space-y-8">
-            <Reveal type="mask" className="flex justify-center">
-              <span className="inline-block px-3 py-1 bg-purple-600/10 border border-purple-600/20 text-purple-400 text-[10px] font-mono uppercase tracking-[0.3em] font-bold">
-                SECURITY / CMS / APP DEVELOPMENT
-              </span>
-            </Reveal>
-
-            <Reveal type="mask">
-              <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[110px] font-medium tracking-tighter text-white leading-[0.85] uppercase">
-                YOU BUILT YOUR SITE. <br />
-                <span className="text-zinc-500 italic font-serif">BUT IS IT SAFE?</span>
-              </h1>
-            </Reveal>
-
-            <Reveal type="fade-up" delay={0.2}>
-              <p className="text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed font-light">
-                Building a website is the easy part now. Is it compliant? Are your visitors' details protected? We check it, fix it, add the database and sign-in providers, give you a CMS to run it and develop the app to go with it.
-              </p>
-            </Reveal>
-            
-            <Reveal type="fade-up" delay={0.3} className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <button
-                onClick={onOpenContactModal}
-                className="w-full sm:w-auto px-10 py-5 bg-white text-black font-semibold tracking-tight hover:bg-purple-600 hover:text-white transition-all duration-300 uppercase text-xs flex items-center justify-center gap-2 border border-white cursor-pointer"
-              >
-                TALK TO US →
-              </button>
-              
-              {visibility.work ? (
-                <button
-                  onClick={onNavigateWork}
-                  className="w-full sm:w-auto px-10 py-5 bg-transparent border border-white/20 text-white font-semibold tracking-tight hover:border-white transition-all duration-300 uppercase text-xs flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  SEE OUR WORK →
-                </button>
-              ) : null}
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      <IntroVideo service="web-dev" />
+      <ServiceHero service="web-dev" onStart={onOpenContactModal} />
 
       {/* 07 — WHAT WE BUILD */}
       <section className="py-16 md:py-24 border-b border-white/5 bg-zinc-950/20">

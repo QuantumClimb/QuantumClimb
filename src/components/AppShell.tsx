@@ -512,7 +512,6 @@ export function AppShell({
         ) : isWebDevPage || currentPage === "case-study" ? (
           <WebDevPage 
             onOpenContactModal={onNavigateContact} 
-            onNavigateWork={onNavigateProducts}
             caseStudies={caseStudies ?? []}
             onOpenCaseStudy={(slug) => onNavigatePage?.("case-study", { slug })}
           />

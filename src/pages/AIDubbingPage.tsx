@@ -2,7 +2,6 @@ import { TechCanvas } from "../components/TechCanvas";
 import { Reveal } from "../components/Reveal";
 import { 
   ArrowRight, 
-  ArrowDown,
   Check, 
   Globe, 
   Video, 
@@ -18,7 +17,7 @@ import {
 } from "lucide-react";
 import { extractYouTubeVideoId, type SiteVideo } from "../lib/supabase";
 import { useSelectedVideo } from "../lib/useSelectedVideo";
-import { IntroVideo } from "../components/IntroVideo";
+import { ServiceHero } from "../components/ServiceHero";
 
 const FALLBACK_DUBBING_VIDEOS: SiteVideo[] = [
   {
@@ -193,64 +192,7 @@ export function AIDubbingPage({ onOpenContactModal, onNavigatePortfolio, siteVid
   return (
     <div className="relative overflow-x-hidden bg-[var(--bg-primary)] text-zinc-300">
       
-      {/* 01 — HERO */}
-      <section data-theme="dark" className="relative min-h-[85vh] flex items-center justify-center overflow-hidden border-b border-white/5 bg-black pt-28 md:pt-0">
-        {/* Full-width Background Image */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/30 to-black z-10"></div>
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black z-10"></div>
-          <img 
-            src="/images/Quantum%20Climb%20%20-Hero%20Visual.png" 
-            alt="Cinematic Dubbing Background" 
-            className="w-full h-full object-cover opacity-35 brightness-125 animate-ken-burns"
-            referrerPolicy="no-referrer"
-          />
-          {/* Technical grid overlay */}
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:40px_40px] z-10 opacity-30"></div>
-          <TechCanvas />
-        </div>
-
-        <div className="container mx-auto px-6 relative z-20 text-center">
-          <div className="max-w-4xl mx-auto space-y-8">
-            <Reveal type="mask" className="flex justify-center">
-              <span className="inline-block px-3 py-1 bg-purple-600/10 border border-purple-600/20 text-purple-400 text-[10px] font-mono uppercase tracking-[0.3em] font-bold">
-                AI DUBBING / VOICE / LOCALIZATION
-              </span>
-            </Reveal>
-
-            <Reveal type="mask">
-              <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[110px] font-medium tracking-tighter text-white leading-[0.85] uppercase">
-                UNLOCK <br />
-                <span className="text-zinc-500 italic font-serif">THE WORLD.</span>
-              </h1>
-            </Reveal>
-
-            <Reveal type="fade-up" delay={0.2}>
-              <p className="text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed font-light">
-                High-quality AI dubbing, voice cloning, lip-sync and multilingual adaptation for global media.
-              </p>
-            </Reveal>
-            
-            <Reveal type="fade-up" delay={0.3} className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <button
-                onClick={onOpenContactModal}
-                className="w-full sm:w-auto px-10 py-5 bg-white text-black font-semibold tracking-tight hover:bg-purple-600 hover:text-white transition-all duration-300 uppercase text-xs flex items-center justify-center gap-2 border border-white cursor-pointer"
-              >
-                LOCALIZE YOUR CONTENT <ArrowRight className="w-4 h-4" />
-              </button>
-              
-              <button
-                onClick={() => scrollToSection("featured-poc")}
-                className="w-full sm:w-auto px-10 py-5 bg-transparent border border-white/20 text-white font-semibold tracking-tight hover:border-white transition-all duration-300 uppercase text-xs flex items-center justify-center gap-2 cursor-pointer"
-              >
-                WATCH THE WORK <ArrowDown className="w-4 h-4" />
-              </button>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      <IntroVideo service="ai-dubbing" />
+      <ServiceHero service="ai-dubbing" onStart={onOpenContactModal} />
 
       {/* 02 — FEATURED POC & CASE STUDY */}
       <section id="featured-poc" className="py-16 md:py-24 border-b border-white/5 bg-zinc-950/20">

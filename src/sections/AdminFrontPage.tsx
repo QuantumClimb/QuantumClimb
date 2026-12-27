@@ -135,13 +135,33 @@ function VideosEditor({ saved, busy, onSave }: SectionProps<"page.videos">) {
   const isBad = (url: string) => url.trim() !== "" && !extractYouTubeVideoId(url);
   return (
     <Panel title="Intro videos" busy={busy || Object.values(draft).some(isBad)} onSave={() => onSave(draft)}>
-      <p className="text-xs text-zinc-500">Paste a YouTube link (public or unlisted). Leave a box empty to show no video.</p>
+      <p className="text-xs text-zinc-500">Paste a YouTube link (public or unlisted). Leave a box empty to show the header picture instead.</p>
       {SERVICES.map(({ id, title }) => (
         <div key={id}>
           <Field label={title} value={draft[id]} onChange={(url) => setDraft({ ...draft, [id]: url.trim() })} />
           {isBad(draft[id]) ? <p role="alert" className="mt-1 text-xs text-red-400">That is not a YouTube video link.</p> : null}
         </div>
       ))}
+    </Panel>
+  );
+}
+
+function HeroesEditor({ saved, busy, onSave }: SectionProps<"page.heroes">) {
+  const [draft, setDraft] = useState(saved);
+  const update = (id: (typeof SERVICES)[number]["id"], patch: Partial<SiteContent["page.heroes"]["ai-video"]>) =>
+    setDraft((current) => ({ ...current, [id]: { ...current[id], ...patch } }));
+  return (
+    <Panel title="Page headers" busy={busy} onSave={() => onSave(draft)}>
+      <div className="grid gap-4 lg:grid-cols-3">
+        {SERVICES.map(({ id, title }) => (
+          <div key={id} className="border border-white/10 p-4 space-y-3">
+            <div className="text-xs font-semibold uppercase tracking-wider text-white">{title}</div>
+            <Field label="Title" value={draft[id].title} onChange={(value) => update(id, { title: value })} />
+            <Field label="Title, italic part" value={draft[id].accent} onChange={(accent) => update(id, { accent })} />
+            <Field label="Text" rows={6} value={draft[id].text} onChange={(text) => update(id, { text })} />
+          </div>
+        ))}
+      </div>
     </Panel>
   );
 }
@@ -174,6 +194,7 @@ export function FrontPageAdminTab({ onUploadImage }: Props) {
       <ServicesEditor key={JSON.stringify(content["home.services"])} saved={content["home.services"]} busy={busy} onSave={(value) => save("home.services", value)} onUploadImage={onUploadImage} />
       <CtaEditor key={JSON.stringify(content["home.cta"])} saved={content["home.cta"]} busy={busy} onSave={(value) => save("home.cta", value)} />
       <FooterEditor key={JSON.stringify(content.footer)} saved={content.footer} busy={busy} onSave={(value) => save("footer", value)} />
+      <HeroesEditor key={JSON.stringify(content["page.heroes"])} saved={content["page.heroes"]} busy={busy} onSave={(value) => save("page.heroes", value)} />
       <VideosEditor key={JSON.stringify(content["page.videos"])} saved={content["page.videos"]} busy={busy} onSave={(value) => save("page.videos", value)} />
       <PageImagesEditor onUploadImage={onUploadImage} />
     </div>

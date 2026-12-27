@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Reveal } from "../components/Reveal";
-import { TechCanvas } from "../components/TechCanvas";
 import { extractYouTubeVideoId } from "../lib/supabase";
 import { aiProjectHeroImages, type AIProject } from "../lib/aiProjects";
 
@@ -28,57 +26,38 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
 
   return (
     <div className="relative overflow-x-hidden bg-[var(--bg-primary)] text-zinc-300">
-      {/* 01 — HERO */}
-      <section data-theme="dark" className="relative min-h-[70vh] flex items-end overflow-hidden border-b border-white/5 bg-black pt-28 pb-14">
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-black z-10"></div>
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-transparent to-black/60 z-10"></div>
-          <FallbackImage sources={heroImages} alt="" className="w-full h-full object-cover opacity-40 animate-ken-burns" />
-          <TechCanvas />
-        </div>
+      {/* 01 — THE FILM: player on the left, title on the right (stacked on mobile) */}
+      <section id="film" data-theme="dark" className="border-b border-white/5 bg-black pt-[84px] sm:pt-[96px]">
+        <div className="container mx-auto px-6 py-8 md:py-12 grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-12 items-center">
+          <div className="aspect-video w-full border border-white/10 bg-zinc-950 overflow-hidden">
+            {videoId ? (
+              <iframe
+                src={`https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`}
+                title={project.title}
+                className="w-full h-full border-none"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              ></iframe>
+            ) : (
+              <FallbackImage sources={heroImages} alt="" className="w-full h-full object-cover" />
+            )}
+          </div>
 
-        <div className="container mx-auto px-6 relative z-20">
-          <div className="max-w-5xl space-y-6">
+          <div className="space-y-4">
             <button
               onClick={onBackToAIVideo}
               className="inline-flex items-center gap-2 text-[10px] font-mono tracking-[0.25em] text-zinc-400 hover:text-white uppercase transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> AI VIDEO
             </button>
-
-            <Reveal type="mask">
-              <span className="inline-block px-3 py-1 bg-purple-600/10 border border-purple-600/20 text-purple-400 text-[10px] font-mono uppercase tracking-[0.3em] font-bold">
-                {project.meta.join("  /  ")}
-              </span>
-            </Reveal>
-
-            <Reveal type="mask">
-              <h1 className="text-5xl sm:text-7xl lg:text-[110px] font-medium tracking-tighter text-white leading-[0.88] uppercase">
-                {project.title}
-              </h1>
-            </Reveal>
-
-            <Reveal type="fade-up" delay={0.2}>
-              <p className="text-lg md:text-xl text-zinc-400 max-w-3xl leading-relaxed font-light italic font-serif">{project.tagline}</p>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* 02 — THE FILM */}
-      {videoId ? (
-        <section id="film" className="py-16 md:py-24 border-b border-white/5 bg-zinc-950/20">
-          <div className="container mx-auto px-6">
-            <div className="max-w-6xl mx-auto space-y-8">
-              <div className="relative border border-white/10 bg-black aspect-[16/9] overflow-hidden w-full">
-                <iframe
-                  src={`https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`}
-                  title={project.title}
-                  className="w-full h-full border-none"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                ></iframe>
-              </div>
+            <span className="block text-purple-400 text-[10px] font-mono uppercase tracking-[0.25em] font-bold">
+              {project.meta.join("  /  ")}
+            </span>
+            <h1 className="text-4xl sm:text-5xl font-medium tracking-tighter text-white leading-[0.95] uppercase">
+              {project.title}
+            </h1>
+            <p className="text-lg text-zinc-400 leading-relaxed font-light italic font-serif">{project.tagline}</p>
+            {videoId ? (
               <a
                 href={`https://www.youtube.com/watch?v=${videoId}`}
                 target="_blank"
@@ -87,13 +66,13 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
               >
                 WATCH ON YOUTUBE ↗
               </a>
-            </div>
+            ) : null}
           </div>
-        </section>
-      ) : null}
+        </div>
+      </section>
 
       {/* 03 — SYNOPSIS */}
-      <section className="py-16 md:py-24 border-b border-white/5 bg-black">
+      <section className="py-10 md:py-14 border-b border-white/5 bg-black">
         <div className="container mx-auto px-6">
           <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.4fr] gap-12 lg:gap-20">
             <div className="space-y-3">
@@ -112,7 +91,7 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
 
       {/* 04 — HOW WE MADE IT */}
       {project.process.length > 0 ? (
-        <section className="py-16 md:py-24 border-b border-white/5 bg-zinc-950/20">
+        <section className="py-10 md:py-14 border-b border-white/5 bg-zinc-950/20">
           <div className="container mx-auto px-6">
             <div className="max-w-6xl mx-auto space-y-12">
               <div className="space-y-3">
@@ -141,7 +120,7 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
 
       {/* 05 — TOOLS & FACTS */}
       {project.tools.length > 0 || project.facts.length > 0 ? (
-        <section className="py-16 md:py-24 border-b border-white/5 bg-black">
+        <section className="py-10 md:py-14 border-b border-white/5 bg-black">
           <div className="container mx-auto px-6">
             <div className="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-20">
               {project.tools.length > 0 ? (
@@ -176,7 +155,7 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
 
       {/* 06 — GALLERY */}
       {project.gallery.length > 0 ? (
-        <section className="py-16 md:py-24 border-b border-white/5 bg-zinc-950/20">
+        <section className="py-10 md:py-14 border-b border-white/5 bg-zinc-950/20">
           <div className="container mx-auto px-6">
             <div className="max-w-6xl mx-auto space-y-10">
               <div className="space-y-3">
@@ -195,7 +174,7 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
 
       {/* 07 — CREDITS */}
       {project.credits.length > 0 ? (
-        <section className="py-16 md:py-24 border-b border-white/5 bg-black">
+        <section className="py-10 md:py-14 border-b border-white/5 bg-black">
           <div className="container mx-auto px-6">
             <div className="max-w-6xl mx-auto space-y-8">
               <Eyebrow>CREDITS</Eyebrow>
@@ -213,7 +192,7 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
       ) : null}
 
       {/* 08 — CTA */}
-      <section className="py-16 md:py-28 bg-black relative overflow-hidden">
+      <section className="py-12 md:py-16 bg-black relative overflow-hidden">
         <div className="container mx-auto px-6 relative z-20 text-center">
           <div className="max-w-3xl mx-auto space-y-8">
             <Eyebrow>YOUR TURN</Eyebrow>

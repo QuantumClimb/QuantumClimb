@@ -1,6 +1,6 @@
 /** Replaceable pictures on service pages. `file` is the built-in copy used until one is uploaded. */
 export const PAGE_IMAGES = [
-  { slot: "ai-video.hero", page: "AI Video", label: "Hero background, “I have an idea” card", file: "/images/aivideo/create%20the%20impossible.png" },
+  { slot: "ai-video.hero", page: "AI Video", label: "Header (until a video is added), “I have an idea” card", file: "/images/aivideo/create%20the%20impossible.png" },
   { slot: "ai-video.commercial", page: "AI Video", label: "Commercial / advertising", file: "/images/aivideo/product%20commercial.png" },
   { slot: "ai-video.brand-film", page: "AI Video", label: "Brand film / corporate", file: "/images/aivideo/brand%20film.png" },
   { slot: "ai-video.music-video", page: "AI Video", label: "Music video / entertainment", file: "/images/aivideo/music%20video.png" },
@@ -11,7 +11,8 @@ export const PAGE_IMAGES = [
   { slot: "ai-video.automotive", page: "AI Video", label: "Automotive", file: "/images/aivideo/automative%20%20film.png" },
   { slot: "ai-video.post", page: "AI Video", label: "Post-production panels", file: "/images/aivideo/post%20production.png" },
   { slot: "ai-video.cta", page: "AI Video", label: "Bottom call-to-action background", file: "/images/aivideo/final%20cta.png" },
-  { slot: "web-dev.hero", page: "Security, CMS & App Dev", label: "Hero background", file: "/images/Build%20a%20Website%20CTA..png" },
+  { slot: "ai-dubbing.hero", page: "AI Dubbing", label: "Header (until a video is added)", file: "/images/Quantum%20Climb%20%20-Hero%20Visual.png" },
+  { slot: "web-dev.hero", page: "Security, CMS & App Dev", label: "Header (until a video is added)", file: "/images/Build%20a%20Website%20CTA..png" },
   { slot: "web-dev.capabilities", page: "Security, CMS & App Dev", label: "Capabilities panel", file: "/images/webdev/what%20we%20build.png" },
   { slot: "web-dev.philosophy", page: "Security, CMS & App Dev", label: "“The part you can't see” panel", file: "/images/webdev/not%20just%20a%20website.png" },
   { slot: "web-dev.cta", page: "Security, CMS & App Dev", label: "Bottom call-to-action background", file: "/images/webdev/lets%20build%20it.png" },

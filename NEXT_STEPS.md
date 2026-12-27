@@ -28,7 +28,7 @@ The owner is still thinking this through. Start by discussing and agreeing a pla
 
 1. **Attractiveness:** review the whole site visually, desktop and mobile. Connect the Chrome extension first, since none of the recent work has been seen in a browser.
 2. **Flow:** how a visitor moves from the home page to a service to the contact form. Keep the site minimal.
-3. **Intro videos: slots built.** YouTube link per service page, saved in admin tab "Text & Images" (`site_content` row `page.videos`, `src/components/IntroVideo.tsx`), click to play under the page header. The owner uploads to YouTube and pastes the links; a web-sized AI Video intro is at `K:\H DRIVE\Quantum Climb\2027\AI VIDEO\Quantum_Intro_web.mp4`.
+3. **Intro videos: slots built.** YouTube link per service page, saved in admin tab "Text & Images" (`site_content` row `page.videos`, `src/components/ServiceHero.tsx`). The big hero banners are replaced by a compact header: video left, title and text right (stacked on mobile), all editable. The owner wants the site compact with less scrolling. The owner uploads to YouTube and pastes the links; a web-sized AI Video intro is at `K:\H DRIVE\Quantum Climb\2027\AI VIDEO\Quantum_Intro_web.mp4`.
 
 Still open: whether the home page or Our Work also need a video.
 
