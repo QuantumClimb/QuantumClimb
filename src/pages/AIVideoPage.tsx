@@ -17,6 +17,7 @@ import { useSelectedVideo } from "../lib/useSelectedVideo";
 import { aiProjectPath, findAIProjectForVideo, type AIProject } from "../lib/aiProjects";
 import { useVisibility } from "../lib/visibility";
 import { useSiteContent } from "../lib/siteContent";
+import { IntroVideo } from "../components/IntroVideo";
 
 const FALLBACK_AI_VIDEOS: SiteVideo[] = [
   {
@@ -245,6 +246,8 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
           </div>
         </div>
       </section>
+
+      <IntroVideo service="ai-video" />
 
       {/* 02 — FEATURED VIDEO */}
       <section id="featured-video" className="py-16 md:py-24 border-b border-white/5 bg-zinc-950/20">

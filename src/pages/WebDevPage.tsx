@@ -4,6 +4,7 @@ import { Reveal } from "../components/Reveal";
 import type { CaseStudy } from "../lib/caseStudies";
 import { useVisibility } from "../lib/visibility";
 import { useSiteContent } from "../lib/siteContent";
+import { IntroVideo } from "../components/IntroVideo";
 
 type WebDevPageProps = Readonly<{
   onOpenContactModal: () => void;
@@ -78,6 +79,8 @@ export function WebDevPage({ onOpenContactModal, onNavigateWork, caseStudies = [
           </div>
         </div>
       </section>
+
+      <IntroVideo service="web-dev" />
 
       {/* 07 — WHAT WE BUILD */}
       <section className="py-16 md:py-24 border-b border-white/5 bg-zinc-950/20">

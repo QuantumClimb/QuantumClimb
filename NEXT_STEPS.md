@@ -28,12 +28,9 @@ The owner is still thinking this through. Start by discussing and agreeing a pla
 
 1. **Attractiveness:** review the whole site visually, desktop and mobile. Connect the Chrome extension first, since none of the recent work has been seen in a browser.
 2. **Flow:** how a visitor moves from the home page to a service to the contact form. Keep the site minimal.
-3. **An intro video for each section.**
+3. **Intro videos: slots built.** YouTube link per service page, saved in admin tab "Text & Images" (`site_content` row `page.videos`, `src/components/IntroVideo.tsx`), click to play under the page header. The owner uploads to YouTube and pastes the links; a web-sized AI Video intro is at `K:\H DRIVE\Quantum Climb\2027\AI VIDEO\Quantum_Intro_web.mp4`.
 
-To agree with the owner:
-- What counts as a "section": the three service pages only, or also the home page and Our Work?
-- Who makes the videos, how long they are, and whether they play automatically (muted) or on click.
-- Hosting: YouTube (already used for showcase films) or Supabase Storage (bucket `portfolio-videos` exists). Either way, make the video replaceable from admin, probably as a new field in `site_content`.
+Still open: whether the home page or Our Work also need a video.
 
 ## Front page CMS
 **Stage 1, built:** admin tab "Front Page" edits the services heading and three cards (title, text, optional image), the call to action and the footer tagline and offices. Table `site_content` (one row per section, jsonb), `src/lib/siteContent.ts` (defaults + merge), `src/sections/AdminFrontPage.tsx`. Images upload to Supabase Storage; the row holds the URL. The owner must run `supabase/migrations/20261226130000_site_content.sql`. The carousel stays in the "Featured" tab. Card text also feeds the Services page and crawler lists.

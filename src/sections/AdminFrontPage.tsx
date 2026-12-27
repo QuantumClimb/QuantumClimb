@@ -4,6 +4,7 @@ import { useSiteContent, type ContentKey, type SiteContent } from "../lib/siteCo
 import { SERVICES } from "../lib/services";
 import { inputClass, labelClass, smallButton } from "./AdminProjects";
 import { PageImagesEditor } from "./AdminPageImages";
+import { extractYouTubeVideoId } from "../lib/supabase";
 
 type Props = Readonly<{ onUploadImage: (file: File, onProgress?: (progress: number) => void) => Promise<string> }>;
 
@@ -129,6 +130,22 @@ function FooterEditor({ saved, busy, onSave }: SectionProps<"footer">) {
   );
 }
 
+function VideosEditor({ saved, busy, onSave }: SectionProps<"page.videos">) {
+  const [draft, setDraft] = useState(saved);
+  const isBad = (url: string) => url.trim() !== "" && !extractYouTubeVideoId(url);
+  return (
+    <Panel title="Intro videos" busy={busy || Object.values(draft).some(isBad)} onSave={() => onSave(draft)}>
+      <p className="text-xs text-zinc-500">Paste a YouTube link (public or unlisted). Leave a box empty to show no video.</p>
+      {SERVICES.map(({ id, title }) => (
+        <div key={id}>
+          <Field label={title} value={draft[id]} onChange={(url) => setDraft({ ...draft, [id]: url.trim() })} />
+          {isBad(draft[id]) ? <p role="alert" className="mt-1 text-xs text-red-400">That is not a YouTube video link.</p> : null}
+        </div>
+      ))}
+    </Panel>
+  );
+}
+
 export function FrontPageAdminTab({ onUploadImage }: Props) {
   const { content, saveContent } = useSiteContent();
   const [busy, setBusy] = useState(false);
@@ -157,6 +174,7 @@ export function FrontPageAdminTab({ onUploadImage }: Props) {
       <ServicesEditor key={JSON.stringify(content["home.services"])} saved={content["home.services"]} busy={busy} onSave={(value) => save("home.services", value)} onUploadImage={onUploadImage} />
       <CtaEditor key={JSON.stringify(content["home.cta"])} saved={content["home.cta"]} busy={busy} onSave={(value) => save("home.cta", value)} />
       <FooterEditor key={JSON.stringify(content.footer)} saved={content.footer} busy={busy} onSave={(value) => save("footer", value)} />
+      <VideosEditor key={JSON.stringify(content["page.videos"])} saved={content["page.videos"]} busy={busy} onSave={(value) => save("page.videos", value)} />
       <PageImagesEditor onUploadImage={onUploadImage} />
     </div>
   );

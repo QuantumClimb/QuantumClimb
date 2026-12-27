@@ -13,6 +13,8 @@ export type SiteContent = {
   "home.cta": { eyebrow: string; title: string; accent: string; text: string; button: string };
   footer: { tagline: string; offices: Office[] };
   "page.images": Record<ImageSlot, string>;
+  /** YouTube link per service page; empty means no video. */
+  "page.videos": Record<ServiceId, string>;
 };
 
 export type ContentKey = keyof SiteContent;
@@ -20,6 +22,7 @@ export type ContentKey = keyof SiteContent;
 /** Shown until the database answers, and for any section that has never been saved. */
 export const DEFAULT_CONTENT: SiteContent = {
   "page.images": DEFAULT_PAGE_IMAGES,
+  "page.videos": { "ai-video": "", "ai-dubbing": "", "web-dev": "" },
   "home.services": {
     eyebrow: "SERVICES",
     title: "What we do.",
@@ -59,6 +62,7 @@ export function toSiteContent(rows: { key: string; value: unknown }[]): SiteCont
     "home.cta": { ...DEFAULT_CONTENT["home.cta"], ...saved["home.cta"] },
     footer: { ...DEFAULT_CONTENT.footer, ...saved.footer },
     "page.images": { ...DEFAULT_PAGE_IMAGES, ...saved["page.images"] },
+    "page.videos": { ...DEFAULT_CONTENT["page.videos"], ...saved["page.videos"] },
   };
 }
 

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { extractYouTubeVideoId, type SiteVideo } from "../lib/supabase";
 import { useSelectedVideo } from "../lib/useSelectedVideo";
+import { IntroVideo } from "../components/IntroVideo";
 
 const FALLBACK_DUBBING_VIDEOS: SiteVideo[] = [
   {
@@ -248,6 +249,8 @@ export function AIDubbingPage({ onOpenContactModal, onNavigatePortfolio, siteVid
           </div>
         </div>
       </section>
+
+      <IntroVideo service="ai-dubbing" />
 
       {/* 02 — FEATURED POC & CASE STUDY */}
       <section id="featured-poc" className="py-16 md:py-24 border-b border-white/5 bg-zinc-950/20">
