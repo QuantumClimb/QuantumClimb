@@ -1,6 +1,6 @@
 import { ArrowLeft } from "lucide-react";
+import { MediaHero, heroTitleClass } from "../components/MediaHero";
 import { Reveal } from "../components/Reveal";
-import { TechCanvas } from "../components/TechCanvas";
 import { ProductActions } from "../components/ProductActions";
 import { FinalCTA } from "../sections/ClosureSections";
 import { PRODUCT_STATUS_LABELS, type Product } from "../lib/products";
@@ -15,37 +15,28 @@ type ProductPageProps = Readonly<{
 export function ProductPage({ product, onOpenContactModal, onBackToProducts }: ProductPageProps) {
   return (
     <div className="relative overflow-x-hidden bg-[var(--bg-primary)] text-zinc-300">
-      <section data-theme="dark" className="relative min-h-[60vh] flex items-end overflow-hidden border-b border-white/5 bg-black pt-28 pb-14">
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-black z-10" />
-          {product.image ? <img src={product.image} alt="" className="w-full h-full object-cover opacity-30" /> : null}
-          <TechCanvas />
+      <MediaHero media={product.image ? <img src={product.image} alt="" className="w-full h-full object-cover" /> : null}>
+        <button
+          onClick={onBackToProducts}
+          className="inline-flex items-center gap-2 text-[10px] font-mono tracking-[0.25em] text-zinc-400 hover:text-white uppercase transition-colors cursor-pointer"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" /> PRODUCTS
+        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          {product.badge || product.category ? (
+            <span className="inline-block px-3 py-1 bg-purple-600/10 border border-purple-600/20 text-purple-400 text-[10px] font-mono uppercase tracking-[0.3em] font-bold">
+              {product.badge || product.category}
+            </span>
+          ) : null}
+          {product.status !== "available" ? (
+            <span className="px-3 py-1 border border-amber-400/30 bg-amber-400/10 text-amber-300 text-[10px] font-mono uppercase tracking-[0.3em]">{PRODUCT_STATUS_LABELS[product.status]}</span>
+          ) : null}
         </div>
-        <div className="container mx-auto px-6 relative z-20">
-          <div className="max-w-5xl space-y-6">
-            <button
-              onClick={onBackToProducts}
-              className="inline-flex items-center gap-2 text-[10px] font-mono tracking-[0.25em] text-zinc-400 hover:text-white uppercase transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" /> PRODUCTS
-            </button>
-            <div className="flex flex-wrap items-center gap-3">
-              {product.badge || product.category ? (
-                <span className="inline-block px-3 py-1 bg-purple-600/10 border border-purple-600/20 text-purple-400 text-[10px] font-mono uppercase tracking-[0.3em] font-bold">
-                  {product.badge || product.category}
-                </span>
-              ) : null}
-              {product.status !== "available" ? (
-                <span className="px-3 py-1 border border-amber-400/30 bg-amber-400/10 text-amber-300 text-[10px] font-mono uppercase tracking-[0.3em]">{PRODUCT_STATUS_LABELS[product.status]}</span>
-              ) : null}
-            </div>
-            <h1 className="text-5xl sm:text-7xl lg:text-[96px] font-medium tracking-tighter text-white leading-[0.9] uppercase">{product.name}</h1>
-            {product.headline ? <p className="text-xl sm:text-2xl font-semibold text-zinc-100 uppercase tracking-tight max-w-3xl">{product.headline}</p> : null}
-            {product.tagline ? <p className="text-lg text-zinc-300 font-light max-w-2xl leading-relaxed">{product.tagline}</p> : null}
-            <ProductActions product={product} onOpenContact={onOpenContactModal} />
-          </div>
-        </div>
-      </section>
+        <h1 className={heroTitleClass}>{product.name}</h1>
+        {product.headline ? <p className="text-lg font-semibold text-zinc-100 uppercase tracking-tight">{product.headline}</p> : null}
+        {product.tagline ? <p className="text-base text-zinc-400 font-light leading-relaxed">{product.tagline}</p> : null}
+        <ProductActions product={product} onOpenContact={onOpenContactModal} />
+      </MediaHero>
 
       {product.description.length > 0 || product.facts.length > 0 ? (
         <section className="container mx-auto px-6 py-16 sm:py-24">

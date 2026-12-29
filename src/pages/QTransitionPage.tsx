@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
+import { MediaHero, heroTitleClass } from "../components/MediaHero";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  ArrowRight, Play, ShoppingCart, ChevronDown,
+  ArrowRight, Play, ShoppingCart,
   Zap, Activity, Music, Sliders, Cpu, Layers,
   BarChart2, CheckCircle, Monitor, Package,
   Users, Volume2, GitMerge, Repeat, SkipForward,
@@ -118,15 +119,6 @@ function PurchaseModal({ onClose }: { onClose: () => void }) {
 
 export function QTransitionPage({ onNavigateProducts }: QTransitionPageProps) {
   const [isPurchaseOpen, setIsPurchaseOpen] = useState(false);
-  const heroImgRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = heroImgRef.current;
-    if (!el) return;
-    const onScroll = () => { el.style.transform = `translateY(${window.scrollY * 0.22}px)`; };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   const openPurchase = () => setIsPurchaseOpen(true);
   const closePurchase = () => setIsPurchaseOpen(false);
@@ -135,55 +127,29 @@ export function QTransitionPage({ onNavigateProducts }: QTransitionPageProps) {
     <>
       <div className="bg-black text-zinc-300 min-h-screen overflow-x-hidden">
 
-        {/* S1: HERO */}
-        <section id="qt-hero" data-theme="dark" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black" aria-label="Q Transition hero">
-          <div ref={heroImgRef} className="absolute inset-0 scale-110 will-change-transform">
-            <img src="/images/q-transition/qt-hero-windowed.png" alt="Q Transition application interface" className="w-full h-full object-cover object-center" loading="eager" />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/55 to-black/95" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/25 to-black/90" />
+        {/* S1: HEADER */}
+        <MediaHero media={<img src="/images/q-transition/qt-hero-windowed.png" alt="Q Transition application interface" className="w-full h-full object-cover" />}>
+          <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-purple-400">QUANTUM CLIMB AUDIO</span>
+          <h1 className={heroTitleClass}>
+            Q Transition <span className="text-zinc-500 italic font-serif">keep music moving.</span>
+          </h1>
+          <p className="text-base text-zinc-400 leading-relaxed font-light">
+            A smart desktop music player built for seamless playback, intelligent track analysis and assisted transitions.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {["VERSION 0.1", "WINDOWS", "STANDALONE APPLICATION"].map((b) => (
+              <span key={b} className="px-3 py-1 border border-white/20 bg-white/5 text-xs font-mono text-zinc-300 tracking-widest uppercase">{b}</span>
+            ))}
           </div>
-          <div className="absolute bottom-0 left-0 right-0 h-28 pointer-events-none">
-            <WaveformSVG className="w-full h-full opacity-15" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent" />
+          <div className="flex flex-col sm:flex-row gap-3">
+            <button id="qt-hero-buy-btn" onClick={openPurchase} className="px-6 py-4 bg-white text-black hover:bg-purple-500 hover:text-white font-bold text-xs tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-3 cursor-pointer">
+              <ShoppingCart className="w-4 h-4" /> BUY Q TRANSITION
+            </button>
+            <a href="#qt-video" id="qt-hero-watch-btn" className="px-6 py-4 border border-white/25 bg-white/5 text-white hover:bg-white/10 font-bold text-xs tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-3">
+              <Play className="w-4 h-4" /> WATCH IT IN ACTION
+            </a>
           </div>
-          <div className="relative z-10 px-6 sm:px-10 lg:px-12 max-w-6xl mx-auto w-full text-center pt-32 pb-24">
-            <Reveal type="fade-up">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-black/70 border border-purple-500/30 backdrop-blur-md text-purple-400 text-xs font-mono tracking-widest uppercase mb-8">
-                <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
-                QUANTUM CLIMB AUDIO
-              </div>
-            </Reveal>
-            <Reveal type="fade-up" delay={0.08}>
-              <h1 className="text-[clamp(3.5rem,13vw,10rem)] font-black text-white uppercase tracking-[-0.04em] leading-[0.88] mb-6">Q TRANSITION</h1>
-            </Reveal>
-            <Reveal type="fade-up" delay={0.16}>
-              <div className="text-[clamp(0.85rem,2.5vw,1.5rem)] font-bold text-zinc-200 uppercase tracking-[0.15em] mb-8 leading-tight">THE SMARTER WAY TO KEEP MUSIC MOVING.</div>
-            </Reveal>
-            <Reveal type="fade-up" delay={0.22}>
-              <p className="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto leading-relaxed mb-10 font-light">
-                A smart desktop music player built for seamless playback, intelligent track analysis and assisted transitions.
-              </p>
-            </Reveal>
-            <Reveal type="fade-up" delay={0.28}>
-              <div className="flex flex-wrap items-center justify-center gap-3 mb-10">
-                {["VERSION 0.1", "WINDOWS", "STANDALONE APPLICATION"].map((b) => (
-                  <span key={b} className="px-3 py-1 border border-white/20 bg-white/5 text-xs font-mono text-zinc-300 tracking-widest uppercase backdrop-blur-sm">{b}</span>
-                ))}
-              </div>
-            </Reveal>
-            <Reveal type="fade-up" delay={0.34}>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <button id="qt-hero-buy-btn" onClick={openPurchase} className="px-10 py-4 bg-white text-black hover:bg-purple-500 hover:text-white font-bold text-sm tracking-widest uppercase transition-all duration-300 flex items-center gap-3 cursor-pointer">
-                  <ShoppingCart className="w-4 h-4" /> BUY Q TRANSITION
-                </button>
-                <a href="#qt-video" id="qt-hero-watch-btn" className="px-10 py-4 border border-white/25 bg-white/5 text-white hover:bg-white/10 font-bold text-sm tracking-widest uppercase transition-all duration-300 flex items-center gap-3">
-                  <Play className="w-4 h-4" /> WATCH IT IN ACTION
-                </a>
-              </div>
-            </Reveal>
-          </div>
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 text-zinc-600 animate-bounce"><ChevronDown className="w-5 h-5" /></div>
-        </section>
+        </MediaHero>
 
         {/* S2: CORE IDEA */}
         <section id="qt-core-idea" className="relative py-28 sm:py-40 border-b border-white/5 overflow-hidden bg-black">

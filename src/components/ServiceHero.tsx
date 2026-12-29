@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Play } from "lucide-react";
+import { MediaHero, heroTitleClass } from "./MediaHero";
 import { useSiteContent } from "../lib/siteContent";
 import type { ServiceId } from "../lib/services";
 import { extractYouTubeVideoId } from "../lib/supabase";
@@ -48,23 +49,18 @@ export function ServiceHero({ service, onStart }: Readonly<{ service: ServiceId;
   }
 
   return (
-    <section data-theme="dark" className="border-b border-white/5 bg-black pt-[84px] sm:pt-[96px]">
-      <div className="container mx-auto px-6 py-8 md:py-12 grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:gap-12 items-center">
-        <div className="aspect-video w-full border border-white/10 bg-zinc-950 overflow-hidden">{media}</div>
-        <div className="space-y-5">
-          <h1 className="text-4xl sm:text-5xl xl:text-6xl font-medium tracking-tighter text-white leading-[0.95] uppercase">
-            {title} {accent ? <span className="text-zinc-500 italic font-serif">{accent}</span> : null}
-          </h1>
-          <p className="text-base text-zinc-400 leading-relaxed font-light">{text}</p>
-          <button
-            type="button"
-            onClick={onStart}
-            className="w-full sm:w-auto px-8 py-4 bg-white text-black font-semibold tracking-tight hover:bg-purple-600 hover:text-white transition-all duration-300 uppercase text-xs border border-white cursor-pointer"
-          >
-            START A PROJECT →
-          </button>
-        </div>
-      </div>
-    </section>
+    <MediaHero media={media}>
+      <h1 className={heroTitleClass}>
+        {title} {accent ? <span className="text-zinc-500 italic font-serif">{accent}</span> : null}
+      </h1>
+      <p className="text-base text-zinc-400 leading-relaxed font-light">{text}</p>
+      <button
+        type="button"
+        onClick={onStart}
+        className="w-full sm:w-auto px-8 py-4 bg-white text-black font-semibold tracking-tight hover:bg-purple-600 hover:text-white transition-all duration-300 uppercase text-xs border border-white cursor-pointer"
+      >
+        START A PROJECT →
+      </button>
+    </MediaHero>
   );
 }

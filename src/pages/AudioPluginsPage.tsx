@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { TechCanvas } from "../components/TechCanvas";
+import { MediaHero, heroTitleClass } from "../components/MediaHero";
 import { Reveal } from "../components/Reveal";
 import { 
   ArrowRight, 
@@ -337,94 +337,32 @@ export function AudioPluginsPage({ onOpenContactModal }: AudioPluginsPageProps) 
 
   return (
     <div className="relative overflow-x-hidden bg-black text-zinc-300">
-      {/* 01. HERO SECTION */}
-      <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden border-b border-white/5 bg-black pt-28 pb-20 md:pt-36 md:pb-28">
-        {/* Environmental Glow & Technical Backdrop */}
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-purple-900/15 rounded-full blur-[140px]" />
-          <div className="absolute top-1/3 right-1/4 w-[500px] h-[500px] bg-amber-600/10 rounded-full blur-[140px]" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-transparent to-black z-10" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.012)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.012)_1px,transparent_1px)] bg-[size:40px_40px] z-10 opacity-60" />
-          <TechCanvas />
+      {/* 01. HEADER */}
+      <MediaHero media={<img src="/images/Audio plugins/qhuman_cover1.png" alt="Q HUMAN Vocal Processing VST3 Plugin by Quantum Climb" className="w-full h-full object-cover" />}>
+        <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-purple-400">QUANTUM CLIMB / AUDIO TECHNOLOGY</span>
+        <h1 className={heroTitleClass}>
+          Q Human <span className="text-zinc-500 italic font-serif">make the voice feel human.</span>
+        </h1>
+        <p className="text-base text-zinc-400 leading-relaxed font-light">
+          A focused vocal processing environment created to reduce the rigid, metallic and overly perfect qualities often heard in AI generated, dubbed and heavily edited voices.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <button
+            onClick={() => scrollToSection("interface-section")}
+            className="px-6 py-4 bg-white text-black font-semibold tracking-tight hover:bg-purple-600 hover:text-white transition-all duration-300 uppercase text-xs flex items-center justify-center gap-2 border border-white cursor-pointer"
+          >
+            EXPLORE Q HUMAN <ArrowDown className="w-4 h-4" />
+          </button>
+          <a
+            href="/docs/Q_HUMAN_Product_Catalogue_and_User_Guide.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-6 py-4 border border-white/20 text-white font-semibold tracking-tight hover:border-white hover:bg-white/5 transition-all duration-300 uppercase text-xs flex items-center justify-center gap-2"
+          >
+            VIEW PRODUCT GUIDE <ExternalLink className="w-3.5 h-3.5" />
+          </a>
         </div>
-
-        <div className="container mx-auto px-6 relative z-20 text-center">
-          <div className="max-w-5xl mx-auto">
-            {/* Eyebrow */}
-            <Reveal type="mask" className="mb-6">
-              <span className="inline-flex items-center gap-2 px-3 py-1 bg-purple-600/10 border border-purple-500/20 text-purple-400 text-[10px] font-mono uppercase tracking-[0.3em] font-semibold">
-                <Sliders className="w-3 h-3 text-purple-400" />
-                QUANTUM CLIMB / AUDIO TECHNOLOGY
-              </span>
-            </Reveal>
-
-            {/* Product Name & Editorial Statement */}
-            <Reveal type="mask" className="mb-4">
-              <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-bold tracking-tighter text-white uppercase leading-[0.9]">
-                Q HUMAN
-              </h1>
-            </Reveal>
-
-            <Reveal type="fade-up" delay={0.1} className="mb-6">
-              <p className="text-xl sm:text-2xl md:text-3xl font-light text-zinc-200 tracking-tight max-w-3xl mx-auto">
-                MAKE THE VOICE <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-zinc-100 to-amber-300 font-medium">FEEL HUMAN.</span>
-              </p>
-            </Reveal>
-
-            {/* Supporting Copy */}
-            <Reveal type="fade-up" delay={0.2} className="mb-10">
-              <p className="text-base sm:text-lg text-zinc-400 max-w-3xl mx-auto leading-relaxed font-light">
-                A focused vocal processing environment created to reduce the rigid, metallic and overly perfect qualities often heard in AI generated, dubbed and heavily edited voices.
-              </p>
-            </Reveal>
-
-            {/* Primary & Secondary CTAs */}
-            <Reveal type="fade-up" delay={0.3} className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
-              <button
-                onClick={() => scrollToSection("interface-section")}
-                className="w-full sm:w-auto px-8 py-4 bg-white text-black font-semibold tracking-tight hover:bg-purple-600 hover:text-white transition-all duration-300 uppercase text-xs flex items-center justify-center gap-2 border border-white cursor-pointer"
-              >
-                EXPLORE Q HUMAN <ArrowDown className="w-4 h-4" />
-              </button>
-
-              <a
-                href="/docs/Q_HUMAN_Product_Catalogue_and_User_Guide.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto px-8 py-4 bg-transparent border border-white/20 text-white font-semibold tracking-tight hover:border-white hover:bg-white/5 transition-all duration-300 uppercase text-xs flex items-center justify-center gap-2 cursor-pointer"
-              >
-                VIEW PRODUCT GUIDE <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </Reveal>
-
-            {/* Hero Product Visual Display */}
-            <Reveal type="fade-up" delay={0.4} className="relative max-w-4xl mx-auto">
-              <div className="relative rounded-sm overflow-hidden border border-white/10 shadow-[0_20px_80px_-15px_rgba(147,51,234,0.25)] group bg-zinc-950">
-                <img
-                  src="/images/Audio plugins/qhuman_cover1.png"
-                  alt="Q HUMAN Vocal Processing VST3 Plugin by Quantum Climb"
-                  width={1920}
-                  height={1080}
-                  className="w-full h-auto object-contain brightness-105 transition-transform duration-700 group-hover:scale-[1.01]"
-                  loading="eager"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-              <div className="mt-4 flex items-center justify-between text-[11px] font-mono text-zinc-500 uppercase tracking-wider px-2">
-                <span className="flex items-center gap-1.5 text-purple-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
-                  BEFORE: RAW VOCAL SIGNAL
-                </span>
-                <span className="text-zinc-600 hidden sm:inline">WINDOWS VST3 ARCHITECTURE</span>
-                <span className="flex items-center gap-1.5 text-amber-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                  AFTER: HUMANISED OUTPUT
-                </span>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
+      </MediaHero>
 
       {/* 02. PRODUCT INTRODUCTION (THE PROBLEM & THE APPROACH) */}
       <section className="py-24 md:py-36 bg-zinc-950 border-b border-white/5 relative">

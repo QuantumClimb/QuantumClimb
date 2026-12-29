@@ -27,7 +27,7 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
   return (
     <div className="relative overflow-x-hidden bg-[var(--bg-primary)] text-zinc-300">
       {/* 01 — THE FILM: player on the left, title on the right (stacked on mobile) */}
-      <section id="film" data-theme="dark" className="border-b border-white/5 bg-black pt-[84px] sm:pt-[96px]">
+      <section id="film" className="border-b border-white/5 bg-black pt-[84px] sm:pt-[96px]">
         <div className="container mx-auto px-6 py-8 md:py-12 grid gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-12 items-center">
           <div className="aspect-video w-full border border-white/10 bg-zinc-950 overflow-hidden">
             {videoId ? (

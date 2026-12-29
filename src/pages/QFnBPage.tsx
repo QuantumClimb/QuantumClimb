@@ -1,4 +1,5 @@
 import { Reveal } from "../components/Reveal";
+import { MediaHero, heroTitleClass } from "../components/MediaHero";
 import { 
   ArrowRight, 
   ExternalLink, 
@@ -24,7 +25,7 @@ export function QFnBPage({
   onNavigateQFnBDemo,
 }: QFnBPageProps) {
   return (
-    <div className="pt-28 sm:pt-36 bg-black min-h-screen text-zinc-300">
+    <div className="bg-black min-h-screen text-zinc-300">
       {/* Background Ambience Grid */}
       <div className="fixed inset-0 pointer-events-none z-0 opacity-[0.03]">
         <div 
@@ -37,108 +38,36 @@ export function QFnBPage({
       </div>
 
       {/* ==================================================================== */}
-      {/* SECTION 1: HERO HEADER — HOSPITALITY FIRST (60% SCENE / 40% COPY)     */}
+      {/* SECTION 1: HEADER                                                    */}
       {/* ==================================================================== */}
-      <section className="relative px-6 sm:px-10 lg:px-12 py-12 sm:py-20 max-w-7xl mx-auto z-10 border-b border-white/5">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          
-          {/* Left Side: Headlines & Positioning */}
-          <div className="lg:col-span-6 space-y-6">
-            <Reveal type="fade-up">
-              <div className="flex items-center gap-2 mb-2">
-                <button 
-                  onClick={onNavigateProducts}
-                  className="text-xs font-mono text-zinc-500 hover:text-zinc-300 uppercase tracking-widest transition-colors cursor-pointer"
-                >
-                  QUANTUM CLIMB PRODUCTS
-                </button>
-                <span className="text-zinc-600 font-mono text-xs">/</span>
-                <span className="text-purple-400 font-mono text-xs tracking-widest uppercase font-semibold">
-                  HOSPITALITY TECHNOLOGY
-                </span>
-              </div>
-            </Reveal>
-
-            <Reveal type="fade-up" delay={0.1}>
-              <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-5xl sm:text-7xl font-black text-white tracking-tight uppercase">
-                  Q F&B
-                </h1>
-                <span className="px-3 py-1 bg-purple-500/10 border border-purple-500/30 text-purple-300 text-xs font-mono tracking-widest uppercase">
-                  PLATFORM PREVIEW
-                </span>
-                <span className="text-xs font-mono text-zinc-500 uppercase tracking-widest block w-full sm:w-auto">
-                  RESTAURANT OPERATIONS & GUEST GROWTH PLATFORM
-                </span>
-              </div>
-            </Reveal>
-
-            <Reveal type="fade-up" delay={0.15}>
-              <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white uppercase leading-tight">
-                THE OPERATING LAYER <br className="hidden sm:inline" />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-200 to-purple-400">
-                  BEHIND BETTER HOSPITALITY.
-                </span>
-              </h2>
-            </Reveal>
-
-            <Reveal type="fade-up" delay={0.2}>
-              <p className="text-lg sm:text-xl font-bold text-zinc-200 uppercase tracking-tight">
-                MANAGE THE FLOOR. KNOW THE GUEST. GROW THE BUSINESS.
-              </p>
-            </Reveal>
-
-            <Reveal type="fade-up" delay={0.25}>
-              <p className="text-base text-zinc-400 leading-relaxed font-light">
-                Q F&B is a restaurant operations and guest growth platform designed to connect reservations, tables, guest relationships, offers and business insights in one focused environment.
-              </p>
-            </Reveal>
-
-            {/* Primary Action Buttons */}
-            <Reveal type="fade-up" delay={0.3}>
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
-                <button
-                  onClick={onNavigateQFnBDemo}
-                  className="px-8 py-4 bg-white text-black hover:bg-purple-500 hover:text-white font-bold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 cursor-pointer text-center"
-                >
-                  REQUEST A PRIVATE DEMO
-                </button>
-
-                <a
-                  href="https://qrestobar.vercel.app/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-8 py-4 border border-white/20 bg-white/5 hover:bg-white hover:text-black text-white font-bold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 inline-flex items-center justify-center gap-2 text-center"
-                >
-                  <span>VIEW Q RESTOBAR</span>
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              </div>
-            </Reveal>
-          </div>
-
-          {/* Right Side: Hero Hospitality Atmosphere (60% weight) */}
-          <div className="lg:col-span-6">
-            <Reveal type="fade-up" delay={0.2}>
-              <div className="relative border border-white/10 bg-zinc-950 overflow-hidden group hover:border-purple-500/30 transition-all duration-500">
-                <img 
-                  src="/images/q-fnb/1restaurant_host_station_dashboard.png" 
-                  alt="Q F&B Host Station in Premium Restaurant Environment" 
-                  className="w-full h-auto object-cover group-hover:scale-103 transition-transform duration-700"
-                />
-                <div className="absolute top-3 left-3 px-2.5 py-1 bg-black/80 border border-white/10 text-[10px] font-mono text-purple-300 uppercase">
-                  OPERATIONAL ENVIRONMENT
-                </div>
-                <div className="absolute bottom-3 left-3 right-3 p-3 bg-black/85 backdrop-blur-sm border border-white/10 text-xs font-mono text-zinc-300 flex items-center justify-between">
-                  <span>HOST STATION // Live Floor & Booking Overview</span>
-                  <span className="text-purple-400 font-bold text-[10px]">PLATFORM PREVIEW</span>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-
+      <MediaHero media={<img src="/images/q-fnb/1restaurant_host_station_dashboard.png" alt="Q F&B Host Station in Premium Restaurant Environment" className="w-full h-full object-cover" />}>
+        <div className="flex flex-wrap items-center gap-2">
+          <button onClick={onNavigateProducts} className="text-[10px] font-mono text-zinc-500 hover:text-zinc-300 uppercase tracking-widest transition-colors cursor-pointer">
+            QUANTUM CLIMB PRODUCTS
+          </button>
+          <span className="text-zinc-600 font-mono text-xs">/</span>
+          <span className="text-purple-400 font-mono text-[10px] tracking-widest uppercase font-semibold">HOSPITALITY TECHNOLOGY</span>
         </div>
-      </section>
+        <h1 className={heroTitleClass}>
+          Q F&B <span className="text-zinc-500 italic font-serif">behind better hospitality.</span>
+        </h1>
+        <p className="text-base text-zinc-400 leading-relaxed font-light">
+          A restaurant operations and guest growth platform that connects reservations, tables, guest relationships, offers and business insights in one focused environment.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <button onClick={onNavigateQFnBDemo} className="px-6 py-4 bg-white text-black hover:bg-purple-500 hover:text-white font-bold text-xs tracking-wider uppercase transition-all duration-300 cursor-pointer text-center">
+            REQUEST A PRIVATE DEMO
+          </button>
+          <a
+            href="https://qrestobar.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-6 py-4 border border-white/20 bg-white/5 hover:bg-white hover:text-black text-white font-bold text-xs tracking-wider uppercase transition-all duration-300 inline-flex items-center justify-center gap-2 text-center"
+          >
+            VIEW Q RESTOBAR <ExternalLink className="w-4 h-4" />
+          </a>
+        </div>
+      </MediaHero>
 
       {/* ==================================================================== */}
       {/* SECTION 2: THE PROBLEM WITH RESTAURANT SERVICE CONTEXT               */}

@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { MediaHero, heroTitleClass } from "../components/MediaHero";
 import { Reveal } from "../components/Reveal";
-import { TechCanvas } from "../components/TechCanvas";
 import { FinalCTA } from "../sections/ClosureSections";
 import { caseStudyPath, type CaseStudy } from "../lib/caseStudies";
 
@@ -31,39 +31,28 @@ export function CaseStudyPage({ study, others, onOpenContactModal, onBack, onOpe
 
   return (
     <div className="relative overflow-x-hidden bg-[var(--bg-primary)] text-zinc-300">
-      <section data-theme="dark" className="relative flex min-h-[60vh] items-end overflow-hidden border-b border-white/5 bg-black pb-14 pt-28">
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/80 via-black/40 to-black" />
-          {study.heroImage ? <img src={study.heroImage} alt="" className="h-full w-full object-cover opacity-35" /> : null}
-          <TechCanvas />
-        </div>
-        <div className="container relative z-20 mx-auto px-6">
-          <div className="max-w-5xl space-y-6">
-            <button onClick={onBack} className="inline-flex cursor-pointer items-center gap-2 text-[10px] font-mono uppercase tracking-[0.25em] text-zinc-400 transition-colors hover:text-white">
-              <ArrowLeft className="h-3.5 w-3.5" /> OUR WORK
-            </button>
-            {meta.length > 0 ? (
-              <span className="inline-block border border-purple-600/20 bg-purple-600/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.3em] text-purple-400">{meta.join("  /  ")}</span>
-            ) : null}
-            <h1 className="text-5xl font-medium uppercase leading-[0.9] tracking-tighter text-white sm:text-7xl lg:text-[96px]">{study.title}</h1>
-            {study.tagline ? <p className="max-w-3xl text-xl font-light leading-relaxed text-zinc-200">{study.tagline}</p> : null}
-            {study.services.length > 0 ? (
-              <div className="flex flex-wrap gap-2">
-                {study.services.map((service) => (
-                  <span key={service} className="border border-white/15 px-3 py-1 text-[11px] font-mono uppercase tracking-wider text-zinc-300">
-                    {service}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-            {study.liveUrl ? (
-              <a href={study.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-white px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-black transition-colors hover:bg-purple-500 hover:text-white">
-                Visit live site <ArrowUpRight className="h-4 w-4" />
-              </a>
-            ) : null}
+      <MediaHero media={study.heroImage ? <img src={study.heroImage} alt="" className="h-full w-full object-cover object-top" /> : null}>
+        <button onClick={onBack} className="inline-flex cursor-pointer items-center gap-2 text-[10px] font-mono uppercase tracking-[0.25em] text-zinc-400 transition-colors hover:text-white">
+          <ArrowLeft className="h-3.5 w-3.5" /> OUR WORK
+        </button>
+        {meta.length > 0 ? <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-purple-400">{meta.join("  /  ")}</span> : null}
+        <h1 className={heroTitleClass}>{study.title}</h1>
+        {study.tagline ? <p className="text-base font-light leading-relaxed text-zinc-300">{study.tagline}</p> : null}
+        {study.services.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {study.services.map((service) => (
+              <span key={service} className="border border-white/15 px-3 py-1 text-[11px] font-mono uppercase tracking-wider text-zinc-300">
+                {service}
+              </span>
+            ))}
           </div>
-        </div>
-      </section>
+        ) : null}
+        {study.liveUrl ? (
+          <a href={study.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-white px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-black transition-colors hover:bg-purple-500 hover:text-white">
+            Visit live site <ArrowUpRight className="h-4 w-4" />
+          </a>
+        ) : null}
+      </MediaHero>
 
       {study.results.length > 0 ? (
         <section className="border-b border-white/5 bg-zinc-950/60">

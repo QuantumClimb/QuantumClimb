@@ -1,5 +1,5 @@
 import { Reveal } from "../components/Reveal";
-import { TechCanvas } from "../components/TechCanvas";
+import { MediaHero, heroTitleClass } from "../components/MediaHero";
 import { FinalCTA } from "../sections/ClosureSections";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { SERVICES, type ServiceId } from "../lib/services";
@@ -55,7 +55,7 @@ export function ServicesPage({
   ];
 
   return (
-    <div className="pt-[84px] sm:pt-[96px] bg-black min-h-screen text-zinc-300">
+    <div className="bg-black min-h-screen text-zinc-300">
       {/* Background Ambience */}
       <div className="fixed inset-0 pointer-events-none z-0 opacity-[0.03]">
         <div 
@@ -67,50 +67,13 @@ export function ServicesPage({
         />
       </div>
 
-      {/* Hero Section */}
-      <section data-theme="dark" className="relative border-b border-white/10 overflow-hidden bg-black group z-10">
-        {/* Background Visual and Overlays */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-zinc-950/60 to-black z-10" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_left_center,_var(--tw-gradient-stops))] from-black/90 via-black/60 to-transparent z-10" />
-          <div className="absolute inset-0 bg-gradient-to-r from-purple-950/20 via-transparent to-zinc-950/20 pointer-events-none z-10" />
-          <img 
-            src="/images/Quantum Climb  -Hero Visual.png" 
-            alt="Quantum Climb Services" 
-            className="w-full h-full object-cover opacity-25 brightness-110"
-            referrerPolicy="no-referrer"
-          />
-          <TechCanvas />
-        </div>
-
-        {/* Hero Content */}
-        <div className="relative z-10 px-6 sm:px-10 lg:px-12 py-20 sm:py-28 lg:py-36 max-w-7xl mx-auto">
-          <Reveal type="fade-up">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-black/60 border border-purple-500/30 backdrop-blur-md text-purple-400 text-xs font-mono tracking-widest uppercase mb-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse" />
-              QUANTUM CLIMB / SERVICES
-            </div>
-          </Reveal>
-
-          <Reveal type="fade-up" delay={0.1}>
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white uppercase max-w-4xl leading-[1.05] mb-8">
-              WHAT WE DO <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-300 to-purple-400">
-                FOR CLIENTS.
-              </span>
-            </h1>
-          </Reveal>
-
-          <Reveal type="fade-up" delay={0.2}>
-            <p className="text-lg sm:text-xl text-zinc-300 max-w-2xl leading-relaxed mb-6 font-light drop-shadow-sm">
-              AI video production, AI dubbing and voice localization, and security, CMS and app development.
-            </p>
-            <div className="text-xs font-mono text-zinc-400 uppercase tracking-widest">
-              End-to-End Creative Technology & Engineering
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <MediaHero media={<img src="/images/Quantum Climb  -Hero Visual.png" alt="" className="w-full h-full object-cover" />}>
+        <span className="block text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-purple-400">QUANTUM CLIMB / SERVICES</span>
+        <h1 className={heroTitleClass}>
+          What we do <span className="text-zinc-500 italic font-serif">for clients.</span>
+        </h1>
+        <p className="text-base text-zinc-400 leading-relaxed font-light">AI video production, AI dubbing and voice localization, and security, CMS and app development.</p>
+      </MediaHero>
 
       {/* Services List / Gateway Cards */}
       <section className="px-6 sm:px-10 lg:px-12 py-16 sm:py-24 max-w-7xl mx-auto z-10 relative">
