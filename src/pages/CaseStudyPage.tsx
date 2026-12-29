@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { MediaHero, heroTitleClass } from "../components/MediaHero";
 import { Reveal } from "../components/Reveal";
+import { ScreenshotGallery } from "../components/ScreenshotGallery";
 import { FinalCTA } from "../sections/ClosureSections";
 import { caseStudyPath, type CaseStudy } from "../lib/caseStudies";
 
@@ -12,8 +13,8 @@ type CaseStudyPageProps = Readonly<{
   onOpenStudy: (slug: string) => void;
 }>;
 
-function Eyebrow({ children }: Readonly<{ children: string }>) {
-  return <span className="mb-4 block text-[10px] font-mono uppercase tracking-[0.3em] text-purple-400">{children}</span>;
+function Heading({ children }: Readonly<{ children: string }>) {
+  return <h2 className="mb-5 text-3xl font-medium uppercase tracking-tight text-white sm:text-4xl">{children}</h2>;
 }
 
 function Paragraphs({ items }: Readonly<{ items: string[] }>) {
@@ -71,7 +72,7 @@ export function CaseStudyPage({ study, others, onOpenContactModal, onBack, onOpe
         {study.overview.length > 0 ? (
           <Reveal type="fade-up">
             <div className="max-w-3xl">
-              <Eyebrow>OVERVIEW</Eyebrow>
+              <Heading>Overview</Heading>
               <Paragraphs items={study.overview} />
             </div>
           </Reveal>
@@ -81,13 +82,13 @@ export function CaseStudyPage({ study, others, onOpenContactModal, onBack, onOpe
           <div className="grid gap-12 lg:grid-cols-2">
             {study.challenge.length > 0 ? (
               <Reveal type="fade-up">
-                <Eyebrow>THE CHALLENGE</Eyebrow>
+                <Heading>The challenge</Heading>
                 <Paragraphs items={study.challenge} />
               </Reveal>
             ) : null}
             {study.solution.length > 0 ? (
               <Reveal type="fade-up">
-                <Eyebrow>THE SOLUTION</Eyebrow>
+                <Heading>The solution</Heading>
                 <Paragraphs items={study.solution} />
               </Reveal>
             ) : null}
@@ -96,7 +97,7 @@ export function CaseStudyPage({ study, others, onOpenContactModal, onBack, onOpe
 
         {study.capabilities.length > 0 ? (
           <div>
-            <Eyebrow>WHAT WE BUILT</Eyebrow>
+            <Heading>What we built</Heading>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {study.capabilities.map((capability) => (
                 <div key={capability.title} className="border border-white/10 bg-zinc-950/60 p-5">
@@ -109,16 +110,15 @@ export function CaseStudyPage({ study, others, onOpenContactModal, onBack, onOpe
         ) : null}
 
         {study.gallery.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {study.gallery.map((url, index) => (
-              <img key={url + index} src={url} alt={`${study.title} screenshot ${index + 1}`} loading="lazy" className="w-full border border-white/10 object-cover" />
-            ))}
+          <div>
+            <Heading>Screenshots</Heading>
+            <ScreenshotGallery title={study.title} images={study.gallery} />
           </div>
         ) : null}
 
         {study.stack.length > 0 ? (
           <div>
-            <Eyebrow>TECHNOLOGY</Eyebrow>
+            <Heading>Technology</Heading>
             <div className="flex flex-wrap gap-2">
               {study.stack.map((item) => (
                 <span key={item} className="border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-mono uppercase tracking-wider text-zinc-300">
@@ -143,7 +143,7 @@ export function CaseStudyPage({ study, others, onOpenContactModal, onBack, onOpe
 
         {others.length > 0 ? (
           <div>
-            <Eyebrow>MORE CASE STUDIES</Eyebrow>
+            <Heading>More case studies</Heading>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {others.map((other) => (
                 <a

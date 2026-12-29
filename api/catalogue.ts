@@ -1,4 +1,4 @@
-import { publicContent, SITE, ORG_NAME, ORG_DESCRIPTION, arr, productPath, youTubeId, type Row } from "./_lib";
+import { publicContent, SITE, ORG_NAME, ORG_DESCRIPTION, arr, absoluteUrl, productPath, youTubeId, type Row } from "./_lib";
 
 export const config = { runtime: "edge" };
 
@@ -16,6 +16,9 @@ export default async function handler(): Promise<Response> {
     caseStudies: studies.map((c: Row) => ({
       title: c.title, url: `${SITE}/work/${c.slug}`, client: c.client, sector: c.sector, summary: c.tagline,
       services: arr(c.services), stack: arr(c.stack), results: arr<Row>(c.results),
+      liveUrl: c.live_url || null, overview: arr(c.overview),
+      built: arr<Row>(c.capabilities).map((item) => ({ title: item.title, text: item.text })),
+      image: c.hero_image ? absoluteUrl(c.hero_image) : null, screenshots: arr<string>(c.gallery).map(absoluteUrl),
     })),
     films: films.map((f: Row) => ({
       title: f.title, url: `${SITE}/projects/${f.slug}`, summary: f.tagline, tools: arr(f.tools),

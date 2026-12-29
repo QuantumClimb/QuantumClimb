@@ -94,6 +94,9 @@ export async function publicContent() {
   };
 }
 
+/** Site-relative image paths made absolute, for crawlers. */
+export const absoluteUrl = (url: string) => (url.startsWith("/") ? SITE + url : url);
+
 export const esc = (value: unknown) =>
   String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 

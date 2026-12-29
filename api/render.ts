@@ -1,7 +1,7 @@
 // Crawler-facing HTML for every public page. vercel.json routes known search / AI / social crawlers here;
 // people (and any other client) get the normal single-page app. Content comes from the same database as the site,
 // so admin edits show up within minutes and nothing has to be rebuilt.
-import {
+import { absoluteUrl,
   OTHER_PAGES, KEY_TO_PATH, SERVICES, ORG_DESCRIPTION, abs, arr, esc, fetchRows, htmlPage, htmlResponse, link, list,
   paragraphs, productPath, youTubeId, fetchVisibility, fetchWebsites, publicContent, type PageInput, type Row,
 } from "./_lib";
@@ -65,6 +65,9 @@ function caseStudyPage(c: Row): PageInput {
     arr(c.solution).length ? `<h2>The solution</h2>${paragraphs(c.solution)}` : "",
     pairs(arr<Row>(c.capabilities), "title", "text").length ? `<h2>What we built</h2>${list(pairs(arr<Row>(c.capabilities), "title", "text"))}` : "",
     pairs(arr<Row>(c.results), "value", "label").length ? `<h2>Results</h2>${list(pairs(arr<Row>(c.results), "value", "label"))}` : "",
+    arr(c.gallery).length
+      ? `<h2>Screenshots</h2>${arr<string>(c.gallery).map((url, i) => `<p><img src="${esc(absoluteUrl(url))}" alt="${esc(`${c.title} ${/mobile\.\w+$/i.test(url) ? "on a phone" : `screenshot ${i + 1}`}`)}" /></p>`).join("")}`
+      : "",
     arr(c.stack).length ? `<p>Technology: ${arr<string>(c.stack).map(esc).join(", ")}</p>` : "",
     c.quote ? `<blockquote>${esc(c.quote)}${c.quote_author ? `<footer>${esc(c.quote_author)}${c.quote_role ? `, ${esc(c.quote_role)}` : ""}</footer>` : ""}</blockquote>` : "",
     c.live_url ? `<p>${link(c.live_url, "Visit the live site")}</p>` : "",

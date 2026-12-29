@@ -43,7 +43,7 @@ State on 2026-12-27: only `page.videos` is saved, with the AI Video link. No mob
 **Page headers:** only the home page has a large banner. Every other page uses `src/components/MediaHero.tsx` (picture or video left, title right); use it for new pages.
 
 ## Waiting on the owner
-- **Run `supabase/migrations/20261229120000_case_studies_websites.sql`** (16 website project pages at `/work/<slug>`, replaces the filler text in the Websites tab). Written 2026-12-29, not yet run.
+- **Run `supabase/migrations/20261229130000_case_study_screenshots.sql`** once the screenshots are deployed. It fills empty galleries from `public/images/work/<slug>/` (files named `mobile.webp` show in the phone column).
 - Four of those pages are drafts (poshlane, Namaste Curry House, QuantumVenture, Quantum Health). The owner has the reasons; keep them out of this public repo until fixed.
 - Upload the **home page mobile banners** and check the home page on a phone. Title and button sit over the lower part, so keep faces and lettering in the top half.
 - Paste the AI Dubbing and Security intro video links.
