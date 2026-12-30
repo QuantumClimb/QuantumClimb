@@ -46,19 +46,22 @@ export async function fetchVisibility(): Promise<Visibility> {
   return result;
 }
 
-/** Service cards as edited in the admin "Front Page" tab. */
-async function fetchServiceCards(): Promise<Row> {
+/** One section of the text edited in admin (table `site_content`), or an empty object. */
+export async function fetchContent(key: string): Promise<Row> {
   if (!SUPABASE_URL || !SUPABASE_KEY) return {};
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/site_content?select=value&key=eq.home.services`, {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/site_content?select=value&key=eq.${encodeURIComponent(key)}`, {
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
     });
     const rows = res.ok ? await res.json() : [];
-    return rows?.[0]?.value?.cards ?? {};
+    return rows?.[0]?.value ?? {};
   } catch {
     return {};
   }
 }
+
+/** Service cards as edited in the admin "Text & Images" tab. */
+const fetchServiceCards = async (): Promise<Row> => (await fetchContent("home.services")).cards ?? {};
 
 /** Published websites shown on the Our Work page. */
 export async function fetchWebsites(): Promise<Row[]> {
@@ -154,14 +157,15 @@ export const SERVICES: StaticPage[] = [
 ];
 
 export const OTHER_PAGES: StaticPage[] = [
-  { path: "/services", key: "services", title: "Services | Quantum Climb", description: ORG_DESCRIPTION, heading: "Services" },
   { path: "/products", key: "products", title: "Our Work | Quantum Climb", description: "Websites Quantum Climb has delivered and apps it is building.", heading: "Our Work" },
+  { path: "/about", key: "about", title: "About Us | Quantum Climb", description: "Who Quantum Climb is: experience, crew and awards.", heading: "About Quantum Climb" },
   { path: "/contact", key: "contact", title: "Contact | Quantum Climb", description: "Tell us about your project. Quantum Climb will get back to you.", heading: "Contact Quantum Climb" },
 ];
 
 /** Legacy ?page= key -> clean path (everything the app can show). */
 export const KEY_TO_PATH: Record<string, string> = {
   ...Object.fromEntries([...SERVICES, ...OTHER_PAGES].map((p) => [p.key, p.path])),
+  services: "/",
   "audio-plugins": "/audio-plugins",
   "q-fnb": "/products/q-fnb",
   "q-transition": "/products/q-transition",
@@ -195,7 +199,7 @@ export const organizationLd = {
 };
 
 const NAV: [string, string][] = [
-  ["/", "Home"], ["/services", "Services"], ["/products", "Our Work"], ["/contact", "Contact"],
+  ["/", "Home"], ["/products", "Our Work"], ["/about", "About"], ["/contact", "Contact"],
 ];
 
 export type PageInput = {

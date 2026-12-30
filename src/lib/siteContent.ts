@@ -10,7 +10,12 @@ export type Office = { heading: string; company: string; registration: string; a
 
 export type PageHero = { title: string; accent: string; text: string };
 
+export type CrewMember = { name: string; role: string; photo: string };
+export type Award = { title: string; detail: string; image: string };
+export type AboutContent = { title: string; intro: string; experience: string; crew: CrewMember[]; awards: Award[] };
+
 export type SiteContent = {
+  about: AboutContent;
   "page.heroes": Record<ServiceId, PageHero>;
   "home.services": { eyebrow: string; title: string; cards: Record<ServiceId, ServiceCard> };
   "home.cta": { eyebrow: string; title: string; accent: string; text: string; button: string };
@@ -43,6 +48,13 @@ export const DEFAULT_CONTENT: SiteContent = {
       text: "Building a website is the easy part now. Is it compliant? Are your visitors' details protected? We check it, fix it, add the database and sign-in providers, give you a CMS to run it and develop the app to go with it.",
     },
   },
+  about: {
+    title: "About us",
+    intro: "Quantum Climb produces AI video and AI dubbing, and provides security, CMS and app development. We work from India and Malaysia.",
+    experience: "",
+    crew: [],
+    awards: [],
+  },
   "page.images": DEFAULT_PAGE_IMAGES,
   "home.mobileBanners": {},
   "page.videos": { "ai-video": "", "ai-dubbing": "", "web-dev": "" },
@@ -55,7 +67,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     eyebrow: "HAVE A PROJECT IN MIND?",
     title: "Let's",
     accent: "build it.",
-    text: "Need video or dubbing? Tell us what you're trying to create. Already built your site? We'll check that it's safe and compliant.",
+    text: "Tell us what you want made, or send us the site you want secured.",
     button: "START A PROJECT",
   },
   footer: {
@@ -84,6 +96,7 @@ export function toSiteContent(rows: { key: string; value: unknown }[]): SiteCont
     SERVICES.map((s) => [s.id, { ...DEFAULT_CONTENT["page.heroes"][s.id], ...saved["page.heroes"]?.[s.id] }]),
   ) as Record<ServiceId, PageHero>;
   return {
+    about: { ...DEFAULT_CONTENT.about, ...saved.about },
     "page.heroes": heroes,
     "home.services": { ...defaults, ...saved["home.services"], cards },
     "home.cta": { ...DEFAULT_CONTENT["home.cta"], ...saved["home.cta"] },

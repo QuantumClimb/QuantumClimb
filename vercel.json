@@ -1,16 +1,17 @@
 {
   "redirects": [
+    { "source": "/services", "destination": "/#what-can-we-build", "permanent": true },
     { "source": "/projects/falling-through-the-maze", "destination": "/projects/wakepoint", "permanent": true },
-    { "source": "/services/healthcare-digital-growth", "destination": "/services", "permanent": true },
-    { "source": "/healthcare-digital-growth", "destination": "/services", "permanent": true },
-    { "source": "/services/healthcare", "destination": "/services", "permanent": true },
-    { "source": "/services/social-media-marketing", "destination": "/services", "permanent": true },
-    { "source": "/social-media-marketing", "destination": "/services", "permanent": true },
-    { "source": "/services/digital-marketing", "destination": "/services", "permanent": true },
-    { "source": "/services/social-media", "destination": "/services", "permanent": true },
-    { "source": "/services/audio-software", "destination": "/services", "permanent": true },
-    { "source": "/services/audio-plugins", "destination": "/services", "permanent": true },
-    { "source": "/audio-software", "destination": "/services", "permanent": true }
+    { "source": "/services/healthcare-digital-growth", "destination": "/", "permanent": true },
+    { "source": "/healthcare-digital-growth", "destination": "/", "permanent": true },
+    { "source": "/services/healthcare", "destination": "/", "permanent": true },
+    { "source": "/services/social-media-marketing", "destination": "/", "permanent": true },
+    { "source": "/social-media-marketing", "destination": "/", "permanent": true },
+    { "source": "/services/digital-marketing", "destination": "/", "permanent": true },
+    { "source": "/services/social-media", "destination": "/", "permanent": true },
+    { "source": "/services/audio-software", "destination": "/", "permanent": true },
+    { "source": "/services/audio-plugins", "destination": "/", "permanent": true },
+    { "source": "/audio-software", "destination": "/", "permanent": true }
   ],
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },

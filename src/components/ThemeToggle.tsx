@@ -1,46 +1,37 @@
+import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
-import { useTheme, type Theme } from "../lib/theme";
+import { useTheme } from "../lib/theme";
 
-type ThemeToggleProps = Readonly<{
-  /** "full": labels on large screens; "compact": icons only; "menu": always labelled. */
-  variant?: "full" | "compact" | "menu";
-  className?: string;
-}>;
+/** The visitor's local time. */
+function Clock({ className }: Readonly<{ className: string }>) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 10_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <time dateTime={now.toISOString()} className={`font-mono text-xs tabular-nums text-zinc-400 ${className}`}>
+      {now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+    </time>
+  );
+}
 
-const OPTIONS: ReadonlyArray<{ value: Theme; label: string; ariaLabel: string }> = [
-  { value: "light", label: "Light", ariaLabel: "Switch to light mode" },
-  { value: "dark", label: "Dark", ariaLabel: "Switch to dark mode" },
-];
-
-export function ThemeToggle({ variant = "full", className = "" }: ThemeToggleProps) {
-  const { theme, setTheme } = useTheme();
+export function ThemeToggle({ clockClassName = "" }: Readonly<{ clockClassName?: string }>) {
+  const { theme, toggleTheme } = useTheme();
+  const label = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  const knob = (active: boolean) => `flex h-6 w-6 items-center justify-center rounded-full ${active ? "bg-purple-600 text-[#fff]" : "text-zinc-500"}`;
 
   return (
-    <div
-      role="group"
-      aria-label="Colour theme"
-      className={`qc-theme-toggle ${className}`.trim()}
-      data-variant={variant}
-    >
-      {OPTIONS.map(({ value, label, ariaLabel }) => {
-        const Icon = value === "light" ? Sun : Moon;
-        const isActive = theme === value;
-        return (
-          <button
-            key={value}
-            type="button"
-            className="qc-theme-toggle__btn"
-            data-active={isActive}
-            aria-label={ariaLabel}
-            aria-pressed={isActive}
-            title={ariaLabel}
-            onClick={() => setTheme(value)}
-          >
-            <Icon className="qc-theme-toggle__icon" aria-hidden="true" />
-            <span className="qc-theme-toggle__label">{label}</span>
-          </button>
-        );
-      })}
+    <div className="flex items-center gap-2">
+      <Clock className={clockClassName} />
+      <button type="button" onClick={toggleTheme} aria-label={label} title={label} className="flex items-center gap-0.5 rounded-full border border-white/15 p-0.5 cursor-pointer">
+        <span className={knob(theme === "light")}>
+          <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
+        <span className={knob(theme === "dark")}>
+          <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
+      </button>
     </div>
   );
 }

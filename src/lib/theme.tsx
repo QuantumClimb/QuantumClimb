@@ -4,38 +4,45 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 
 export type Theme = "dark" | "light";
 
-export const THEME_STORAGE_KEY = "theme";
-export const DEFAULT_THEME: Theme = "dark";
+/** A manual switch is remembered here until the next automatic change. Also read by index.html. */
+export const THEME_STORAGE_KEY = "theme-choice";
+
+/** Visitors see light by day and dark from 6 pm to 6 am, in their own local time. */
+const DAY_STARTS = 6;
+const NIGHT_STARTS = 18;
 
 const THEME_COLOR: Record<Theme, string> = {
   dark: "#0a0a0a",
   light: "#ffffff",
 };
 
-function isTheme(value: unknown): value is Theme {
-  return value === "dark" || value === "light";
+function themeByClock(now = new Date()): Theme {
+  return now.getHours() >= NIGHT_STARTS || now.getHours() < DAY_STARTS ? "dark" : "light";
 }
 
-function readInitialTheme(): Theme {
-  if (typeof document === "undefined") return DEFAULT_THEME;
+function nextChange(now = new Date()): number {
+  const next = new Date(now);
+  const hour = now.getHours();
+  if (hour >= NIGHT_STARTS) next.setDate(next.getDate() + 1);
+  next.setHours(hour >= DAY_STARTS && hour < NIGHT_STARTS ? NIGHT_STARTS : DAY_STARTS, 0, 0, 0);
+  return next.getTime();
+}
 
-  // The inline script in index.html has normally already resolved the theme.
-  const applied = document.documentElement.getAttribute("data-theme");
-  if (isTheme(applied)) return applied;
-
+function currentTheme(): Theme {
   try {
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (isTheme(stored)) return stored;
+    const choice = JSON.parse(window.localStorage.getItem(THEME_STORAGE_KEY) ?? "null");
+    if ((choice?.theme === "dark" || choice?.theme === "light") && Date.now() < choice.until) return choice.theme;
   } catch {
-    /* localStorage unavailable (private mode etc.) */
+    /* localStorage unavailable (private mode etc.) or an unreadable value */
   }
-  return DEFAULT_THEME;
+  return themeByClock();
 }
 
 function applyTheme(theme: Theme, animate: boolean) {
@@ -57,53 +64,45 @@ function applyTheme(theme: Theme, animate: boolean) {
 
 type ThemeContextValue = {
   theme: Theme;
-  setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: Readonly<{ children: ReactNode }>) {
-  const [theme, setThemeState] = useState<Theme>(readInitialTheme);
+  const [theme, setTheme] = useState<Theme>(currentTheme);
+  const applied = useRef(false);
 
-  // Keep the DOM in sync (no animation on first mount to avoid a flash).
+  // No animation on first mount, to avoid a flash.
   useEffect(() => {
-    applyTheme(theme, false);
+    applyTheme(theme, applied.current);
+    applied.current = true;
   }, [theme]);
 
-  // Keep multiple tabs in sync.
+  // Follow the clock while the page stays open, and switches made in other tabs.
   useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === THEME_STORAGE_KEY && isTheme(event.newValue)) {
-        applyTheme(event.newValue, true);
-        setThemeState(event.newValue);
-      }
+    const refresh = () => setTheme(currentTheme());
+    const timer = window.setInterval(refresh, 30_000);
+    window.addEventListener("storage", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("storage", refresh);
+      document.removeEventListener("visibilitychange", refresh);
     };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  const setTheme = useCallback((next: Theme) => {
-    setThemeState((current) => {
-      if (current !== next) applyTheme(next, true);
-      return next;
-    });
+  const toggleTheme = useCallback(() => {
+    const next: Theme = theme === "dark" ? "light" : "dark";
     try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ theme: next, until: nextChange() }));
     } catch {
       /* ignore persistence failures */
     }
-  }, []);
+    setTheme(next);
+  }, [theme]);
 
-  const toggleTheme = useCallback(
-    () => setTheme(theme === "dark" ? "light" : "dark"),
-    [theme, setTheme],
-  );
-
-  const value = useMemo(
-    () => ({ theme, setTheme, toggleTheme }),
-    [theme, setTheme, toggleTheme],
-  );
+  const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

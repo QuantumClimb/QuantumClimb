@@ -2,7 +2,6 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { MediaHero, heroTitleClass } from "../components/MediaHero";
 import { Reveal } from "../components/Reveal";
 import { ScreenshotGallery } from "../components/ScreenshotGallery";
-import { FinalCTA } from "../sections/ClosureSections";
 import { caseStudyPath, type CaseStudy } from "../lib/caseStudies";
 
 type CaseStudyPageProps = Readonly<{
@@ -167,7 +166,6 @@ export function CaseStudyPage({ study, others, onOpenContactModal, onBack, onOpe
         ) : null}
       </div>
 
-      <FinalCTA onContactClick={onOpenContactModal} />
     </div>
   );
 }

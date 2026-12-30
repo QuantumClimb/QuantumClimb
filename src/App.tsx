@@ -55,10 +55,10 @@ import {
   type ContentKey, type SiteContent,
 } from "./lib/siteContent";
 
-type PageView = "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "case-study" | "web-dev" | "audio-plugins" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
+type PageView = "home" | "about" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "case-study" | "web-dev" | "audio-plugins" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
 
 // Pages served on a clean public URL. Every other page keeps ?page= navigation.
-const CLEAN_PATHS: Partial<Record<PageView, string>> = {};
+const CLEAN_PATHS: Partial<Record<PageView, string>> = { about: "/about" };
 
 function getCurrentPage(): PageView {
   if (globalThis.window === undefined) {
@@ -66,7 +66,7 @@ function getCurrentPage(): PageView {
   }
 
   const page = new URLSearchParams(globalThis.location.search).get("page");
-  if (["services", "ai-dubbing", "ai-video", "web-dev", "audio-plugins", "products", "q-fnb", "q-fnb-demo", "q-transition", "portfolio", "admin", "privacy", "terms", "cookies", "contact"].includes(page ?? "")) {
+  if (["about", "ai-dubbing", "ai-video", "web-dev", "audio-plugins", "products", "q-fnb", "q-fnb-demo", "q-transition", "portfolio", "admin", "privacy", "terms", "cookies", "contact"].includes(page ?? "")) {
     return page as PageView;
   }
 
@@ -77,7 +77,7 @@ function getCurrentPage(): PageView {
   }
 
   const pathname = globalThis.location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
-  if (["services", "ai-dubbing", "ai-video", "web-dev", "audio-plugins", "products", "q-fnb", "q-fnb-demo", "q-transition", "portfolio", "admin", "privacy", "terms", "cookies", "contact"].includes(pathname)) {
+  if (["about", "ai-dubbing", "ai-video", "web-dev", "audio-plugins", "products", "q-fnb", "q-fnb-demo", "q-transition", "portfolio", "admin", "privacy", "terms", "cookies", "contact"].includes(pathname)) {
     return pathname as PageView;
   }
 
@@ -116,6 +116,17 @@ function getCurrentPage(): PageView {
   }
 
   return "home";
+}
+
+const SERVICES_ANCHOR = "what-can-we-build";
+
+/** Scrolls to a section once it exists: pages and their data can take a moment to appear. */
+function scrollToAnchor(id: string, attempts = 30) {
+  globalThis.setTimeout(() => {
+    const element = globalThis.document.getElementById(id);
+    if (element) element.scrollIntoView({ behavior: "smooth" });
+    else if (attempts > 0) scrollToAnchor(id, attempts - 1);
+  }, 100);
 }
 
 function slugify(value: string) {
@@ -222,6 +233,11 @@ export default function App() {
   const shownPage: PageView = isPageHidden && !isAdmin ? "home" : currentPage;
 
   useEffect(() => {
+    const { hash, search } = globalThis.location;
+    if (hash === `#${SERVICES_ANCHOR}` || new URLSearchParams(search).get("page") === "services") scrollToAnchor(SERVICES_ANCHOR);
+  }, []);
+
+  useEffect(() => {
     const handleScroll = () => setIsScrolled(globalThis.scrollY > 50);
     const handleLocationChange = () => setCurrentPage(getCurrentPage());
 
@@ -240,9 +256,8 @@ export default function App() {
     let title = "Quantum Climb | AI-Powered Digital Products, Media & Experiences";
     let description = "We build AI-powered digital products, media, and experiences. Evolving workflows, synthesizing voices, and programming systems for global leaders.";
 
-    if (shownPage === "services") {
-      title = "Services | AI Video, AI Dubbing, Security, CMS & Apps | Quantum Climb";
-      description = "Quantum Climb services: AI video production, AI dubbing and localization, and security, CMS and app development.";
+    if (shownPage === "about") {
+      title = "About Us | Quantum Climb";
     } else if (shownPage === "products") {
       title = "Quantum Climb Products | Creative Technology & Digital Products";
       description = "Explore proprietary Quantum Climb products spanning hospitality technology, AI audio and creative digital systems.";
@@ -1205,16 +1220,8 @@ export default function App() {
       name: data.name,
       email: data.email,
       phone: data.phone,
-      company: data.company,
-      job_title: data.jobTitle,
-      country: data.country,
       selected_services: data.selectedServices,
-      requirements: data.requirements,
       description: data.description,
-      timeline: data.timeline,
-      budget: data.budget,
-      referral_source: data.referralSource,
-      file_url: data.fileName ? `https://mock-file-storage.supabase.co/${data.fileName}` : null,
     });
 
     if (error) {
@@ -1286,7 +1293,11 @@ Operation Details: ${data.message || "None provided"}`,
     onOpenContactModal: openContactModal,
     onCloseContactModal: closeContactModal,
     onNavigateHome: () => navigateToPage("home"),
-    onNavigateServices: () => navigateToPage("services"),
+    onNavigateServices: () => {
+      navigateToPage("home");
+      scrollToAnchor(SERVICES_ANCHOR);
+    },
+    onNavigateAbout: () => navigateToPage("about"),
     onNavigateAIDubbing: () => navigateToPage("ai-dubbing"),
     onNavigateAIVideo: () => navigateToPage("ai-video"),
     onNavigateWebDev: () => navigateToPage("web-dev"),

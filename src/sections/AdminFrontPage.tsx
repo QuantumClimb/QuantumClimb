@@ -3,6 +3,7 @@ import { Upload } from "lucide-react";
 import { useSiteContent, type ContentKey, type SiteContent } from "../lib/siteContent";
 import { SERVICES } from "../lib/services";
 import { inputClass, labelClass, smallButton } from "./AdminProjects";
+import { AboutEditor } from "./AdminAbout";
 import { PageImagesEditor } from "./AdminPageImages";
 import { extractYouTubeVideoId } from "../lib/supabase";
 
@@ -63,7 +64,6 @@ function ServicesEditor({ saved, busy, onSave, onUploadImage }: SectionProps<"ho
   return (
     <Panel title="Services" busy={busy || uploading !== null} onSave={() => onSave(draft)}>
       <div className="grid gap-4 md:grid-cols-2">
-        <Field label="Small heading" value={draft.eyebrow} onChange={(eyebrow) => setDraft({ ...draft, eyebrow })} />
         <Field label="Main heading" value={draft.title} onChange={(title) => setDraft({ ...draft, title })} />
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
@@ -96,9 +96,8 @@ function CtaEditor({ saved, busy, onSave }: SectionProps<"home.cta">) {
   const [draft, setDraft] = useState(saved);
   const set = (patch: Partial<SiteContent["home.cta"]>) => setDraft((current) => ({ ...current, ...patch }));
   return (
-    <Panel title="Call to action" busy={busy} onSave={() => onSave(draft)}>
+    <Panel title="Closing call to action (all pages)" busy={busy} onSave={() => onSave(draft)}>
       <div className="grid gap-4 md:grid-cols-2">
-        <Field label="Small heading" value={draft.eyebrow} onChange={(eyebrow) => set({ eyebrow })} />
         <Field label="Button" value={draft.button} onChange={(button) => set({ button })} />
         <Field label="Heading" value={draft.title} onChange={(title) => set({ title })} />
         <Field label="Heading, italic part" value={draft.accent} onChange={(accent) => set({ accent })} />
@@ -187,10 +186,11 @@ export function FrontPageAdminTab({ onUploadImage }: Props) {
   return (
     <div className="space-y-6">
       <p className="text-sm text-zinc-400">
-        Home page and footer text, plus the pictures on service pages. The top carousel is edited in the Featured tab.{" "}
+        About us, home page and footer text, plus the pictures on service pages. The top carousel is edited in the Featured tab.{" "}
         <a href="/" target="_blank" rel="noreferrer" className="text-purple-400 hover:text-purple-300">Open the home page</a>
       </p>
       {message ? <p role="status" className="sticky top-24 z-10 border border-purple-500/40 bg-black px-4 py-2 text-sm text-white">{message}</p> : null}
+      <AboutEditor onUploadImage={onUploadImage} />
       <ServicesEditor key={JSON.stringify(content["home.services"])} saved={content["home.services"]} busy={busy} onSave={(value) => save("home.services", value)} onUploadImage={onUploadImage} />
       <CtaEditor key={JSON.stringify(content["home.cta"])} saved={content["home.cta"]} busy={busy} onSave={(value) => save("home.cta", value)} />
       <FooterEditor key={JSON.stringify(content.footer)} saved={content.footer} busy={busy} onSave={(value) => save("footer", value)} />

@@ -17,13 +17,14 @@
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0a0a0a" />
     <script>
-      /* Resolve the saved theme before first paint (no flash). Default: dark. */
+      /* Set the theme before first paint: dark from 6 pm to 6 am, unless switched by hand. Keep in step with src/lib/theme.tsx. */
       (function () {
         var root = document.documentElement;
-        var theme = "dark";
+        var hour = new Date().getHours();
+        var theme = hour >= 18 || hour < 6 ? "dark" : "light";
         try {
-          var saved = window.localStorage.getItem("theme");
-          if (saved === "light" || saved === "dark") theme = saved;
+          var choice = JSON.parse(window.localStorage.getItem("theme-choice"));
+          if (choice && (choice.theme === "light" || choice.theme === "dark") && Date.now() < choice.until) theme = choice.theme;
         } catch (e) {}
         root.setAttribute("data-theme", theme);
         root.style.colorScheme = theme;

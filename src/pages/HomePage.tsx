@@ -3,7 +3,7 @@ import { FeaturedCarousel } from "../components/FeaturedCarousel";
 import { findAIProjectForVideo, type AIProject } from "../lib/aiProjects";
 import { DEFAULT_FEATURED_SLIDES, resolveFeaturedSlides, type FeaturedSlide } from "../lib/featured";
 import type { FeaturedItem, PortfolioItem, SiteVideo } from "../lib/supabase";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { SectionHeader } from "../components/SectionHeader";
 import { SERVICES, type ServiceId } from "../lib/services";
 import { pageVisibilityKey, useVisibility } from "../lib/visibility";
@@ -37,7 +37,6 @@ export function HomePage({
   const { visibility } = useVisibility();
   const { content } = useSiteContent();
   const services = content["home.services"];
-  const cta = content["home.cta"];
   const isShown = (page: string) => {
     const key = pageVisibilityKey(page);
     return !key || visibility[key];
@@ -68,7 +67,7 @@ export function HomePage({
       <FeaturedCarousel items={slides} onSelect={openFeatured} />
 
       {/* 2. SERVICES (id is used by the Contact page) */}
-      <section id="what-can-we-build" className="py-16 md:py-24 bg-zinc-950 border-b border-white/5">
+      <section id="what-can-we-build" className="scroll-mt-24 py-16 md:py-24 bg-zinc-950 border-b border-white/5">
         <div className="container mx-auto px-6">
           <SectionHeader eyebrow={services.eyebrow} title={services.title} centered={false} />
 
@@ -102,44 +101,6 @@ export function HomePage({
               );
             })}
           </div>
-        </div>
-      </section>
-
-      {/* 3. START A PROJECT CTA */}
-      <section className="relative py-16 md:py-32 bg-black overflow-hidden">
-        {/* Generative technical grid overlay behind section */}
-        <div className="absolute inset-0 pointer-events-none opacity-20">
-          <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(circle at center, rgba(147, 51, 234, 0.15) 0%, transparent 70%)" }}></div>
-          <div className="absolute inset-0" style={{ backgroundImage: "linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)", backgroundSize: "30px 30px" }}></div>
-        </div>
-
-        <div className="container mx-auto px-6 relative z-10 text-center">
-          <Reveal type="mask" className="mb-4">
-            <span className="inline-block px-3 py-1 bg-purple-600/10 border border-purple-600/20 text-purple-400 text-[10px] font-mono uppercase tracking-[0.3em] font-bold">
-              {cta.eyebrow}
-            </span>
-          </Reveal>
-          
-          <Reveal type="mask" className="mb-6">
-            <h2 className="text-4xl sm:text-5xl md:text-7xl font-medium tracking-tighter text-white leading-tight uppercase">
-              {cta.title} <span className="text-zinc-500 italic font-serif">{cta.accent}</span>
-            </h2>
-          </Reveal>
-          
-          <Reveal type="fade-up" delay={0.2} className="mb-10">
-            <p className="text-lg text-zinc-400 max-w-2xl mx-auto font-light leading-relaxed">
-              {cta.text}
-            </p>
-          </Reveal>
-          
-          <Reveal type="fade-up" delay={0.3}>
-            <button
-              onClick={onOpenContactModal}
-              className="px-12 py-5 bg-white text-black font-bold tracking-tight hover:bg-purple-600 hover:text-white transition-all duration-300 uppercase text-xs flex items-center justify-center gap-2 border border-white mx-auto cursor-pointer"
-            >
-              {cta.button} <ArrowRight className="w-4 h-4" />
-            </button>
-          </Reveal>
         </div>
       </section>
 

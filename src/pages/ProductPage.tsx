@@ -2,7 +2,6 @@ import { ArrowLeft } from "lucide-react";
 import { MediaHero, heroTitleClass } from "../components/MediaHero";
 import { Reveal } from "../components/Reveal";
 import { ProductActions } from "../components/ProductActions";
-import { FinalCTA } from "../sections/ClosureSections";
 import { PRODUCT_STATUS_LABELS, type Product } from "../lib/products";
 
 type ProductPageProps = Readonly<{
@@ -86,7 +85,6 @@ export function ProductPage({ product, onOpenContactModal, onBackToProducts }: P
         </section>
       ) : null}
 
-      <FinalCTA onContactClick={onOpenContactModal} />
     </div>
   );
 }

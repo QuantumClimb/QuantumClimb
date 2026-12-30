@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, X, ChevronDown, ChevronRight, ArrowRight } from "lucide-react";
+import { SiteCTA } from "./SiteCTA";
 import { ContactModal } from "./ContactModal";
 import { ThemeToggle } from "./ThemeToggle";
 import { WhatsAppWidget } from "./WhatsAppWidget";
 import { Footer } from "../sections/ClosureSections";
 import { HomePage } from "../pages/HomePage";
-import { ServicesPage } from "../pages/ServicesPage";
 import { AIDubbingPage } from "../pages/AIDubbingPage";
 import { AIVideoPage } from "../pages/AIVideoPage";
 import { AIProjectPage } from "../pages/AIProjectPage";
@@ -21,6 +21,7 @@ import { getProduct, getProductSlugFromLocation, type Product } from "../lib/pro
 import { QFnBPage } from "../pages/QFnBPage";
 import { QFnBDemoPage, type QFnBDemoSubmissionData } from "../pages/QFnBDemoPage";
 import { QTransitionPage } from "../pages/QTransitionPage";
+import { AboutPage } from "../pages/AboutPage";
 import { ContactPage } from "../pages/ContactPage";
 import {
   PrivacyPolicy,
@@ -47,7 +48,7 @@ import { WebsiteShowcase } from "../sections/WebsiteShowcase";
 import { pageVisibilityKey } from "../lib/visibility";
 
 type AppShellProps = Readonly<{
-  currentPage: "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "case-study" | "web-dev" | "audio-plugins" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
+  currentPage: "home" | "about" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "case-study" | "web-dev" | "audio-plugins" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
   isScrolled: boolean;
   isContactModalOpen: boolean;
   isAdmin: boolean;
@@ -71,6 +72,7 @@ type AppShellProps = Readonly<{
   onCloseContactModal: () => void;
   onNavigateHome: () => void;
   onNavigateServices?: () => void;
+  onNavigateAbout: () => void;
   onNavigateAIDubbing: () => void;
   onNavigateAIVideo: () => void;
   onNavigateWebDev: () => void;
@@ -141,6 +143,7 @@ export function AppShell({
   onCloseContactModal,
   onNavigateHome,
   onNavigateServices,
+  onNavigateAbout,
   onNavigateAIDubbing,
   onNavigateAIVideo,
   onNavigateWebDev,
@@ -194,7 +197,6 @@ export function AppShell({
 
   const isPortfolioPage = currentPage === "portfolio";
   const isAdminPage = currentPage === "admin";
-  const isServicesPage = currentPage === "services";
   const isAIDubbingPage = currentPage === "ai-dubbing";
   const aiProject = currentPage === "ai-project" ? getAIProject(getAIProjectSlugFromLocation(), aiProjects ?? []) : undefined;
   const isAIProjectPage = Boolean(aiProject);
@@ -209,7 +211,7 @@ export function AppShell({
   const isQTransitionPage = currentPage === "q-transition";
   const isContactPage = currentPage === "contact";
   const isLegalPage = ["privacy", "terms", "cookies"].includes(currentPage);
-  const isAnyServiceActive = isServicesPage || isAIDubbingPage || isAIVideoPage || isAIProjectPage || isWebDevPage || Boolean(caseStudy);
+  const isAnyServiceActive = isAIDubbingPage || isAIVideoPage || isAIProjectPage || isWebDevPage || Boolean(caseStudy);
 
   // Single source for the Services menu — rendered by both the desktop dropdown
   // and the mobile accordion so the two lists cannot drift apart.
@@ -320,23 +322,20 @@ export function AppShell({
                         ))}
                       </div>
 
-                      <div className="border-t border-white/10 mt-2 pt-2">
-                        <button
-                          onClick={() => {
-                            onNavigateServices?.();
-                            setIsServicesDropdownOpen(false);
-                          }}
-                          className="w-full px-3.5 py-2 text-left text-[11px] font-mono uppercase tracking-wider text-purple-400 hover:text-purple-300 hover:bg-purple-500/10 flex items-center justify-between transition-colors cursor-pointer"
-                        >
-                          <span>Services Overview</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
+
+            <button
+              onClick={onNavigateAbout}
+              className={`px-2.5 sm:px-3 lg:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium tracking-wide uppercase cursor-pointer select-none inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap ${
+                currentPage === "about" ? "text-white" : "text-white/55 hover:text-white"
+              }`}
+            >
+              About
+            </button>
 
             {visibility.work ? (
             <button 
@@ -355,7 +354,7 @@ export function AppShell({
           {/* Right Action CTA & Mobile Toggle */}
           <div className="flex items-center gap-3 z-10 flex-shrink-0">
             <div className="hidden md:block flex-shrink-0">
-              <ThemeToggle />
+              <ThemeToggle clockClassName="hidden lg:inline" />
             </div>
 
             <button 
@@ -366,7 +365,7 @@ export function AppShell({
             </button>
 
             <div className="md:hidden flex-shrink-0">
-              <ThemeToggle variant="compact" />
+              <ThemeToggle />
             </div>
 
             <button
@@ -434,20 +433,13 @@ export function AppShell({
           <TermsOfService onClose={onNavigateHome} />
         ) : currentPage === "cookies" ? (
           <CookiePolicy onClose={onNavigateHome} />
+        ) : currentPage === "about" ? (
+          <AboutPage />
         ) : isContactPage ? (
           <ContactPage
-            onOpenContactModal={onNavigateContact}
             onNavigateHome={onNavigateHome}
-            onNavigatePortfolio={onNavigatePortfolio}
             onSubmitInquiry={onSubmitInquiry}
             initialServices={contactPresetServices}
-          />
-        ) : isServicesPage ? (
-          <ServicesPage
-            onOpenContactModal={onNavigateContact}
-            onNavigateAIDubbing={onNavigateAIDubbing}
-            onNavigateAIVideo={onNavigateAIVideo}
-            onNavigateWebDev={onNavigateWebDev}
           />
         ) : isAudioPluginsPage ? (
           <AudioPluginsPage onOpenContactModal={onNavigateContact} />
@@ -500,7 +492,6 @@ export function AppShell({
         ) : isAIDubbingPage ? (
           <AIDubbingPage 
             onOpenContactModal={onNavigateContact} 
-            onNavigatePortfolio={onNavigatePortfolio} 
             siteVideos={siteVideos} 
           />
         ) : aiProject ? (
@@ -529,6 +520,11 @@ export function AppShell({
           />
         )}
       </main>
+
+      {/* Pages with their own form or a product-specific ending are left out. */}
+      {isPageLoading || isAdminPage || isLegalPage || isContactPage || isPortfolioPage || isQFnBPage || isQFnBDemoPage || isQTransitionPage || isAudioPluginsPage ? null : (
+        <SiteCTA onStart={onNavigateContact} />
+      )}
 
       {isPortfolioPage ? <PortfolioFooter /> : isAdminPage || isLegalPage ? null : <Footer onAdminClick={onNavigateAdmin} onPrivacyClick={onNavigatePrivacy} onTermsClick={onNavigateTerms} onCookiesClick={onNavigateCookies} />}
 
@@ -585,17 +581,6 @@ export function AppShell({
                       transition={{ duration: 0.2 }}
                       className="overflow-hidden flex flex-col gap-2 pt-2 pb-2 pl-3 border-l-2 border-purple-500/40 ml-1 text-sm font-medium"
                     >
-                      <button
-                        onClick={() => {
-                          onNavigateServices?.();
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className={`text-left py-1.5 transition-colors uppercase text-xs tracking-wider font-mono ${
-                          isServicesPage ? "text-purple-400 font-bold" : "text-zinc-400 hover:text-white"
-                        }`}
-                      >
-                        Services Overview →
-                      </button>
                       {serviceNavItems.map((item) => (
                         <button
                           key={item.id}
@@ -614,6 +599,16 @@ export function AppShell({
                   )}
                 </AnimatePresence>
               </div>
+
+                <button
+                  onClick={() => {
+                    onNavigateAbout();
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className={`text-left py-2 border-b border-white/5 hover:text-purple-400 transition-colors ${currentPage === "about" ? "text-purple-400 border-purple-500/20" : ""}`}
+                >
+                  About
+                </button>
 
                 {visibility.work ? (
               <button
@@ -639,7 +634,6 @@ export function AppShell({
             </div>
 
             <div className="flex flex-col items-center gap-4 border-t border-white/5 pt-6 text-center text-xs font-mono text-zinc-500">
-              <ThemeToggle variant="menu" />
               <p className="uppercase tracking-widest mb-1">QUANTUM CLIMB</p>
               <p>AI-Powered Digital Products, Media & Experiences</p>
             </div>

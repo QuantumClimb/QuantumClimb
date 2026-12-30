@@ -1,13 +1,8 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { Reveal } from "../components/Reveal";
 import { SectionHeader } from "../components/SectionHeader";
 import { useSiteContent } from "../lib/siteContent";
-
-type ContactActionProps = Readonly<{
-  onContactClick: () => void;
-}>;
 
 export function Faq() {
   const faqs = [
@@ -49,37 +44,6 @@ export function Faq() {
             ))}
           </div>
         </div>
-      </div>
-    </section>
-  );
-}
-
-export function FinalCTA({ onContactClick }: Readonly<ContactActionProps>) {
-  return (
-    <section className="py-40 bg-purple-600 relative overflow-hidden">
-      <div className="absolute inset-0 opacity-10">
-        <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(circle at 2px 2px, black 1px, transparent 0)", backgroundSize: "40px 40px" }}></div>
-      </div>
-      <div className="container mx-auto px-6 relative z-10 text-center">
-        <Reveal type="mask" className="mb-10">
-          <h2 className="text-6xl md:text-9xl font-medium tracking-tighter text-white leading-[0.85]">
-            Ascend to the <br />Global Stage.
-          </h2>
-        </Reveal>
-        <Reveal type="fade-up" delay={0.2} className="mb-16">
-          <p className="text-2xl text-white/80 max-w-3xl mx-auto font-medium leading-relaxed">
-            Join the world&apos;s leading media companies and creators who are scaling
-            their reach with Quantum Climb.
-          </p>
-        </Reveal>
-        <Reveal type="fade-up" delay={0.3} className="flex flex-col sm:flex-row items-center justify-center gap-6">
-          <button
-            onClick={onContactClick}
-            className="w-full sm:w-auto px-12 py-6 bg-white text-black font-medium tracking-tight hover:bg-black hover:text-white transition-colors text-lg"
-          >
-            Contact Quantum
-          </button>
-        </Reveal>
       </div>
     </section>
   );

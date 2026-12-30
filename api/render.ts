@@ -3,7 +3,7 @@
 // so admin edits show up within minutes and nothing has to be rebuilt.
 import { absoluteUrl,
   OTHER_PAGES, KEY_TO_PATH, SERVICES, ORG_DESCRIPTION, abs, arr, esc, fetchRows, htmlPage, htmlResponse, link, list,
-  paragraphs, productPath, youTubeId, fetchVisibility, fetchWebsites, publicContent, type PageInput, type Row,
+  paragraphs, productPath, youTubeId, fetchVisibility, fetchWebsites, fetchContent, publicContent, type PageInput, type Row,
 } from "./_lib";
 
 export const config = { runtime: "edge" };
@@ -182,16 +182,24 @@ async function resolve(path: string): Promise<PageInput | null> {
     };
   }
 
-  if (path === "/services") {
-    return { title: "Services | Quantum Climb", description: ORG_DESCRIPTION, path, heading: "Services", body: list((await publicContent()).services.map((s) => `${link(s.path, s.heading)}: ${esc(s.description)}`)) };
-  }
-
   if (path === "/products") {
     const [products, websites] = await Promise.all([fetchRows("products"), fetchWebsites()]);
     const page = OTHER_PAGES.find((p) => p.path === "/products")!;
     const body = [
       websites.length ? `<h2>Websites</h2>${list(websites.map((w) => `${w.external_url ? link(w.external_url, w.title) : esc(w.title)}: ${esc(w.description)}`))}` : "",
       products.length ? `<h2>Apps</h2>${list(products.map((p) => `${link(productPath(p), p.name)}: ${esc(p.tagline)}`))}` : "",
+    ].join("\n");
+    return { title: page.title, description: page.description, path, heading: page.heading, body };
+  }
+
+  if (path === "/about") {
+    const page = OTHER_PAGES.find((p) => p.path === "/about")!;
+    const about = await fetchContent("about");
+    const body = [
+      `<p>${esc(about.intro || ORG_DESCRIPTION)}</p>`,
+      arr<Row>(about.awards).length ? `<h2>Awards</h2>${list(arr<Row>(about.awards).map((a) => `<strong>${esc(a.title)}</strong>${a.detail ? `: ${esc(a.detail)}` : ""}`))}` : "",
+      about.experience ? `<h2>Experience</h2>${paragraphs(String(about.experience).split(/\n\s*\n/))}` : "",
+      arr<Row>(about.crew).length ? `<h2>Crew</h2>${list(arr<Row>(about.crew).map((c) => `${esc(c.name)}${c.role ? `, ${esc(c.role)}` : ""}`))}` : "",
     ].join("\n");
     return { title: page.title, description: page.description, path, heading: page.heading, body };
   }

@@ -1,7 +1,6 @@
 import { Reveal } from "../components/Reveal";
 import { MediaHero, heroTitleClass } from "../components/MediaHero";
 import { ArrowRight } from "lucide-react";
-import { FinalCTA } from "../sections/ClosureSections";
 import { ProductActions } from "../components/ProductActions";
 import { PRODUCT_STATUS_LABELS, type Product } from "../lib/products";
 import type { ReactNode } from "react";
@@ -138,8 +137,6 @@ export function ProductsPage({
         )}
       </section>
 
-            {/* Closure CTA */}
-      <FinalCTA onContactClick={onOpenContactModal} />
     </div>
   );
 }

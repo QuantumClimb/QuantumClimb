@@ -1,6 +1,6 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { FallbackImage } from "../components/FallbackImage";
-import { ProjectVideos } from "../components/ProjectVideos";
+import { VideoGrid } from "../components/VideoGrid";
 import { extractYouTubeVideoId } from "../lib/supabase";
 import { aiProjectHeroImages, type AIProject } from "../lib/aiProjects";
 
@@ -92,7 +92,7 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
           <div className="container mx-auto px-6">
             <div className="max-w-6xl mx-auto space-y-8">
               <Eyebrow>{videoId ? "MORE VIDEOS" : "VIDEOS"}</Eyebrow>
-              <ProjectVideos videos={moreVideos} />
+              <VideoGrid videos={moreVideos} />
             </div>
           </div>
         </section>
@@ -228,32 +228,6 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
         </section>
       ) : null}
 
-      {/* 08 — CTA */}
-      <section className="py-12 md:py-16 bg-black relative overflow-hidden">
-        <div className="container mx-auto px-6 relative z-20 text-center">
-          <div className="max-w-3xl mx-auto space-y-8">
-            <Eyebrow>YOUR TURN</Eyebrow>
-            <h2 className="text-3xl sm:text-5xl font-medium tracking-tighter text-white uppercase leading-[0.95]">
-              WANT SOMETHING LIKE THIS? <br />
-              <span className="text-zinc-500 italic font-serif">Bring us the idea.</span>
-            </h2>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-2">
-              <button
-                onClick={onOpenContactModal}
-                className="w-full sm:w-auto px-10 py-5 bg-white text-black font-semibold text-xs uppercase tracking-wider hover:bg-purple-600 hover:text-white transition-colors cursor-pointer border border-white"
-              >
-                START A PROJECT →
-              </button>
-              <button
-                onClick={onBackToAIVideo}
-                className="w-full sm:w-auto px-10 py-5 bg-transparent border border-white/20 text-white font-semibold text-xs uppercase tracking-wider hover:border-white transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
-              >
-                MORE AI VIDEO WORK <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }
