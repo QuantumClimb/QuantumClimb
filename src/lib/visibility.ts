@@ -18,7 +18,7 @@ export const DEFAULT_VISIBILITY: Visibility = { work: false, "web-dev": true, "a
 const PAGE_KEYS: Record<string, VisibilityKey> = {
   products: "work", product: "work", portfolio: "work", "q-fnb": "work", "q-fnb-demo": "work", "q-transition": "work", "audio-plugins": "work",
   "web-dev": "web-dev", "case-study": "web-dev",
-  "ai-video": "ai-video", "ai-project": "ai-video", playypals: "ai-video",
+  "ai-video": "ai-video", "ai-project": "ai-video",
   "ai-dubbing": "ai-dubbing",
 };
 

@@ -1,5 +1,6 @@
 {
   "redirects": [
+    { "source": "/projects/falling-through-the-maze", "destination": "/projects/wakepoint", "permanent": true },
     { "source": "/services/healthcare-digital-growth", "destination": "/services", "permanent": true },
     { "source": "/healthcare-digital-growth", "destination": "/services", "permanent": true },
     { "source": "/services/healthcare", "destination": "/services", "permanent": true },

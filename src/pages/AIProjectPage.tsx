@@ -1,5 +1,6 @@
-import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { FallbackImage } from "../components/FallbackImage";
+import { ProjectVideos } from "../components/ProjectVideos";
 import { extractYouTubeVideoId } from "../lib/supabase";
 import { aiProjectHeroImages, type AIProject } from "../lib/aiProjects";
 
@@ -13,16 +14,11 @@ function Eyebrow({ children }: Readonly<{ children: string }>) {
   return <span className="text-[10px] font-mono tracking-[0.3em] text-purple-400 uppercase block">{children}</span>;
 }
 
-/** Tries each candidate image in turn (e.g. maxres thumbnail, then hq) until one loads. */
-function FallbackImage({ sources, alt, className }: Readonly<{ sources: string[]; alt: string; className?: string }>) {
-  const [index, setIndex] = useState(0);
-  if (index >= sources.length) return null;
-  return <img src={sources[index]} alt={alt} className={className} onError={() => setIndex(index + 1)} referrerPolicy="no-referrer" />;
-}
-
 export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: AIProjectPageProps) {
   const videoId = extractYouTubeVideoId(project.videoUrl);
   const heroImages = aiProjectHeroImages(project);
+  // The main video is already in the header.
+  const moreVideos = project.videos.filter((video) => extractYouTubeVideoId(video.url) !== videoId);
 
   return (
     <div className="relative overflow-x-hidden bg-[var(--bg-primary)] text-zinc-300">
@@ -51,7 +47,7 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
               <ArrowLeft className="w-3.5 h-3.5" /> AI VIDEO
             </button>
             <span className="block text-purple-400 text-[10px] font-mono uppercase tracking-[0.25em] font-bold">
-              {project.meta.join("  /  ")}
+              {[...(project.status === "ongoing" ? ["ONGOING"] : []), ...project.meta].join("  /  ")}
             </span>
             <h1 className="text-4xl sm:text-5xl font-medium tracking-tighter text-white leading-[0.95] uppercase">
               {project.title}
@@ -72,12 +68,13 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
       </section>
 
       {/* 03 — SYNOPSIS */}
+      {project.synopsis.length > 0 ? (
       <section className="py-10 md:py-14 border-b border-white/5 bg-black">
         <div className="container mx-auto px-6">
           <div className="max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.4fr] gap-12 lg:gap-20">
             <div className="space-y-3">
               <Eyebrow>THE PROJECT</Eyebrow>
-              <h2 className="text-3xl font-medium tracking-tight text-white uppercase">ABOUT THE FILM.</h2>
+              <h2 className="text-3xl font-medium tracking-tight text-white uppercase">ABOUT THE PROJECT.</h2>
               <p className="text-lg text-purple-300 font-light italic font-serif leading-snug pt-2">{project.logline}</p>
             </div>
             <div className="space-y-5">
@@ -88,6 +85,46 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
           </div>
         </div>
       </section>
+      ) : null}
+
+      {moreVideos.length > 0 ? (
+        <section className="py-10 md:py-14 border-b border-white/5 bg-black">
+          <div className="container mx-auto px-6">
+            <div className="max-w-6xl mx-auto space-y-8">
+              <Eyebrow>{videoId ? "MORE VIDEOS" : "VIDEOS"}</Eyebrow>
+              <ProjectVideos videos={moreVideos} />
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {project.apps.map((app) => (
+        <section key={app.name} className="py-10 md:py-14 border-b border-white/5 bg-zinc-950/20">
+          <div className="container mx-auto px-6">
+            <div className="max-w-6xl mx-auto space-y-8">
+              <div className="max-w-2xl space-y-3">
+                <Eyebrow>WE ALSO BUILT</Eyebrow>
+                <h2 className="text-3xl font-medium tracking-tight text-white uppercase">{app.name}</h2>
+                <p className="text-sm text-zinc-400 leading-relaxed font-light">{app.text}</p>
+                {/^https:\/\//i.test(app.url) ? (
+                  <a href={app.url} target="_blank" rel="noopener noreferrer" className="inline-block text-[10px] font-mono tracking-widest text-purple-400 hover:text-white uppercase">
+                    OPEN ↗
+                  </a>
+                ) : null}
+              </div>
+              {app.images.length > 0 ? (
+                <div className="grid gap-4 md:grid-cols-3">
+                  {app.images.map((src, i) => (
+                    <a key={src} href={src} target="_blank" rel="noopener noreferrer">
+                      <img src={src} alt={`${app.name} screen ${i + 1}`} loading="lazy" className="w-full aspect-[16/9] object-cover object-top border border-white/10" />
+                    </a>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </section>
+      ))}
 
       {/* 04 — HOW WE MADE IT */}
       {project.process.length > 0 ? (
@@ -197,7 +234,7 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
           <div className="max-w-3xl mx-auto space-y-8">
             <Eyebrow>YOUR TURN</Eyebrow>
             <h2 className="text-3xl sm:text-5xl font-medium tracking-tighter text-white uppercase leading-[0.95]">
-              WANT A FILM LIKE THIS? <br />
+              WANT SOMETHING LIKE THIS? <br />
               <span className="text-zinc-500 italic font-serif">Bring us the idea.</span>
             </h2>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-2">

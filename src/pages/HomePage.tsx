@@ -1,5 +1,6 @@
 import { Reveal } from "../components/Reveal";
 import { FeaturedCarousel } from "../components/FeaturedCarousel";
+import { findAIProjectForVideo, type AIProject } from "../lib/aiProjects";
 import { DEFAULT_FEATURED_SLIDES, resolveFeaturedSlides, type FeaturedSlide } from "../lib/featured";
 import type { FeaturedItem, PortfolioItem, SiteVideo } from "../lib/supabase";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -16,6 +17,7 @@ type HomePageProps = Readonly<{
   featuredItems?: FeaturedItem[];
   siteVideos?: SiteVideo[];
   portfolioItems?: PortfolioItem[];
+  aiProjects: AIProject[];
   onNavigatePage?: (page: string, params?: Record<string, string>) => void;
 }>;
 
@@ -28,6 +30,7 @@ export function HomePage({
   siteVideos = [],
   portfolioItems = [],
   onNavigatePage,
+  aiProjects,
 }: HomePageProps) {
   // Featured pointers joined with the real showcase videos / websites; defaults keep the hero filled.
   const resolved = resolveFeaturedSlides(featuredItems, siteVideos, portfolioItems);
@@ -43,6 +46,13 @@ export function HomePage({
     .map((slide) => ({ ...slide, mobileImage: content["home.mobileBanners"][slide.key] }));
 
   const openFeatured = (slide: FeaturedSlide) => {
+    // A slide for a project's video opens the project page.
+    const video = siteVideos.find((entry) => entry.id === slide.params?.video);
+    const project = video ? findAIProjectForVideo(video.video_url, aiProjects) : undefined;
+    if (project) {
+      onNavigatePage?.("ai-project", { slug: project.slug });
+      return;
+    }
     onNavigatePage?.(slide.page, slide.params);
   };
 

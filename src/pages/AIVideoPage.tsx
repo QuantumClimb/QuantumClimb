@@ -13,10 +13,10 @@ import {
 } from "lucide-react";
 import { extractYouTubeVideoId, type SiteVideo } from "../lib/supabase";
 import { useSelectedVideo } from "../lib/useSelectedVideo";
-import { aiProjectPath, findAIProjectForVideo, type AIProject } from "../lib/aiProjects";
+import { aiProjectHeroImages, aiProjectPath, findAIProjectForVideo, listedAIProjects, type AIProject } from "../lib/aiProjects";
+import { FallbackImage } from "../components/FallbackImage";
 import { useVisibility } from "../lib/visibility";
 import { useSiteContent } from "../lib/siteContent";
-import { PLAYYPALS, PLAYYPALS_SHORTS, shortThumbnail } from "../lib/playyPals";
 import { ServiceHero } from "../components/ServiceHero";
 
 const FALLBACK_AI_VIDEOS: SiteVideo[] = [
@@ -157,7 +157,9 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
   const images = useSiteContent().content["page.images"];
   const { visibility } = useVisibility();
   const aiVideos = siteVideos.filter((v) => v.section === "ai_video");
-  const displayVideos = aiVideos.length > 0 ? aiVideos : FALLBACK_AI_VIDEOS;
+  // Videos that belong to a project are shown on its page, not again here.
+  const displayVideos = (aiVideos.length > 0 ? aiVideos : FALLBACK_AI_VIDEOS).filter((v) => !findAIProjectForVideo(v.video_url, aiProjects));
+  const projects = listedAIProjects(aiProjects);
   
   // Track active featured video (Default: first video)
   const { active: featuredVideo, autoplay, select: selectVideo } = useSelectedVideo(displayVideos, "featured-video");
@@ -171,9 +173,6 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
     const id = extractYouTubeVideoId(url);
     return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : "";
   };
-
-  // A film gets a "Project details" button only when an enabled project page matches it.
-  const featuredProject = findAIProjectForVideo(featuredVideo.video_url, aiProjects);
 
   const getVideoCategory = (video: SiteVideo) => {
     return VIDEO_METADATA[video.id]?.category || "Generative Cinema";
@@ -189,7 +188,47 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
       
       <ServiceHero service="ai-video" onStart={onOpenContactModal} />
 
+      {projects.length > 0 ? (
+        <section id="projects" className="py-10 md:py-14 border-b border-white/5 bg-black">
+          <div className="container mx-auto px-6">
+            <div className="max-w-6xl mx-auto space-y-8">
+              <h2 className="text-3xl font-medium tracking-tight text-white uppercase">PROJECTS.</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {projects.map((project) => (
+                  <a
+                    key={project.slug}
+                    href={aiProjectPath(project.slug)}
+                    onClick={(event) => {
+                      if (onNavigatePage) {
+                        event.preventDefault();
+                        onNavigatePage("ai-project", { slug: project.slug });
+                      }
+                    }}
+                    className="group block border border-white/10 bg-zinc-950/40 hover:border-purple-600/50 transition-colors"
+                  >
+                    <div className="relative aspect-video overflow-hidden bg-zinc-900">
+                      <FallbackImage sources={aiProjectHeroImages(project)} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                      {project.status === "ongoing" ? (
+                        <span data-theme="dark" className="absolute top-3 left-3 bg-purple-600 px-2 py-1 text-[9px] font-mono font-bold uppercase tracking-widest text-white">
+                          Ongoing
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="p-5 space-y-2">
+                      <h3 className="text-lg font-semibold text-white tracking-tight">{project.title}</h3>
+                      <p className="text-xs text-zinc-500 leading-relaxed line-clamp-2">{project.tagline}</p>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       {/* 02 — FEATURED VIDEO */}
+      {featuredVideo ? (
+      <>
       <section id="featured-video" className="py-16 md:py-24 border-b border-white/5 bg-zinc-950/20">
         <div className="container mx-auto px-6">
           <div className="max-w-6xl mx-auto">
@@ -233,21 +272,6 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
                   </div>
                 </div>
 
-                {featuredProject ? (
-                  <a
-                    href={aiProjectPath(featuredProject.slug)}
-                    onClick={(event) => {
-                      if (onNavigatePage) {
-                        event.preventDefault();
-                        onNavigatePage("ai-project", { slug: featuredProject.slug });
-                      }
-                    }}
-                    className="block w-full py-4 bg-white text-black font-semibold text-xs tracking-wider uppercase hover:bg-purple-600 hover:text-white transition-all cursor-pointer text-center mt-4"
-                  >
-                    PROJECT DETAILS →
-                  </a>
-                ) : null}
-
                 {extractYouTubeVideoId(featuredVideo.video_url) ? (
                   <a
                     href={`https://www.youtube.com/watch?v=${extractYouTubeVideoId(featuredVideo.video_url)}`}
@@ -272,33 +296,9 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
             
             <div className="space-y-3">
               <span className="text-[10px] font-mono tracking-[0.3em] text-purple-400 uppercase block">SELECTED WORK</span>
-              <h2 className="text-3xl font-medium tracking-tight text-white uppercase">THE WORK.</h2>
+              <h2 className="text-3xl font-medium tracking-tight text-white uppercase">MORE WORK.</h2>
               <p className="text-xs text-zinc-500 max-w-md">Selected AI-powered films, visual experiments and creative productions from Quantum Climb.</p>
             </div>
-
-            <a
-              href={PLAYYPALS.path}
-              onClick={(event) => {
-                if (onNavigatePage) {
-                  event.preventDefault();
-                  onNavigatePage("playypals");
-                }
-              }}
-              className="flex flex-col sm:flex-row sm:items-center gap-5 p-5 border border-white/10 bg-zinc-950/40 hover:border-purple-600/50 transition-colors group"
-            >
-              <div className="flex gap-2 flex-shrink-0">
-                {PLAYYPALS_SHORTS.slice(0, 4).map((short) => (
-                  <img key={short.id} src={shortThumbnail(short.id)} alt="" loading="lazy" className="w-14 aspect-[9/16] object-cover border border-white/10" />
-                ))}
-              </div>
-              <div className="min-w-0 space-y-1">
-                <h3 className="text-lg font-semibold text-white tracking-tight">{PLAYYPALS.title}</h3>
-                <p className="text-xs text-zinc-500 leading-relaxed">{PLAYYPALS.description}</p>
-                <span className="text-[10px] font-mono tracking-widest text-purple-400 uppercase font-bold flex items-center gap-1.5 pt-1">
-                  WATCH THE SHORTS <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </span>
-              </div>
-            </a>
 
             {/* Asymmetric layout gallery grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -352,6 +352,9 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
           </div>
         </div>
       </section>
+
+      </>
+      ) : null}
 
       {/* 04 — WHAT CAN WE BUILD FOR YOU? */}
       <section className="py-16 md:py-24 border-b border-white/5 bg-zinc-950/20">

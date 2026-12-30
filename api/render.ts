@@ -6,8 +6,6 @@ import { absoluteUrl,
   paragraphs, productPath, youTubeId, fetchVisibility, fetchWebsites, publicContent, type PageInput, type Row,
 } from "./_lib";
 
-import { PLAYYPALS, PLAYYPALS_SHORTS } from "../src/lib/playyPals";
-
 export const config = { runtime: "edge" };
 
 const notFound = () =>
@@ -112,10 +110,15 @@ function filmPage(f: Row): PageInput {
     pairs(arr<Row>(f.facts), "label", "value").length ? `<h2>Key facts</h2>${list(pairs(arr<Row>(f.facts), "label", "value"))}` : "",
     pairs(arr<Row>(f.credits), "role", "name").length ? `<h2>Credits</h2>${list(pairs(arr<Row>(f.credits), "role", "name"))}` : "",
     id ? `<p>${link(`https://www.youtube.com/watch?v=${id}`, "Watch the film on YouTube")}</p>` : "",
+    arr(f.videos).length
+      ? `<h2>Videos</h2>${list(arr<Row>(f.videos).filter((v) => youTubeId(v?.url)).map((v) => link(v.url, v.title || "Video")))}`
+      : "",
+    ...arr<Row>(f.apps).filter((a) => a?.name).map((a) =>
+      `<h2>${esc(a.name)}</h2><p>${esc(a.text)}</p>${arr<string>(a.images).map((url, i) => `<p><img src="${esc(absoluteUrl(url))}" alt="${esc(`${a.name} screen ${i + 1}`)}" /></p>`).join("")}`),
     `<p>${link("/services/ai-video", "AI Video production services")}</p>`,
   ].join("\n");
   return {
-    title: `${f.title} | AI Film by Quantum Climb`,
+    title: `${f.title} | Quantum Climb`,
     description: f.seo_description || f.tagline || ORG_DESCRIPTION,
     path,
     heading: f.title,
@@ -137,22 +140,6 @@ function filmPage(f: Row): PageInput {
   };
 }
 
-function playyPalsPage(): PageInput {
-  const { path, title, description, channelUrl } = PLAYYPALS;
-  return {
-    title: `${title} | Quantum Climb`,
-    description,
-    path,
-    heading: title,
-    body: [
-      `<p>${esc(description)}</p>`,
-      `<h2>Shorts</h2>${list(PLAYYPALS_SHORTS.map((s) => link(`https://www.youtube.com/shorts/${s.id}`, s.title)))}`,
-      `<p>${link(channelUrl, "PlayyPals on YouTube")}</p>`,
-      `<p>${link("/services/ai-video", "AI Video production services")}</p>`,
-    ].join("\n"),
-  };
-}
-
 async function home(): Promise<PageInput> {
   const { services, products, studies, films } = await publicContent();
   const body = [
@@ -160,7 +147,7 @@ async function home(): Promise<PageInput> {
     `<h2>Services</h2>${list(services.map((s) => `${link(s.path, s.heading)}: ${esc(s.description)}`))}`,
     products.length ? `<h2>Apps</h2>${list(products.map((p) => `${link(productPath(p), p.name)}: ${esc(p.tagline)}`))}` : "",
     studies.length ? `<h2>Case studies</h2>${list(studies.map((c) => `${link(`/work/${c.slug}`, c.title)}: ${esc(c.tagline)}`))}` : "",
-    films.length ? `<h2>AI film projects</h2>${list(films.map((f) => `${link(`/projects/${f.slug}`, f.title)}: ${esc(f.tagline)}`))}` : "",
+    films.length ? `<h2>Projects</h2>${list(films.map((f) => `${link(`/projects/${f.slug}`, f.title)}: ${esc(f.tagline)}`))}` : "",
   ].join("\n");
   return {
     title: "Quantum Climb | AI-Powered Digital Products, Media & Experiences",
@@ -183,7 +170,7 @@ async function resolve(path: string): Promise<PageInput | null> {
     }
     if (service.key === "ai-video") {
       const films = await fetchRows("ai_projects");
-      if (films.length) extra.push(`<h2>Films</h2>${list(films.map((f) => `${link(`/projects/${f.slug}`, f.title)}: ${esc(f.tagline)}`))}`);
+      if (films.length) extra.push(`<h2>Projects</h2>${list(films.map((f) => `${link(`/projects/${f.slug}`, f.title)}: ${esc(f.tagline)}`))}`);
     }
     return {
       title: service.title,
@@ -227,8 +214,6 @@ async function resolve(path: string): Promise<PageInput | null> {
     const found = (await fetchRows("case_studies", `&slug=eq.${encodeURIComponent(studySlug)}`))[0];
     return found ? caseStudyPage(found) : null;
   }
-
-  if (path === PLAYYPALS.path) return playyPalsPage();
 
   const filmSlug = /^\/projects\/([^/]+)$/.exec(path)?.[1];
   if (filmSlug) {

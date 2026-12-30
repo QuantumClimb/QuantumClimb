@@ -27,6 +27,10 @@ function cleanProject(project: AIProject): AIProject {
   const lines = (values: string[]) => values.map((value) => value.trim()).filter(Boolean);
   return {
     ...project,
+    videos: project.videos.map((v) => ({ url: v.url.trim(), title: v.title.trim() })).filter((v) => v.url),
+    apps: project.apps
+      .map((a) => ({ name: a.name.trim(), text: a.text.trim(), url: a.url.trim(), images: lines(a.images) }))
+      .filter((a) => a.name),
     meta: lines(project.meta),
     synopsis: lines(project.synopsis),
     tools: lines(project.tools),
@@ -129,9 +133,8 @@ export function AIProjectsAdminTab({ projects, onSave, onDelete, onUploadImage }
           </button>
         </div>
         <p className="mb-6 text-sm text-zinc-400">
-          Unlisted client-facing pages at <span className="text-purple-300">/projects/your-slug</span>. A page only goes live when{" "}
-          <span className="text-purple-300">Enabled</span> is on. Its <span className="text-purple-300">PROJECT DETAILS</span> button then appears on the
-          AI Video page for the film with the same YouTube link (add that film in the AI Video tab).
+          Project pages at <span className="text-purple-300">/projects/your-slug</span>. A page only goes live when{" "}
+          <span className="text-purple-300">Enabled</span> is on. It then gets a card in the Projects list on the AI Video page, ongoing projects first.
         </p>
 
         {status ? <p className={`mb-4 text-sm ${status.kind === "error" ? "text-red-400" : "text-emerald-400"}`}>{status.text}</p> : null}
@@ -209,8 +212,15 @@ export function AIProjectsAdminTab({ projects, onSave, onDelete, onUploadImage }
           <input className={inputClass} value={draft.tagline} onChange={(event) => update({ tagline: event.target.value })} />
         </div>
         <div>
-          <label className={labelClass}>YouTube link</label>
+          <label className={labelClass}>Main video (YouTube link, optional)</label>
           <input className={inputClass} value={draft.videoUrl} placeholder="https://youtu.be/…" onChange={(event) => update({ videoUrl: event.target.value })} />
+        </div>
+        <div>
+          <label className={labelClass}>Status</label>
+          <select className={inputClass} value={draft.status} onChange={(event) => update({ status: event.target.value === "ongoing" ? "ongoing" : "completed" })}>
+            <option value="ongoing">Ongoing</option>
+            <option value="completed">Completed</option>
+          </select>
         </div>
         <div>
           <label className={labelClass}>Sort order (lower = first)</label>
@@ -244,7 +254,7 @@ export function AIProjectsAdminTab({ projects, onSave, onDelete, onUploadImage }
           <textarea className={inputClass} rows={2} value={draft.logline} onChange={(event) => update({ logline: event.target.value })} />
         </div>
         <div>
-          <label className={labelClass}>About the film (separate paragraphs with a blank line)</label>
+          <label className={labelClass}>About the project (separate paragraphs with a blank line)</label>
           <textarea
             className={inputClass}
             rows={10}
@@ -252,6 +262,70 @@ export function AIProjectsAdminTab({ projects, onSave, onDelete, onUploadImage }
             onChange={(event) => update({ synopsis: event.target.value.split("\n\n") })}
           />
         </div>
+      </div>
+
+      {/* Videos */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-white">Videos and episodes</h3>
+          <button type="button" className={smallButton} onClick={() => update({ videos: [...draft.videos, { url: "", title: "" }] })}>
+            <Plus className="h-4 w-4" /> Add video
+          </button>
+        </div>
+        <p className="text-xs text-zinc-500">Shown in this order. A youtube.com/shorts/ link shows upright.</p>
+        {draft.videos.map((video, index) => {
+          const setVideo = (patch: Partial<typeof video>) => update({ videos: draft.videos.map((v, i) => (i === index ? { ...v, ...patch } : v)) });
+          return (
+            <div key={index} className="flex flex-wrap items-center gap-2 md:flex-nowrap">
+              <input className={inputClass} placeholder="YouTube link" value={video.url} onChange={(event) => setVideo({ url: event.target.value })} />
+              <input className={inputClass} placeholder="Title" value={video.title} onChange={(event) => setVideo({ title: event.target.value })} />
+              <button type="button" aria-label="Move up" className={smallButton} onClick={() => update({ videos: moveItem(draft.videos, index, -1) })}>
+                <ArrowUp className="h-4 w-4" />
+              </button>
+              <button type="button" aria-label="Move down" className={smallButton} onClick={() => update({ videos: moveItem(draft.videos, index, 1) })}>
+                <ArrowDown className="h-4 w-4" />
+              </button>
+              <button type="button" aria-label="Remove video" className={smallButton} onClick={() => update({ videos: draft.videos.filter((_, i) => i !== index) })}>
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Apps */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-white">Apps built for this project</h3>
+          <button type="button" className={smallButton} onClick={() => update({ apps: [...draft.apps, { name: "", text: "", url: "", images: [] }] })}>
+            <Plus className="h-4 w-4" /> Add app
+          </button>
+        </div>
+        {draft.apps.map((app, index) => {
+          const setApp = (patch: Partial<typeof app>) => update({ apps: draft.apps.map((a, i) => (i === index ? { ...a, ...patch } : a)) });
+          return (
+            <div key={index} className="space-y-2 border border-white/10 bg-black/30 p-3">
+              <div className="flex items-center gap-2">
+                <input className={inputClass} placeholder="App name" value={app.name} onChange={(event) => setApp({ name: event.target.value })} />
+                <button type="button" aria-label="Remove app" className={smallButton} onClick={() => update({ apps: draft.apps.filter((_, i) => i !== index) })}>
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+              <textarea className={inputClass} rows={3} placeholder="What it does" value={app.text} onChange={(event) => setApp({ text: event.target.value })} />
+              <input className={inputClass} placeholder="Link (optional, shown publicly)" value={app.url} onChange={(event) => setApp({ url: event.target.value })} />
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="button" className={smallButton} onClick={() => pickImages("App pictures", true, (urls) => setApp({ images: [...app.images, ...urls] }))}>
+                  <Upload className="h-4 w-4" /> Add pictures
+                </button>
+                {app.images.map((url, i) => (
+                  <button key={url + i} type="button" title="Remove picture" onClick={() => setApp({ images: app.images.filter((_, n) => n !== i) })}>
+                    <img src={url} alt="Remove picture" className="h-14 w-24 object-cover" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {/* Process */}
@@ -364,7 +438,7 @@ export function AIProjectsAdminTab({ projects, onSave, onDelete, onUploadImage }
 
       <label className="flex items-center gap-3 text-sm text-white">
         <input type="checkbox" checked={draft.enabled} onChange={(event) => update({ enabled: event.target.checked })} className="h-4 w-4" />
-        Enabled (live at {aiProjectPath(draft.slug || "your-slug")} and PROJECT DETAILS button shown on the AI Video page)
+        Enabled (live at {aiProjectPath(draft.slug || "your-slug")} and listed on the AI Video page)
       </label>
 
       {uploading ? <p className="text-sm text-purple-300">{uploading}</p> : null}

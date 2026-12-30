@@ -8,17 +8,22 @@ export type AIProjectStep = {
   image?: string;
 };
 
+export type ProjectVideo = { url: string; title: string };
+/** Software made for a project, shown with pictures and an optional link. */
+export type ProjectApp = { name: string; text: string; url: string; images: string[] };
+export type ProjectStatus = "ongoing" | "completed";
+
 export type AIProject = {
+  status: ProjectStatus;
+  /** Further videos and episodes, besides the main one. YouTube links; /shorts/ links show upright. */
+  videos: ProjectVideo[];
+  apps: ProjectApp[];
   /** Database id (absent for built-in defaults and unsaved projects). */
   id?: string;
   sortOrder?: number;
   /** URL slug: /projects/<slug> */
   slug: string;
-  /**
-   * The on/off toggle. Only enabled projects get a page, and only enabled projects
-   * show a "Project details" button on the AI Video page. Pages are never listed in
-   * the navigation: they are reached by the button or by a direct link.
-   */
+  /** The on/off toggle. Only enabled projects get a page and a card on the AI Video page. */
   enabled: boolean;
   title: string;
   tagline: string;
@@ -49,6 +54,9 @@ export type AIProject = {
 export const DEFAULT_AI_PROJECTS: AIProject[] = [
   {
     slug: "maharaja-city",
+    status: "ongoing",
+    videos: [],
+    apps: [],
     enabled: true,
     title: "Maharaja City",
     tagline: "An original futuristic superhero series set in the city of 2047.",
@@ -106,15 +114,22 @@ export function getAIProject(slug: string | null | undefined, projects: AIProjec
   return projects.find((project) => project.enabled && project.slug === slug);
 }
 
-/** The enabled project (if any) whose film matches this YouTube URL. */
+/** The enabled project (if any) that shows this YouTube video. */
 export function findAIProjectForVideo(videoUrl: string | null | undefined, projects: AIProject[]): AIProject | undefined {
   const id = videoUrl ? extractYouTubeVideoId(videoUrl) : null;
   if (!id) return undefined;
-  return projects.find((project) => project.enabled && extractYouTubeVideoId(project.videoUrl) === id);
+  return projects.find(
+    (project) => project.enabled && [project.videoUrl, ...project.videos.map((v) => v.url)].some((url) => extractYouTubeVideoId(url) === id),
+  );
 }
 
 export function aiProjectPath(slug: string): string {
   return `/projects/${slug}`;
+}
+
+/** Ongoing projects first; otherwise the order set in admin. */
+export function listedAIProjects(projects: AIProject[]): AIProject[] {
+  return projects.filter((p) => p.enabled).sort((a, b) => Number(b.status === "ongoing") - Number(a.status === "ongoing"));
 }
 
 export function aiProjectHeroImages(project: AIProject): string[] {
@@ -147,6 +162,9 @@ export type AIProjectRow = {
   credits: { role: string; name: string }[];
   seo_description: string;
   sort_order: number;
+  status?: string;
+  videos?: ProjectVideo[];
+  apps?: ProjectApp[];
 };
 
 const asArray = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
@@ -170,6 +188,9 @@ export function aiProjectFromRow(row: AIProjectRow): AIProject {
     facts: asArray<{ label: string; value: string }>(row.facts),
     credits: asArray<{ role: string; name: string }>(row.credits),
     seoDescription: row.seo_description ?? "",
+    status: row.status === "ongoing" ? "ongoing" : "completed",
+    videos: asArray<ProjectVideo>(row.videos),
+    apps: asArray<ProjectApp>(row.apps).map((app) => ({ ...app, images: asArray<string>(app.images) })),
   };
 }
 
@@ -191,11 +212,17 @@ export function aiProjectToRow(project: AIProject): Omit<AIProjectRow, "id"> {
     credits: project.credits,
     seo_description: project.seoDescription.trim(),
     sort_order: project.sortOrder ?? 0,
+    status: project.status,
+    videos: project.videos,
+    apps: project.apps,
   };
 }
 
 export const EMPTY_AI_PROJECT: AIProject = {
   slug: "",
+  status: "ongoing",
+  videos: [],
+  apps: [],
   enabled: false,
   title: "",
   tagline: "",

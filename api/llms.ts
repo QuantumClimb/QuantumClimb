@@ -1,7 +1,5 @@
 import { publicContent, SITE, ORG_DESCRIPTION, productPath } from "./_lib";
 
-import { PLAYYPALS } from "../src/lib/playyPals";
-
 export const config = { runtime: "edge" };
 
 export default async function handler(): Promise<Response> {
@@ -16,8 +14,7 @@ export default async function handler(): Promise<Response> {
     ...services.map((s) => line(s.path, s.heading, s.description)),
     ...(products.length ? ["", "## Our Work", ...products.map((p) => line(productPath(p), p.name, p.tagline))] : []),
     ...(studies.length ? ["", "## Case studies", ...studies.map((c) => line(`/work/${c.slug}`, c.title, c.tagline))] : []),
-    ...(films.length ? ["", "## AI film projects", ...films.map((f) => line(`/projects/${f.slug}`, f.title, f.tagline))] : []),
-    ...(services.some((s) => s.key === "ai-video") ? ["", "## Video series", line(PLAYYPALS.path, PLAYYPALS.title, PLAYYPALS.description)] : []),
+    ...(films.length ? ["", "## Projects", ...films.map((f) => line(`/projects/${f.slug}`, f.title, f.tagline))] : []),
     "",
     "## Optional",
     line("/contact", "Contact", "Start a project or ask a question"),
