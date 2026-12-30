@@ -54,11 +54,12 @@ import {
   cacheContent, readCachedContent, DEFAULT_CONTENT, SiteContentContext, toSiteContent,
   type ContentKey, type SiteContent,
 } from "./lib/siteContent";
+import { PLAYYPALS } from "./lib/playyPals";
 
-type PageView = "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "case-study" | "web-dev" | "audio-plugins" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
+type PageView = "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "playypals" | "product" | "case-study" | "web-dev" | "audio-plugins" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
 
 // Pages served on a clean public URL. Every other page keeps ?page= navigation.
-const CLEAN_PATHS: Partial<Record<PageView, string>> = {};
+const CLEAN_PATHS: Partial<Record<PageView, string>> = { playypals: PLAYYPALS.path };
 
 function getCurrentPage(): PageView {
   if (globalThis.window === undefined) {
@@ -68,6 +69,11 @@ function getCurrentPage(): PageView {
   const page = new URLSearchParams(globalThis.location.search).get("page");
   if (["services", "ai-dubbing", "ai-video", "web-dev", "audio-plugins", "products", "q-fnb", "q-fnb-demo", "q-transition", "portfolio", "admin", "privacy", "terms", "cookies", "contact"].includes(page ?? "")) {
     return page as PageView;
+  }
+
+  // Checked before the film pages, which share the /projects/ prefix.
+  if (globalThis.location.pathname.replace(/\/+$/, "").toLowerCase() === PLAYYPALS.path) {
+    return "playypals";
   }
 
   // Unlisted AI film project pages: /projects/<slug>. The page itself checks the slug against the
@@ -274,6 +280,9 @@ export default function App() {
         title = `${project.title} | AI Film by Quantum Climb`;
         description = project.seoDescription;
       }
+    } else if (shownPage === "playypals") {
+      title = `${PLAYYPALS.title} | Quantum Climb`;
+      description = PLAYYPALS.description;
     } else if (shownPage === "web-dev") {
       title = "Website Security, CMS & App Development | Quantum Climb";
       description = "Security and content management for websites and apps you have already built: security reviews, database and sign-in setup, compliance readiness, admin dashboards and app development.";

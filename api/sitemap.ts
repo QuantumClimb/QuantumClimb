@@ -1,5 +1,7 @@
 import { publicContent, SITE, esc, arr, absoluteUrl, productPath, type Row } from "./_lib";
 
+import { PLAYYPALS } from "../src/lib/playyPals";
+
 export const config = { runtime: "edge" };
 
 export default async function handler(): Promise<Response> {
@@ -8,6 +10,7 @@ export default async function handler(): Promise<Response> {
     { path: "/" },
     ...services.map((s) => ({ path: s.path })),
     ...otherPages.map((p) => ({ path: p.path })),
+    ...(services.some((s) => s.key === "ai-video") ? [{ path: PLAYYPALS.path }] : []),
     ...products.map((p: Row) => ({ path: productPath(p), lastmod: p.updated_at })),
     ...studies.map((c: Row) => ({ path: `/work/${c.slug}`, lastmod: c.updated_at, images: arr<string>(c.gallery) })),
     ...films.map((f: Row) => ({ path: `/projects/${f.slug}`, lastmod: f.updated_at })),

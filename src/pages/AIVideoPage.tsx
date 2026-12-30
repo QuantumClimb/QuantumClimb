@@ -16,6 +16,7 @@ import { useSelectedVideo } from "../lib/useSelectedVideo";
 import { aiProjectPath, findAIProjectForVideo, type AIProject } from "../lib/aiProjects";
 import { useVisibility } from "../lib/visibility";
 import { useSiteContent } from "../lib/siteContent";
+import { PLAYYPALS, PLAYYPALS_SHORTS, shortThumbnail } from "../lib/playyPals";
 import { ServiceHero } from "../components/ServiceHero";
 
 const FALLBACK_AI_VIDEOS: SiteVideo[] = [
@@ -274,6 +275,30 @@ export function AIVideoPage({ onOpenContactModal, siteVideos, aiProjects, onNavi
               <h2 className="text-3xl font-medium tracking-tight text-white uppercase">THE WORK.</h2>
               <p className="text-xs text-zinc-500 max-w-md">Selected AI-powered films, visual experiments and creative productions from Quantum Climb.</p>
             </div>
+
+            <a
+              href={PLAYYPALS.path}
+              onClick={(event) => {
+                if (onNavigatePage) {
+                  event.preventDefault();
+                  onNavigatePage("playypals");
+                }
+              }}
+              className="flex flex-col sm:flex-row sm:items-center gap-5 p-5 border border-white/10 bg-zinc-950/40 hover:border-purple-600/50 transition-colors group"
+            >
+              <div className="flex gap-2 flex-shrink-0">
+                {PLAYYPALS_SHORTS.slice(0, 4).map((short) => (
+                  <img key={short.id} src={shortThumbnail(short.id)} alt="" loading="lazy" className="w-14 aspect-[9/16] object-cover border border-white/10" />
+                ))}
+              </div>
+              <div className="min-w-0 space-y-1">
+                <h3 className="text-lg font-semibold text-white tracking-tight">{PLAYYPALS.title}</h3>
+                <p className="text-xs text-zinc-500 leading-relaxed">{PLAYYPALS.description}</p>
+                <span className="text-[10px] font-mono tracking-widest text-purple-400 uppercase font-bold flex items-center gap-1.5 pt-1">
+                  WATCH THE SHORTS <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </span>
+              </div>
+            </a>
 
             {/* Asymmetric layout gallery grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

@@ -11,6 +11,7 @@ import { AIDubbingPage } from "../pages/AIDubbingPage";
 import { AIVideoPage } from "../pages/AIVideoPage";
 import { AIProjectPage } from "../pages/AIProjectPage";
 import { getAIProject, getAIProjectSlugFromLocation } from "../lib/aiProjects";
+import { PlayyPalsPage } from "../pages/PlayyPalsPage";
 import { WebDevPage } from "../pages/WebDevPage";
 import { AudioPluginsPage } from "../pages/AudioPluginsPage";
 import { ProductsPage } from "../pages/ProductsPage";
@@ -47,7 +48,7 @@ import { WebsiteShowcase } from "../sections/WebsiteShowcase";
 import { pageVisibilityKey } from "../lib/visibility";
 
 type AppShellProps = Readonly<{
-  currentPage: "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "case-study" | "web-dev" | "audio-plugins" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
+  currentPage: "home" | "services" | "ai-dubbing" | "ai-video" | "ai-project" | "playypals" | "product" | "case-study" | "web-dev" | "audio-plugins" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
   isScrolled: boolean;
   isContactModalOpen: boolean;
   isAdmin: boolean;
@@ -209,7 +210,7 @@ export function AppShell({
   const isQTransitionPage = currentPage === "q-transition";
   const isContactPage = currentPage === "contact";
   const isLegalPage = ["privacy", "terms", "cookies"].includes(currentPage);
-  const isAnyServiceActive = isServicesPage || isAIDubbingPage || isAIVideoPage || isAIProjectPage || isWebDevPage || Boolean(caseStudy);
+  const isAnyServiceActive = isServicesPage || isAIDubbingPage || isAIVideoPage || isAIProjectPage || currentPage === "playypals" || isWebDevPage || Boolean(caseStudy);
 
   // Single source for the Services menu — rendered by both the desktop dropdown
   // and the mobile accordion so the two lists cannot drift apart.
@@ -503,6 +504,8 @@ export function AppShell({
             onNavigatePortfolio={onNavigatePortfolio} 
             siteVideos={siteVideos} 
           />
+        ) : currentPage === "playypals" ? (
+          <PlayyPalsPage onOpenContactModal={onNavigateContact} onBackToAIVideo={onNavigateAIVideo} />
         ) : aiProject ? (
           <AIProjectPage project={aiProject} onOpenContactModal={onNavigateContact} onBackToAIVideo={onNavigateAIVideo} />
         ) : currentPage === "ai-project" && aiProjects === null ? (

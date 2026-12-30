@@ -6,6 +6,8 @@ import { absoluteUrl,
   paragraphs, productPath, youTubeId, fetchVisibility, fetchWebsites, publicContent, type PageInput, type Row,
 } from "./_lib";
 
+import { PLAYYPALS, PLAYYPALS_SHORTS } from "../src/lib/playyPals";
+
 export const config = { runtime: "edge" };
 
 const notFound = () =>
@@ -135,6 +137,22 @@ function filmPage(f: Row): PageInput {
   };
 }
 
+function playyPalsPage(): PageInput {
+  const { path, title, description, channelUrl } = PLAYYPALS;
+  return {
+    title: `${title} | Quantum Climb`,
+    description,
+    path,
+    heading: title,
+    body: [
+      `<p>${esc(description)}</p>`,
+      `<h2>Shorts</h2>${list(PLAYYPALS_SHORTS.map((s) => link(`https://www.youtube.com/shorts/${s.id}`, s.title)))}`,
+      `<p>${link(channelUrl, "PlayyPals on YouTube")}</p>`,
+      `<p>${link("/services/ai-video", "AI Video production services")}</p>`,
+    ].join("\n"),
+  };
+}
+
 async function home(): Promise<PageInput> {
   const { services, products, studies, films } = await publicContent();
   const body = [
@@ -209,6 +227,8 @@ async function resolve(path: string): Promise<PageInput | null> {
     const found = (await fetchRows("case_studies", `&slug=eq.${encodeURIComponent(studySlug)}`))[0];
     return found ? caseStudyPage(found) : null;
   }
+
+  if (path === PLAYYPALS.path) return playyPalsPage();
 
   const filmSlug = /^\/projects\/([^/]+)$/.exec(path)?.[1];
   if (filmSlug) {
