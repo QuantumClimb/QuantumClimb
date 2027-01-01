@@ -87,7 +87,7 @@ export function FeaturedCarousel({ items, onSelect, playing, onPlay }: FeaturedC
                     <img src={item.images[0]} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
                   )}
                 </div>
-                <div className="min-w-0 space-y-5">
+                <div className="qc-text-box min-w-0 space-y-5">
                   {item.badge ? (
                     <span className="inline-block border border-purple-600/30 bg-purple-600/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-purple-400">
                       {item.badge}

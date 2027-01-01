@@ -14,7 +14,7 @@ export function MediaHero({ media, children }: Readonly<{ media?: ReactNode; chi
     <section className={heroSectionClass}>
       <div className={`${heroGridClass} ${media ? heroColumnsClass : ""}`}>
         {media ? <div className={heroMediaClass}>{media}</div> : null}
-        <div className="min-w-0 space-y-5">{children}</div>
+        <div className="qc-text-box min-w-0 space-y-5">{children}</div>
       </div>
     </section>
   );

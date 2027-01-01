@@ -276,6 +276,21 @@ html.theme-transition *::after {
   background-color: transparent;
 }
 
+/* Light mode only: the text beside a banner or carousel picture sits on 5% grey. */
+[data-theme="light"] .qc-text-box {
+  background-color: #f2f2f2;
+  padding: 1.5rem;
+}
+@media (min-width: 64rem) {
+  [data-theme="light"] .qc-text-box {
+    align-self: stretch;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    padding: 2rem;
+  }
+}
+
 /* Cards: thin border + very soft shadow in light mode. */
 [data-theme="light"] :is([class*="bg-zinc-950"], [class*="bg-zinc-900"]):is([class*="border"]) {
   box-shadow: var(--card-shadow);
