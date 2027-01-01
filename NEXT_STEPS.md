@@ -1,80 +1,96 @@
 # Next Steps (handoff for a new chat)
 
-Updated 2026-12-27. **This file is enough to start a new session**: no earlier chat or other report needs loading. (`project_analysis.md` holds older history, only if wanted.)
+Updated 2026-12-30. **This file is enough to start a new session**: no earlier chat or other report needs loading. (`project_analysis.md` holds older history, only if wanted.)
 
-Repo: `K:\H DRIVE\Quantum Climb\APPS\Quantum Projects\Qlimb`, branch `main`, remote `origin` (QuantumClimb/QuantumClimb). Live: https://www.quantum-climb.com (Vercel auto-deploys from `main`; the apex redirects to `www`). Last code commit: `f717fed`, pushed and live.
+Repo: `K:\H DRIVE\Quantum Climb\APPS\Quantum Projects\Qlimb`, branch `main`, remote `origin` (QuantumClimb/QuantumClimb). Live: https://www.quantum-climb.com (Vercel auto-deploys from `main`; the apex redirects to `www`). Last code commit: `b611178`, pushed and live.
 
-## Positioning
-Three services only, in this order: **AI Video**, **AI Dubbing & Localization**, **Security, CMS & App Development**. We no longer sell website building (saturated). The pitch: *"You built your site. But is it safe? Is it compliant?"* plus adding the database, sign-in providers and a CMS that most people can't set up themselves. Healthcare, Social Media and Audio Software were deleted. The owner wants the site **compact, with minimal scrolling and nothing redundant**.
+## Next work: the copy
+Flesh out the text for every section and project. The owner will bring a document with the messaging and project info, produced with ChatGPT from the brief in `docs/copy-brief.md`.
 
-Compliance wording is "review" and "readiness", never a guarantee or certification. Never invent case studies, clients, results or quotes.
+1. Check the document against the rules below. Ask about anything marked MISSING or that looks unproven (dates, results, awards, credits, client names).
+2. Projects and case studies: write one idempotent SQL file in `supabase/migrations/` for the owner to run. Update existing rows carefully so admin edits are not lost.
+3. Home, service headers, call to action and About: paste into admin, or include `site_content` rows in the SQL.
+4. Then update the text that is **only in code** (see below).
+
+Text not editable in admin:
+- `index.html`: title, description, social and structured data. Still the old wording ("AI-Powered Digital Products, Media & Experiences"). Also in `src/App.tsx` page titles, the mobile menu footer in `src/components/AppShell.tsx`, and `api/render.ts` (home page).
+- `api/_lib.ts`: organisation description and service text shown to search and AI crawlers. Keep it in step with the pages.
+- `src/pages/WebDevPage.tsx` (`WHAT_WE_DO`), `src/pages/ContactPage.tsx`, section headings on the service pages.
+- `src/pages/AIVideoPage.tsx`, `AIDubbingPage.tsx`: fallback video lists, shown only if the database cannot be read.
+
+## Positioning and rules
+Three services only, in this order: **AI Video**, **AI Dubbing & Localization**, **Security, CMS & App Development**. We no longer sell website building. The pitch: *"You built your site. But is it safe? Is it compliant?"* plus database, sign-in providers and a CMS.
+
+The owner wants the site **compact, easy to navigate, with little scrolling and no jargon**: "our portfolio creates certainty". Do not add explanatory sections.
+
+Compliance wording is "review" and "readiness", never a guarantee or certification. Never invent case studies, clients, results, figures, awards or quotes.
 
 ## Stack
-Vite + React 19 + TypeScript + Tailwind 4 SPA, state-based routing in `src/App.tsx`, Supabase (Postgres + RLS + Storage, `private.is_admin()` for admin writes) read with the anon key from `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env`. Edge functions in `api/`. Admin at `/?page=admin`. Checks: `npx tsc --noEmit` and `npx vite build` (a chunk-size warning is expected). No test suite. For `api/`: `npx tsc --noEmit --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --types node api/*.ts`.
+Vite + React 19 + TypeScript + Tailwind 4 SPA, state-based routing in `src/App.tsx`, Supabase (Postgres + RLS + Storage, `private.is_admin()` for admin writes) read with the anon key from `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env`. Edge functions in `api/`. Admin at `/?page=admin`. Checks: `npx tsc --noEmit` and `npx vite build` (a chunk-size warning is expected). For `api/`: `npx tsc --noEmit --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --types node api/*.ts`. No test suite.
 
-## Where things are
-| Area | Where | Notes |
+## The site now
+| Page | Contents | Code |
 |---|---|---|
-| Home page | `src/pages/HomePage.tsx`, `src/components/FeaturedCarousel.tsx`, `src/lib/featured.ts` | Carousel (from `featured_items`), three service cards, one call to action, footer. |
-| Service pages | `AIVideoPage`, `AIDubbingPage`, `WebDevPage` + `src/components/ServiceHero.tsx` | Compact header: intro video left, title, text and button right; stacked on mobile. |
-| Film project pages | `src/pages/AIProjectPage.tsx` | No separate hero: film left, title right. |
-| Services list | `src/lib/services.ts` | Order, titles, descriptions. |
-| Our Work | `src/pages/ProductsPage.tsx`, `src/sections/WebsiteShowcase.tsx`, URL `/products` | Websites, then apps (Q F&B, Q Transition, Q Human). **Hidden.** |
-| Visibility switches | table `site_visibility`, `src/lib/visibility.ts`, admin "Visibility" | Only `work` is off. Defaults are duplicated in `api/_lib.ts`. |
-| Other data | `ai_projects`, `products`, `case_studies` (empty), `featured_items`, portfolio tables | Each has an admin tab. |
-| Discoverability | `api/`, `public/robots.txt`, `vercel.json` | Crawler HTML, `/sitemap.xml`, `/llms.txt`, `/catalogue.json`, honouring visibility. |
+| Home (menu: "Agency") | Featured carousel (video beside details, like other page headers), three service rows (intro video beside the text) | `HomePage.tsx`, `FeaturedCarousel.tsx`, `lib/featured.ts` |
+| AI Video | Header, Projects cards (ongoing first), More work | `AIVideoPage.tsx` |
+| AI Dubbing | Header, Demos, fair use notice | `AIDubbingPage.tsx` |
+| Security, CMS & Apps | Header, six case studies with "See all", What we do | `WebDevPage.tsx` |
+| Project `/projects/<slug>` | Main video, about, more videos, apps, process, facts, credits | `AIProjectPage.tsx`, `components/VideoGrid.tsx` |
+| Case study `/work/<slug>` | 12 live, 4 drafts | `CaseStudyPage.tsx` |
+| About `/about` | Intro, awards, experience, crew (empty sections are hidden) | `AboutPage.tsx` |
+| Contact | One form: service, name, email, phone, message | `ContactPage.tsx` |
 
-## What the owner can edit in admin
-Table `site_content` (one row per section, jsonb; `src/lib/siteContent.ts` holds defaults and merge). Built-in text shows until a section is saved.
+- Every page except contact, legal and the hidden product pages ends with one call to action (`components/SiteCTA.tsx`), then the footer. Do not give pages their own closing sections.
+- Page headers use `components/MediaHero.tsx`; the home page carousel shares their layout.
+- Theme: dark 6 pm to 6 am in the visitor's local time, light otherwise; the sun/moon switch holds until the next change. `lib/theme.tsx` and the inline script in `index.html` must stay in step. Colours in `src/theme.css`: light mode remaps Tailwind's black/white, and `data-theme="dark"` keeps a section dark.
+- The Services page is gone: `/services` redirects to the cards on Home.
+- **Our Work** (`/products`, websites and Q apps) is hidden by the `work` switch (admin "Visibility"; defaults duplicated in `api/_lib.ts`).
 
-| Admin tab | What | Row |
+## Projects
+In table `ai_projects` (admin "Project Pages"), each with status, main video, videos and episodes, and apps.
+
+| Ongoing | Completed |
+|---|---|
+| VGP PlayyPals (`playypals`: 16 shorts and the colouring kiosk), Maharaja City, Bad Mary, Wakepoint | Mr. President, The Contender, The Draper Files |
+
+- The colouring kiosk's code is in `E:\Projects\PLAYY`. Do not link its live address from the site: it collects visitor details.
+- Wakepoint's "About" text is still only about "Falling Through the Maze".
+
+## Editable in admin
+| Tab | What | Stored in |
 |---|---|---|
-| Featured (Home) | Slide order, logline, wide image | table `featured_items` |
-| Featured (Home) | **Mobile banner** per slide, 1080 × 1920, phones only (`src/sections/AdminMobileBanner.tsx`) | `home.mobileBanners` |
-| Text & Images | Home services cards, call to action, footer | `home.services`, `home.cta`, `footer` |
-| Text & Images | Service page headers (title, accent, text) | `page.heroes` |
-| Text & Images | Intro videos (YouTube link per service) | `page.videos` |
-| Text & Images | 16 page pictures (`src/lib/pageImages.ts`) | `page.images` |
+| Featured (Home) | Slide order, logline, slide image (the video's poster) | `featured_items` |
+| Text & Images | **About us page** (intro, experience, awards with laurels, crew) | `about` |
+| Text & Images | Home service cards, closing call to action, footer, service headers, intro videos, three header pictures | `home.services`, `home.cta`, `footer`, `page.heroes`, `page.videos`, `page.images` |
+| Project Pages, case studies, products | Their own content | `ai_projects`, `case_studies`, `products` |
 
-Both migrations (`site_visibility`, `site_content`) are applied. New `site_content` rows need no SQL.
-
-State on 2026-12-27: only `page.videos` is saved, with the AI Video link. No mobile banners yet, and the pictures are still the built-in files.
-
-**Page headers:** only the home page has a large banner. Every other page uses `src/components/MediaHero.tsx` (picture or video left, title right); use it for new pages.
+`site_content` rows need no SQL. On 2026-12-30 only `page.videos` was saved, so everything else is built-in text.
 
 ## Waiting on the owner
-- **Run `supabase/migrations/20261229130000_case_study_screenshots.sql`** once the screenshots are deployed. It fills empty galleries from `public/images/work/<slug>/` (files named `mobile.webp` show in the phone column).
-- Four of those pages are drafts (poshlane, Namaste Curry House, QuantumVenture, Quantum Health). The owner has the reasons; keep them out of this public repo until fixed.
-- Upload the **home page mobile banners** and check the home page on a phone. Title and button sit over the lower part, so keep faces and lettering in the top half.
-- Paste the AI Dubbing and Security intro video links.
-- Click "Move pictures to Supabase" in "Text & Images".
-- Browser-check the live site, desktop and mobile, and play the videos.
-- **First case study** (suggested: our own Supabase CMS). Facts only from the owner.
+- **The messaging and project document** (see above).
+- **Contact form email.** Messages are only saved to the `project_inquiries` table in Supabase: nothing is emailed and admin has no screen for them. They should reach `qc@quantum-climb.com`. Need to know who hosts that mailbox (or use a service such as Resend); the password or API key goes in Vercel, not in chat.
+- About page: awards and laurels (white or gold transparent PNG), experience, crew and photos.
+- Check in admin that saving works for a project and for About us: neither was tested signed in.
+- Rename the "Agency" menu item to "Home"? (suggested, not decided)
+- Four case study pages are drafts. The owner has the reasons; keep them out of this public repo until fixed.
+- Case study "challenge" paragraphs were written from the sites themselves, not from client input.
+- Is SSB with ISV (`ssbwithisv.in`) our work? It is not in the website list.
+- "Move pictures to Supabase" in "Text & Images".
 - Product demo URLs, PayPal links and prices, before turning Our Work on.
-- Film details still empty (year, format, country, language, gallery, step images, credits). More writeups go in `docs/project-writeups/`, then one idempotent SQL file in `supabase/migrations/`.
-- About / "How we work" text, client logos, testimonials.
-- New imagery for the Security & CMS page, which still uses website-building artwork.
 
-## Next work
-Goal: make the site more attractive and improve the flow (home → service → contact form). Agree a plan before large changes.
-
-Offered, not yet agreed:
-1. Reduce the large gaps between sections on service pages.
-2. AI Video page has two card sets sharing the same pictures (project types and industries): keep one.
-
-Open question: do the home page or Our Work need an intro video?
-
-Later: About page; a `/work` index once there are three or four case studies; split the large `AdminSections.tsx`, `App.tsx` and `ContactPage.tsx`; unused `public/images/agency`, `healthcare` and `social` can be deleted.
+## Later
+Styling and fonts pass; a `/work` index; split the large `AdminSections.tsx` and `App.tsx`; delete unused pictures in `public/images/` (agency, healthcare, social, and those from removed sections) and unused components in `src/sections/`; the privacy policy has not been re-read since the contact form was shortened.
 
 ## Gotchas
 - **Ask before pushing**: `main` deploys to production.
-- **SQL migrations are run by the owner** in the Supabase SQL editor; files in `supabase/migrations/` are the record.
-- The Chrome extension has never connected; headless Chrome screenshots work for visual checks.
-- A new public route needs `getCurrentPage()` and `navigateToPage()` in `src/App.tsx`, the switch in `src/components/AppShell.tsx`, a key in `src/lib/visibility.ts` if hideable, and `api/render.ts`, `api/sitemap.ts`, `api/llms.ts`.
+- **SQL migrations are run by the owner** in the Supabase SQL editor. Before pushing code that needs one, confirm with a read query that it ran: once it had not.
+- Visual checks: Playwright from `E:\Projects\PLAYY\node_modules\@playwright\test` with `channel: "chrome"` works against `npx vite`. Intercept writes so tests add no rows to the live database.
+- A new public route needs `getCurrentPage()`, `CLEAN_PATHS` and the title in `src/App.tsx`, the switch in `components/AppShell.tsx`, a key in `lib/visibility.ts` if hideable, and `api/_lib.ts`, `api/render.ts`, `api/sitemap.ts`, `api/llms.ts`.
 - `vercel.json` rewrite order matters: sitemap / llms / catalogue, then the crawler user-agent rule, then the SPA catch-all.
-- Edge functions only run on Vercel; test handlers locally with `node --env-file=.env --import tsx <script>` calling the default export with a `Request`.
+- Edge functions only run on Vercel; test handlers locally with `node --env-file=.env --import tsx <script>`.
 - `.env` is not shell-safe; `grep` the lines you need instead of `source .env`.
+- This repo is **public**: never write details of a security problem in any site into it.
 - Do not commit secrets. Git LF/CRLF warnings are harmless.
 
 ## Suggested first message in the new chat
-> Read `NEXT_STEPS.md`, then let's continue.
+> Read `NEXT_STEPS.md`. Here is the messaging and project document.

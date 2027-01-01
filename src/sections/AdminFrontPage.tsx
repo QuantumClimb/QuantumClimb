@@ -73,6 +73,7 @@ function ServicesEditor({ saved, busy, onSave, onUploadImage }: SectionProps<"ho
             <div key={id} className="border border-white/10 p-4 space-y-3">
               <Field label="Card title" value={card.title} onChange={(title) => updateCard(id, { title })} />
               <Field label="Card text" rows={4} value={card.description} onChange={(description) => updateCard(id, { description })} />
+              <p className="text-xs text-zinc-500">The home page shows the service's intro video. This picture is used only if there is none.</p>
               {card.image ? <img src={card.image} alt="" className="aspect-video w-full object-cover border border-white/10" /> : null}
               <div className="flex flex-wrap gap-2">
                 <label className={`${smallButton} cursor-pointer`}>

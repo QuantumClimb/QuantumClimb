@@ -8,8 +8,8 @@ export type FeaturedSlide = {
   blurb: string;
   /** Image candidates, best first (custom slide image, item thumbnail, YouTube thumbnails). */
   images: string[];
-  /** Tall picture used on phones instead, when one was uploaded. */
-  mobileImage?: string;
+  /** Video played in the banner; slides without one show their picture. */
+  videoUrl?: string;
   ctaLabel: string;
   /** Page to open, plus query params that select the exact item there. */
   page: string;
@@ -99,6 +99,7 @@ export function resolveFeaturedSlides(
         badge: getSourceBadge(source),
         title: getSourceTitle(source),
         blurb: entry.blurb ?? "",
+        videoUrl: source.kind === "site_video" ? source.video.video_url ?? undefined : undefined,
         images: [...(entry.image_url ? [entry.image_url] : []), ...getSourceImages(source)],
         ctaLabel: entry.cta_label || "VIEW NOW",
         ...getSourceTarget(source),
@@ -113,7 +114,8 @@ export const DEFAULT_FEATURED_SLIDES: FeaturedSlide[] = [
     badge: "AI VIDEO",
     title: "MAHARAJA CITY",
     blurb: "An AI-made film from the Quantum Climb showcase.",
-    images: youTubeThumbnails("https://youtu.be/SsriMnaU4nE"),
+    images: [],
+    videoUrl: "https://youtu.be/SsriMnaU4nE",
     ctaLabel: "VIEW NOW",
     page: "ai-video",
   },
@@ -122,7 +124,8 @@ export const DEFAULT_FEATURED_SLIDES: FeaturedSlide[] = [
     badge: "AI DUBBING",
     title: "Avengers (English to Hindi)",
     blurb: "Earth’s mightiest heroes, now speaking Hindi. Let yourself be seen and heard globally.",
-    images: youTubeThumbnails("https://youtu.be/tzcutphf9gM"),
+    images: [],
+    videoUrl: "https://youtu.be/tzcutphf9gM",
     ctaLabel: "VIEW NOW",
     page: "ai-dubbing",
   },

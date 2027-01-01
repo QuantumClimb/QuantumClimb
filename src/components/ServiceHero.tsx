@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Play } from "lucide-react";
 import { MediaHero, heroTitleClass } from "./MediaHero";
+import { IntroVideo } from "./IntroVideo";
 import { useSiteContent } from "../lib/siteContent";
 import type { ServiceId } from "../lib/services";
 import { extractYouTubeVideoId } from "../lib/supabase";
@@ -16,37 +16,12 @@ export function ServiceHero({ service, onStart }: Readonly<{ service: ServiceId;
   const picture = content["page.images"][`${service}.hero`];
   const id = url ? extractYouTubeVideoId(url) : null;
   const [playingId, setPlayingId] = useState<string | null>(null);
-  // maxresdefault does not exist for every video.
-  const [failedPosterId, setFailedPosterId] = useState<string | null>(null);
 
-  let media = <img src={picture} alt="" className="w-full h-full object-cover" />;
-  if (id && playingId === id) {
-    media = (
-      <iframe
-        src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
-        title="Introduction video"
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-        allowFullScreen
-        className="w-full h-full"
-      />
-    );
-  } else if (id) {
-    media = (
-      <button type="button" onClick={() => setPlayingId(id)} aria-label="Play introduction video" className="group relative block w-full h-full cursor-pointer">
-        <img
-          src={`https://img.youtube.com/vi/${id}/${failedPosterId === id ? "hqdefault" : "maxresdefault"}.jpg`}
-          onError={() => setFailedPosterId(id)}
-          alt=""
-          className="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity"
-        />
-        <span className="absolute inset-0 flex items-center justify-center">
-          <span className="w-16 h-16 rounded-full bg-purple-600 text-white flex items-center justify-center group-hover:scale-110 transition-transform">
-            <Play className="w-7 h-7 translate-x-0.5" fill="currentColor" />
-          </span>
-        </span>
-      </button>
-    );
-  }
+  const media = id ? (
+    <IntroVideo videoId={id} title="Introduction video" playing={playingId === id} onPlay={() => setPlayingId(id)} />
+  ) : (
+    <img src={picture} alt="" className="w-full h-full object-cover" />
+  );
 
   return (
     <MediaHero media={media}>
