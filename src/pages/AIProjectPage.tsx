@@ -11,7 +11,7 @@ type AIProjectPageProps = Readonly<{
 }>;
 
 function Eyebrow({ children }: Readonly<{ children: string }>) {
-  return <span className="text-[10px] font-mono tracking-[0.3em] text-purple-400 uppercase block">{children}</span>;
+  return <span className="text-sm md:text-base font-mono font-bold tracking-[0.2em] text-purple-400 uppercase block">{children}</span>;
 }
 
 export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: AIProjectPageProps) {
@@ -39,14 +39,14 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
             )}
           </div>
 
-          <div className="space-y-4">
+          <div className="qc-text-box min-w-0 space-y-4">
             <button
               onClick={onBackToAIVideo}
               className="inline-flex items-center gap-2 text-[10px] font-mono tracking-[0.25em] text-zinc-400 hover:text-white uppercase transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> AI VIDEO
             </button>
-            <span className="block text-purple-400 text-[10px] font-mono uppercase tracking-[0.25em] font-bold">
+            <span className="block text-purple-400 text-sm font-mono uppercase tracking-[0.15em] font-bold">
               {[...(project.status === "ongoing" ? ["ONGOING"] : []), ...project.meta].join("  /  ")}
             </span>
             <h1 className="text-4xl sm:text-5xl font-medium tracking-tighter text-white leading-[0.95] uppercase">

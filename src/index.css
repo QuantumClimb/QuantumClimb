@@ -98,6 +98,13 @@
   }
 }
 
+/* Headings are always bold. Outside a layer, so this beats the weight utilities on individual headings. */
+h1,
+h2,
+h3 {
+  font-weight: 700;
+}
+
 /* Custom spacing system based on 8px */
 .mt-8px {
   margin-top: 8px;

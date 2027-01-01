@@ -100,7 +100,7 @@ export function HomePage({
                       <span className="w-10 h-10 rounded-full bg-zinc-900 border border-white/5 flex items-center justify-center mb-6">
                         <Icon className="w-5 h-5 text-purple-400" />
                       </span>
-                      <span className="block text-lg md:text-2xl font-medium text-white group-hover:text-purple-400 transition-colors tracking-tight uppercase mb-3">
+                      <span className="block text-lg md:text-2xl font-bold text-white group-hover:text-purple-400 transition-colors tracking-tight uppercase mb-3">
                         {title}
                       </span>
                       <span className="block text-sm text-zinc-500 leading-relaxed mb-6">{description}</span>
