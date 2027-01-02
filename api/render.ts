@@ -140,6 +140,8 @@ function filmPage(f: Row): PageInput {
       url: abs(path),
       uploadDate: f.created_at || undefined,
       creator: { "@type": "Organization", name: "Quantum Climb" },
+      // Wins only: selections and nominations are not awards.
+      award: arr<Row>(f.awards).filter((a) => a.result === "Winner").map((a) => [a.category, a.event, a.year].filter(Boolean).join(", ")),
     }],
   };
 }
@@ -154,8 +156,8 @@ async function home(): Promise<PageInput> {
     films.length ? `<h2>Projects</h2>${list(films.map((f) => `${link(`/projects/${f.slug}`, f.title)}: ${esc(f.tagline)}`))}` : "",
   ].join("\n");
   return {
-    title: "Quantum Climb | AI-Powered Digital Products, Media & Experiences",
-    description: "We build AI-powered digital products, media, and experiences. Evolving workflows, synthesizing voices, and programming systems for global leaders.",
+    title: "Quantum Climb | AI Video, AI Dubbing & App Security",
+    description: "AI video production, AI dubbing and localization, and security, CMS and app development. Award-winning AI animation. India and Malaysia.",
     path: "/",
     heading: "Quantum Climb",
     body,

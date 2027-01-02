@@ -58,7 +58,13 @@ import {
 type PageView = "home" | "about" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "case-study" | "web-dev" | "audio-plugins" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
 
 // Pages served on a clean public URL. Every other page keeps ?page= navigation.
-const CLEAN_PATHS: Partial<Record<PageView, string>> = { about: "/about" };
+const CLEAN_PATHS: Partial<Record<PageView, string>> = {
+  about: "/about",
+  contact: "/contact",
+  "ai-video": "/services/ai-video",
+  "ai-dubbing": "/services/ai-dubbing",
+  "web-dev": "/services/web-dev",
+};
 
 function getCurrentPage(): PageView {
   if (globalThis.window === undefined) {
@@ -253,23 +259,44 @@ export default function App() {
   useEffect(() => {
     if (globalThis.document === undefined) return;
 
-    let title = "Quantum Climb | AI-Powered Digital Products, Media & Experiences";
-    let description = "We build AI-powered digital products, media, and experiences. Evolving workflows, synthesizing voices, and programming systems for global leaders.";
+    let title = "Quantum Climb | AI Video, AI Dubbing & App Security";
+    let description = "AI video production, AI dubbing and localization, and security, CMS and app development. Award-winning AI animation. India and Malaysia.";
+    // The one address search engines should list for this page, whichever way it was reached.
+    // Item pages start from the address bar: their data may not have loaded yet.
+    const fixedPaths: Partial<Record<PageView, string>> = {
+      ...CLEAN_PATHS,
+      home: "/",
+      products: "/products",
+      "audio-plugins": "/audio-plugins",
+      "q-fnb": "/products/q-fnb",
+      "q-fnb-demo": "/products/q-fnb",
+      "q-transition": "/products/q-transition",
+      "ai-project": globalThis.location.pathname,
+      "case-study": globalThis.location.pathname,
+      product: globalThis.location.pathname,
+    };
+    let path = fixedPaths[shownPage] ?? `/?page=${shownPage}`;
 
     if (shownPage === "about") {
       title = "About Us | Quantum Climb";
+      description = "Who Quantum Climb is: experience, crew and awards.";
+    } else if (shownPage === "contact") {
+      title = "Contact | Quantum Climb";
+      description = "Tell us about your project. Quantum Climb will get back to you.";
     } else if (shownPage === "products") {
       title = "Quantum Climb Products | Creative Technology & Digital Products";
       description = "Explore proprietary Quantum Climb products spanning hospitality technology, AI audio and creative digital systems.";
     } else if (shownPage === "case-study") {
       const study = getCaseStudy(getCaseStudySlugFromLocation(), caseStudies ?? []);
       if (study) {
+        path = caseStudyPath(study.slug);
         title = `${study.title} | Case Study | Quantum Climb`;
         description = study.seoDescription || study.tagline || description;
       }
     } else if (shownPage === "product") {
       const product = getProduct(getProductSlugFromLocation(), products ?? []);
       if (product) {
+        path = productPath(product.slug);
         title = `${product.name} | Quantum Climb Products`;
         description = product.seoDescription || product.tagline || description;
       }
@@ -280,14 +307,17 @@ export default function App() {
       title = "Q F&B Private Demo Request | Quantum Climb";
       description = "Request a private demonstration of Q F&B tailored around your restaurant, lounge, bar, or hospitality group.";
     } else if (shownPage === "ai-dubbing") {
-      title = "AI Dubbing & Voice Synthesis | Quantum Climb";
+      title = "AI Dubbing & Voice Localization | Quantum Climb";
+      description = "Multilingual dubbing, voice localization and audio post-production for global content.";
     } else if (shownPage === "ai-video") {
-      title = "AI Generated Video & Production | Quantum Climb";
+      title = "AI Video Production | Quantum Climb";
+      description = "AI-powered video production, branded content, campaigns and visual experiences.";
     } else if (shownPage === "ai-project") {
       const project = getAIProject(getAIProjectSlugFromLocation(), aiProjects ?? []);
       if (project) {
+        path = aiProjectPath(project.slug);
         title = `${project.title} | Quantum Climb`;
-        description = project.seoDescription;
+        description = project.seoDescription || project.tagline || description;
       }
     } else if (shownPage === "web-dev") {
       title = "Website Security, CMS & App Development | Quantum Climb";
@@ -301,7 +331,15 @@ export default function App() {
     if (metaDesc) {
       metaDesc.setAttribute("content", description);
     }
-  }, [shownPage, aiProjects, products, caseStudies]);
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+    canonical.href = `https://www.quantum-climb.com${path}`;
+    document.querySelector('meta[name="robots"]')?.setAttribute("content", shownPage === "admin" ? "noindex, nofollow" : "index, follow");
+  }, [shownPage, aiProjects, products, caseStudies, globalThis.location?.pathname]);
 
   const refreshPortfolioItems = async (activeSession: Session | null = session) => {
     if (!supabase) {

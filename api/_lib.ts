@@ -191,6 +191,7 @@ export const organizationLd = {
   name: ORG_NAME,
   url: `${SITE}/`,
   logo: `${SITE}/logo.png`,
+  sameAs: ["https://www.linkedin.com/in/quantumclimb/", "https://www.instagram.com/quantum.climb"],
   description: ORG_DESCRIPTION,
   knowsAbout: [
     "AI dubbing", "voice cloning", "media localization", "AI video production", "generative AI filmmaking",

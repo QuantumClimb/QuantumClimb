@@ -92,9 +92,14 @@ export function HomePage({
                         <img src={image || content["page.images"][`${id}.hero`]} alt="" loading="lazy" className="w-full h-full object-cover" />
                       )}
                     </div>
-                    <button
-                      type="button"
-                      onClick={serviceActions[id]}
+                    <a
+                      href={`/services/${id}`}
+                      onClick={(event) => {
+                        // Let "open in new tab" work as usual.
+                        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+                        event.preventDefault();
+                        serviceActions[id]();
+                      }}
                       className="group w-full min-w-0 flex flex-col items-start justify-center text-left p-6 md:p-10 cursor-pointer"
                     >
                       <span className="w-10 h-10 rounded-full bg-zinc-900 border border-white/5 flex items-center justify-center mb-6">
@@ -107,7 +112,7 @@ export function HomePage({
                       <span className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-purple-400">
                         Explore <ArrowUpRight className="w-4 h-4" />
                       </span>
-                    </button>
+                    </a>
                   </div>
                 </Reveal>
               );

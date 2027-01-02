@@ -13,7 +13,7 @@ Flesh out the text for every section and project. The owner will bring a documen
 4. Then update the text that is **only in code** (see below).
 
 Text not editable in admin:
-- `index.html`: title, description, social and structured data. Still the old wording ("AI-Powered Digital Products, Media & Experiences"). Also in `src/App.tsx` page titles, the mobile menu footer in `src/components/AppShell.tsx`, and `api/render.ts` (home page).
+- Page titles and descriptions: `index.html`, `src/App.tsx` (also sets each page's canonical address) and `api/render.ts` / `api/_lib.ts`. Keep them in step.
 - `api/_lib.ts`: organisation description and service text shown to search and AI crawlers. Keep it in step with the pages.
 - `src/pages/WebDevPage.tsx` (`WHAT_WE_DO`), `src/pages/ContactPage.tsx`, section headings on the service pages.
 - `src/pages/AIVideoPage.tsx`, `AIDubbingPage.tsx`: fallback video lists, shown only if the database cannot be read.
@@ -78,6 +78,11 @@ In table `ai_projects` (admin "Project Pages"), each with status, main video, vi
 - Is SSB with ISV (`ssbwithisv.in`) our work? It is not in the website list.
 - "Move pictures to Supabase" in "Text & Images".
 - Product demo URLs, PayPal links and prices, before turning Our Work on.
+
+## SEO and Google AI search
+- Googlebot is not in the `vercel.json` crawler list: it gets the app and renders it. If Search Console shows pages not indexed, move to pre-rendering rather than adding it to the list.
+- Owner: verify the site in Google Search Console, submit `/sitemap.xml`, check the site is included in Search generative AI features; consider a Google Business Profile.
+- The home page has no heading saying what the company does (its main heading is the first film title).
 
 ## Later
 Styling and fonts pass; a `/work` index; split the large `AdminSections.tsx` and `App.tsx`; delete unused pictures in `public/images/` (agency, healthcare, social, and those from removed sections) and unused components in `src/sections/`; the privacy policy has not been re-read since the contact form was shortened.

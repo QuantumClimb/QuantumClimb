@@ -635,7 +635,7 @@ export function AppShell({
 
             <div className="flex flex-col items-center gap-4 border-t border-white/5 pt-6 text-center text-xs font-mono text-zinc-500">
               <p className="uppercase tracking-widest mb-1">QUANTUM CLIMB</p>
-              <p>AI-Powered Digital Products, Media & Experiences</p>
+              <p>AI Video, AI Dubbing & App Security</p>
             </div>
           </motion.div>
         )}
