@@ -434,7 +434,7 @@ export function AppShell({
         ) : currentPage === "cookies" ? (
           <CookiePolicy onClose={onNavigateHome} />
         ) : currentPage === "about" ? (
-          <AboutPage />
+          <AboutPage aiProjects={aiProjects ?? []} />
         ) : isContactPage ? (
           <ContactPage
             onNavigateHome={onNavigateHome}

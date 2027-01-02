@@ -11,6 +11,8 @@ export type AIProjectStep = {
 export type ProjectVideo = { url: string; title: string };
 /** Software made for a project, shown with pictures and an optional link. */
 export type ProjectApp = { name: string; text: string; url: string; images: string[] };
+/** A festival selection or award. Laurel and certificate are uploaded in admin. */
+export type ProjectAward = { event: string; year: string; result: string; category: string; laurel: string; certificate: string };
 export type ProjectStatus = "ongoing" | "completed";
 
 export type AIProject = {
@@ -18,6 +20,7 @@ export type AIProject = {
   /** Further videos and episodes, besides the main one. YouTube links; /shorts/ links show upright. */
   videos: ProjectVideo[];
   apps: ProjectApp[];
+  awards: ProjectAward[];
   /** Database id (absent for built-in defaults and unsaved projects). */
   id?: string;
   sortOrder?: number;
@@ -57,6 +60,7 @@ export const DEFAULT_AI_PROJECTS: AIProject[] = [
     status: "ongoing",
     videos: [],
     apps: [],
+    awards: [],
     enabled: true,
     title: "Maharaja City",
     tagline: "An original futuristic superhero series set in the city of 2047.",
@@ -165,6 +169,7 @@ export type AIProjectRow = {
   status?: string;
   videos?: ProjectVideo[];
   apps?: ProjectApp[];
+  awards?: ProjectAward[];
 };
 
 const asArray = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
@@ -190,6 +195,7 @@ export function aiProjectFromRow(row: AIProjectRow): AIProject {
     seoDescription: row.seo_description ?? "",
     status: row.status === "ongoing" ? "ongoing" : "completed",
     videos: asArray<ProjectVideo>(row.videos),
+    awards: asArray<ProjectAward>(row.awards),
     apps: asArray<ProjectApp>(row.apps).map((app) => ({ ...app, images: asArray<string>(app.images) })),
   };
 }
@@ -215,6 +221,7 @@ export function aiProjectToRow(project: AIProject): Omit<AIProjectRow, "id"> {
     status: project.status,
     videos: project.videos,
     apps: project.apps,
+    awards: project.awards,
   };
 }
 
@@ -223,6 +230,7 @@ export const EMPTY_AI_PROJECT: AIProject = {
   status: "ongoing",
   videos: [],
   apps: [],
+  awards: [],
   enabled: false,
   title: "",
   tagline: "",

@@ -95,6 +95,9 @@ function caseStudyPage(c: Row): PageInput {
   };
 }
 
+const awardLine = (a: Row) =>
+  `<strong>${esc(a.result)}</strong>${a.category ? `: ${esc(a.category)}` : ""}, ${esc([a.event, a.year].filter(Boolean).join(" "))}`;
+
 function filmPage(f: Row): PageInput {
   const path = `/projects/${f.slug}`;
   const id = youTubeId(f.video_url);
@@ -104,6 +107,7 @@ function filmPage(f: Row): PageInput {
     f.tagline ? `<p><strong>${esc(f.tagline)}</strong></p>` : "",
     arr(f.meta).length ? `<p>${arr<string>(f.meta).map(esc).join(" · ")}</p>` : "",
     f.logline ? `<p>${esc(f.logline)}</p>` : "",
+    arr(f.awards).length ? `<h2>Awards and selections</h2>${list(arr<Row>(f.awards).map(awardLine))}` : "",
     paragraphs(f.synopsis),
     steps.length ? `<h2>How we made it</h2>${list(steps)}` : "",
     arr(f.tools).length ? `<p>Tools: ${arr<string>(f.tools).map(esc).join(", ")}</p>` : "",
@@ -194,10 +198,14 @@ async function resolve(path: string): Promise<PageInput | null> {
 
   if (path === "/about") {
     const page = OTHER_PAGES.find((p) => p.path === "/about")!;
-    const about = await fetchContent("about");
+    const [about, films] = await Promise.all([fetchContent("about"), fetchRows("ai_projects")]);
+    const awards = [
+      ...films.flatMap((f) => arr<Row>(f.awards).map((a) => `${awardLine(a)}: ${link(`/projects/${f.slug}`, f.title)}`)),
+      ...arr<Row>(about.awards).map((a) => `<strong>${esc(a.title)}</strong>${a.detail ? `: ${esc(a.detail)}` : ""}`),
+    ];
     const body = [
       `<p>${esc(about.intro || ORG_DESCRIPTION)}</p>`,
-      arr<Row>(about.awards).length ? `<h2>Awards</h2>${list(arr<Row>(about.awards).map((a) => `<strong>${esc(a.title)}</strong>${a.detail ? `: ${esc(a.detail)}` : ""}`))}` : "",
+      awards.length ? `<h2>Awards</h2>${list(awards)}` : "",
       about.experience ? `<h2>Experience</h2>${paragraphs(String(about.experience).split(/\n\s*\n/))}` : "",
       arr<Row>(about.crew).length ? `<h2>Crew</h2>${list(arr<Row>(about.crew).map((c) => `${esc(c.name)}${c.role ? `, ${esc(c.role)}` : ""}`))}` : "",
     ].join("\n");

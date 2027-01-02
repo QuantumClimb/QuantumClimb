@@ -1,10 +1,19 @@
+import { AwardList } from "../components/AwardList";
+import { listedAIProjects, type AIProject } from "../lib/aiProjects";
 import { useSiteContent } from "../lib/siteContent";
 
 const headingClass = "text-3xl font-medium tracking-tight text-white uppercase";
 
+/** Wins first; anything else not listed here goes last. */
+const RESULT_ORDER = ["winner", "honorable mention", "nominee", "official selection"];
+const resultRank = (result: string) => (RESULT_ORDER.indexOf(result.toLowerCase()) + 1) || RESULT_ORDER.length + 1;
+
 /** Sections without content are left out until they are filled in from admin. */
-export function AboutPage() {
+export function AboutPage({ aiProjects }: Readonly<{ aiProjects: AIProject[] }>) {
   const { title, intro, experience, crew, awards } = useSiteContent().content.about;
+  // Entered once on each project; awards added in the About editor (not tied to a project) follow.
+  const projectAwards = listedAIProjects(aiProjects).flatMap((project) => project.awards.map((award) => ({ ...award, project: project.title })))
+    .sort((a, b) => resultRank(a.result) - resultRank(b.result));
   const paragraphs = experience.split(/\n\s*\n/).filter((text) => text.trim());
 
   return (
@@ -16,9 +25,10 @@ export function AboutPage() {
             <p className="text-lg text-zinc-400 font-light leading-relaxed">{intro}</p>
           </header>
 
-          {awards.length > 0 ? (
+          {projectAwards.length + awards.length > 0 ? (
             <section className="space-y-6">
               <h2 className={headingClass}>Awards</h2>
+              {projectAwards.length > 0 ? <AwardList awards={projectAwards} /> : null}
               <ul className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {awards.map((award) => (
                   // Dark tiles in both themes, so light-coloured laurels stay visible.

@@ -67,6 +67,7 @@ In table `ai_projects` (admin "Project Pages"), each with status, main video, vi
 `site_content` rows need no SQL. On 2026-12-30 only `page.videos` was saved, so everything else is built-in text.
 
 ## Waiting on the owner
+- **Awards:** upload laurels and certificates in admin, Project Pages (the awards SQL has been run). Years of the Caravan and Kodaikanal festivals are not yet known.
 - **The messaging and project document** (see above).
 - **Contact form email.** Messages are only saved to the `project_inquiries` table in Supabase: nothing is emailed and admin has no screen for them. They should reach `qc@quantum-climb.com`. Need to know who hosts that mailbox (or use a service such as Resend); the password or API key goes in Vercel, not in chat.
 - About page: awards and laurels (white or gold transparent PNG), experience, crew and photos.

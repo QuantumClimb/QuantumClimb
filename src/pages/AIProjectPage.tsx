@@ -1,4 +1,5 @@
 import { ArrowLeft } from "lucide-react";
+import { AwardList } from "../components/AwardList";
 import { FallbackImage } from "../components/FallbackImage";
 import { VideoGrid } from "../components/VideoGrid";
 import { extractYouTubeVideoId } from "../lib/supabase";
@@ -66,6 +67,17 @@ export function AIProjectPage({ project, onOpenContactModal, onBackToAIVideo }: 
           </div>
         </div>
       </section>
+
+      {project.awards.length > 0 ? (
+        <section className="py-10 md:py-14 border-b border-white/5 bg-black">
+          <div className="container mx-auto px-6">
+            <div className="max-w-6xl mx-auto space-y-8">
+              <Eyebrow>AWARDS & SELECTIONS</Eyebrow>
+              <AwardList awards={project.awards} />
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {/* 03 — SYNOPSIS */}
       {project.synopsis.length > 0 ? (

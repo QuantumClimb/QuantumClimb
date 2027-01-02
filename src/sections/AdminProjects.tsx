@@ -32,6 +32,9 @@ function cleanProject(project: AIProject): AIProject {
       .map((a) => ({ name: a.name.trim(), text: a.text.trim(), url: a.url.trim(), images: lines(a.images) }))
       .filter((a) => a.name),
     meta: lines(project.meta),
+    awards: project.awards
+      .map((a) => ({ ...a, event: a.event.trim(), year: a.year.trim(), result: a.result.trim(), category: a.category.trim() }))
+      .filter((a) => a.event && a.result),
     synopsis: lines(project.synopsis),
     tools: lines(project.tools),
     gallery: lines(project.gallery),
@@ -98,10 +101,10 @@ export function AIProjectsAdminTab({ projects, onSave, onDelete, onUploadImage }
     });
 
   /** Opens a file picker and uploads the chosen images, one URL per file. */
-  const pickImages = (label: string, multiple: boolean, onUrls: (urls: string[]) => void) => {
+  const pickImages = (label: string, multiple: boolean, onUrls: (urls: string[]) => void, accept = "image/*") => {
     const input = globalThis.document.createElement("input");
     input.type = "file";
-    input.accept = "image/*";
+    input.accept = accept;
     input.multiple = multiple;
     input.onchange = async () => {
       const files = Array.from(input.files ?? []);
@@ -288,6 +291,63 @@ export function AIProjectsAdminTab({ projects, onSave, onDelete, onUploadImage }
               <button type="button" aria-label="Remove video" className={smallButton} onClick={() => update({ videos: draft.videos.filter((_, i) => i !== index) })}>
                 <Trash2 className="h-4 w-4" />
               </button>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Awards */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-white">Awards and selections</h3>
+          <button type="button" className={smallButton} onClick={() => update({ awards: [...draft.awards, { event: "", year: "", result: "", category: "", laurel: "", certificate: "" }] })}>
+            <Plus className="h-4 w-4" /> Add award
+          </button>
+        </div>
+        <p className="text-xs text-zinc-500">Shown on this project's page and on About. Festival and result are required. Upload, then press Save. The certificate is public.</p>
+        <datalist id="award-results">
+          {["Winner", "Honorable Mention", "Nominee", "Official Selection"].map((value) => <option key={value} value={value} />)}
+        </datalist>
+        {draft.awards.map((award, index) => {
+          const setAward = (patch: Partial<typeof award>) =>
+            setDraft((current) => (current ? { ...current, awards: current.awards.map((a, i) => (i === index ? { ...a, ...patch } : a)) } : current));
+          return (
+            <div key={index} className="space-y-2 border border-white/10 bg-black/30 p-3">
+              <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
+                <input className={inputClass} placeholder="Festival" value={award.event} onChange={(event) => setAward({ event: event.target.value })} />
+                <input className={inputClass} placeholder="Year" value={award.year} onChange={(event) => setAward({ year: event.target.value })} />
+                <input className={inputClass} placeholder="Result (e.g. Winner)" list="award-results" value={award.result} onChange={(event) => setAward({ result: event.target.value })} />
+                <input className={inputClass} placeholder="Category" value={award.category} onChange={(event) => setAward({ category: event.target.value })} />
+                <button type="button" aria-label="Move up" className={smallButton} onClick={() => update({ awards: moveItem(draft.awards, index, -1) })}>
+                  <ArrowUp className="h-4 w-4" />
+                </button>
+                <button type="button" aria-label="Move down" className={smallButton} onClick={() => update({ awards: moveItem(draft.awards, index, 1) })}>
+                  <ArrowDown className="h-4 w-4" />
+                </button>
+                <button type="button" aria-label="Remove award" className={smallButton} onClick={() => update({ awards: draft.awards.filter((_, i) => i !== index) })}>
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="button" className={smallButton} onClick={() => pickImages("Laurel", false, ([url]) => setAward({ laurel: url }))}>
+                  <Upload className="h-4 w-4" /> {award.laurel ? "Replace laurel" : "Upload laurel"}
+                </button>
+                {award.laurel ? (
+                  <>
+                    <img src={award.laurel} alt="" className="h-14 w-24 object-contain bg-zinc-800" />
+                    <button type="button" className="text-xs text-zinc-400 hover:text-white" onClick={() => setAward({ laurel: "" })}>Remove laurel</button>
+                  </>
+                ) : null}
+                <button type="button" className={smallButton} onClick={() => pickImages("Certificate", false, ([url]) => setAward({ certificate: url }), "image/*,application/pdf")}>
+                  <Upload className="h-4 w-4" /> {award.certificate ? "Replace certificate" : "Upload certificate"}
+                </button>
+                {award.certificate ? (
+                  <>
+                    <a href={award.certificate} target="_blank" rel="noopener noreferrer" className="text-xs text-purple-300 hover:text-white">View certificate</a>
+                    <button type="button" className="text-xs text-zinc-400 hover:text-white" onClick={() => setAward({ certificate: "" })}>Remove certificate</button>
+                  </>
+                ) : null}
+              </div>
             </div>
           );
         })}
