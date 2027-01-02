@@ -59,7 +59,7 @@ export function PrivacyPolicy({ onClose }: LegalPageProps) {
             <div>
               <h3 className="text-xl font-semibold text-white mb-4">4. Security of Data</h3>
               <p className="leading-relaxed">
-                The security of your data is important to us but remember that no method of transmission over the Internet or method of electronic storage is 100% secure. While we strive to use commercially acceptable means to protect your Personal Data, we cannot guarantee its absolute security. Quantum Climb is SOC2 Type II compliant and maintains enterprise-grade security measures.
+                The security of your data is important to us but remember that no method of transmission over the Internet or method of electronic storage is 100% secure. While we strive to use commercially acceptable means to protect your Personal Data, we cannot guarantee its absolute security.
               </p>
             </div>
 

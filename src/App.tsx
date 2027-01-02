@@ -54,6 +54,7 @@ import {
   cacheContent, readCachedContent, DEFAULT_CONTENT, SiteContentContext, toSiteContent,
   type ContentKey, type SiteContent,
 } from "./lib/siteContent";
+import { toWebp } from "./lib/toWebp";
 
 type PageView = "home" | "about" | "ai-dubbing" | "ai-video" | "ai-project" | "product" | "case-study" | "web-dev" | "audio-plugins" | "products" | "q-fnb" | "q-fnb-demo" | "q-transition" | "portfolio" | "admin" | "privacy" | "terms" | "cookies" | "contact";
 
@@ -791,6 +792,8 @@ export default function App() {
     }
 
     const effectiveType = (variant === "thumbnail" || variant === "logo") ? "image" : contentType;
+    // Large PNGs and JPEGs are stored as smaller WebP files.
+    if (effectiveType === "image") file = await toWebp(file);
     const bucket = getBucketForContentType(effectiveType);
     const filePath = `${session.user.id}/${Date.now()}-${sanitizeFileName(file.name)}`;
     const maxSize = uploadSizeLimits[effectiveType as keyof typeof uploadSizeLimits];
@@ -1182,6 +1185,7 @@ export default function App() {
       throw new Error("Admin access is required.");
     }
 
+    if (variant === "thumbnail") file = await toWebp(file);
     const bucket = variant === "thumbnail" ? "portfolio-images" : "portfolio-videos";
     const filePath = `${session.user.id}/site-${section}-${Date.now()}-${sanitizeFileName(file.name)}`;
     const maxSize = variant === "thumbnail" ? 50 * 1024 * 1024 : 500 * 1024 * 1024;
